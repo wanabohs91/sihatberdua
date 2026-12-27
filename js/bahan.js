@@ -235,6 +235,31 @@ fucuk|g|1|440|45|35|K|soya Ca
 rebung|g|1|27|2.6|9|S|Sr
 belimbing buluh|g|1|30|0.6|10|S|
 kacang merah tin|g|1|110|7|14|K|Sr Fe
+spageti|g|1|355|12.5|9|K|gluten
+spageti wholemeal|g|1|345|14|16|K|gluten Sr
+fettuccine|g|1|360|13|14|K|gluten telur
+makaroni|g|1|355|12.5|9|K|gluten
+penne|g|1|355|12.5|11|K|gluten
+penne wholemeal|g|1|345|14|17|K|gluten Sr
+fusilli|g|1|355|12.5|11|K|gluten
+lasagna|keping|18|355|12.5|22|K|gluten
+kuetiau|g|1|115|2|5|K|
+udon|g|1|110|3|12|K|gluten
+mi shirataki|g|1|8|0.2|25|K|Sr
+nasi perang|g|1|120|2.7|4|K|
+roti burger wholemeal|keping|60|255|10|18|K|gluten Sr
+kulit popia|keping|14|290|8|16|K|gluten
+keju mozzarella|g|1|285|23|42|T|susu Ca !
+keju kotej|g|1|90|11|45|T|susu Ca !
+keju ricotta|g|1|150|10|48|T|susu Ca !
+zukini|g|1|17|1.2|14|S|
+kucai|g|1|30|3|14|S|
+midin|g|1|30|3|18|S|Sr
+petola|g|1|20|1|7|S|
+kacang botol|g|1|40|4|12|S|Sr
+daun kaduk|g|1|40|3|15|R|
+budu|sb|16|60|8|12|O|ikan
+cincalok|sb|16|60|9|18|O|udang
 `;
 export const KUMPULAN = { A: 'Ayam dan daging', I: 'Ikan dan seafood', T: 'Telur, tauhu dan tenusu', S: 'Sayur', B: 'Buah', R: 'Rempah dan herba', K: 'Barang kering', O: 'Sos dan minyak', L: 'Lain-lain' };
 export const UNIT = { sb: 'sudu besar', sk: 'sudu kecil' };

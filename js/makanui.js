@@ -30,21 +30,22 @@ export function pasang(alat) {
   }
 
   /* ---------- Senarai resepi ---------- */
-  const ringkas = r => `${r.minit} minit, ${no(r.kal)} kcal, protein ${r.prot} g`;
-  const baris = (r, a = 'mkResepi') => `<li><button class="isi" data-a="${a}" data-v="${r.id}"><b>${h(r.nama)}</b><small>${ringkas(r)}, RM${(r.kos * 2 / r.orang).toFixed(2)} untuk 2</small></button>
+  const ringkas = r => `<span class="kal">${no(r.kal)} kcal</span> ${r.minit} minit, protein ${r.prot} g`;
+  const baris = (r, a = 'mkResepi') => `<li><button class="isi" data-a="${a}" data-v="${r.id}"><b>${h(r.nama)}</b><small>${ringkas(r)}, RM${(r.kos * 2 / r.orang).toFixed(2)}</small></button>
     ${M.kenaAlahan(r, alahan()) ? '<span class="lencana">Alahan</span>' : ''}<button class="ikonbtn" data-a="mkFav" data-v="${r.id}" aria-pressed="${!!M.suka(saya(), r.id).fav}" aria-label="Favourite ${h(r.nama)}">${HATI(M.suka(saya(), r.id).fav)}</button></li>`;
   function cipKira(k, pilih, kini) {
     const ada = pilih.map(([v, t]) => [v, t, M.kira(f, saya(), k, v)]).filter(([v, , n]) => n || (Array.isArray(kini) ? kini.includes(v) : kini === v));
     return `<div class="cip">${ada.map(([v, t, n]) => `<button type="button" data-a="mkTapis" data-k="${k}" data-v="${v}" aria-pressed="${Array.isArray(kini) ? kini.includes(v) : kini === v}">${h(t)} <small>${n}</small></button>`).join('')}</div>`;
   }
-  const hasil = () => { const s = M.tapis({ ...f, alahan: f.elak ? alahan() : '' }, saya()); return `<p class="redup">${s.length} resepi</p><ul class="senarai">${s.slice(0, had).map(r => baris(r)).join('') || '<li class="kosong">Tiada resepi sepadan. Buang satu penapis.</li>'}</ul>${s.length > had ? '<button class="btn penuh" style="margin-top:12px" data-a="mkLagi">Tunjuk lagi</button>' : ''}`; };
+  const hasil = () => { const s = M.tapis({ ...f, alahan: f.elak ? alahan() : '' }, saya()); s.sort((x, y) => (x.kal > 500) - (y.kal > 500)); return `<p class="redup">${s.length} resepi. Kalori seorang, harga untuk 2 orang.</p><ul class="senarai">${s.slice(0, had).map(r => baris(r)).join('') || '<li class="kosong">Tiada resepi sepadan. Buang satu penapis.</li>'}</ul>${s.length > had ? '<button class="btn penuh" style="margin-top:12px" data-a="mkLagi">Tunjuk lagi</button>' : ''}`; };
   function lukisResepi() {
     const bil = Object.entries(f).filter(([k, v]) => v && v.length !== 0 && !['cari', 'kat'].includes(k)).length;
+    const atas = f.kat === 'nasi' || (f.tag || []).includes('tk'), negara = `${cipKira('negara', M.NEGARA.map(n => [n, n]), f.negara)}${f.negara === 'Malaysia' ? cipKira('negeri', M.NEGERI.map(n => [n, n]), f.negeri) : ''}`;
     isi('mkr', `<input type="search" data-c="mkCari" value="${h(f.cari || '')}" placeholder="Cari resepi atau bahan" aria-label="Cari resepi atau bahan" style="margin-bottom:10px">
-      ${cipKira('kat', Object.entries(M.KATEGORI), f.kat)}${f.kat === 'lauk' ? cipKira('protein', Object.entries(M.PROTEIN), f.protein) : ''}
+      ${cipKira('kat', Object.entries(M.KATEGORI), f.kat)}${f.kat === 'lauk' ? cipKira('protein', Object.entries(M.PROTEIN), f.protein) : ''}${atas ? negara : ''}
       <details class="jadual tapis"><summary>Penapis${bil ? ` (${bil} dipilih)` : ''}</summary>
         <p class="label">Waktu</p>${cipKira('waktu', Object.entries(M.WAKTU), f.waktu)}${f.kat === 'lauk' ? '' : `<p class="label">Protein</p>${cipKira('protein', Object.entries(M.PROTEIN), f.protein)}`}
-        <p class="label">Negara</p>${cipKira('negara', M.NEGARA.map(n => [n, n]), f.negara)}${f.negara === 'Malaysia' ? `<p class="label">Negeri</p>${cipKira('negeri', M.NEGERI.map(n => [n, n]), f.negeri)}` : ''}
+        ${atas ? '' : `<p class="label">Negara</p>${negara}`}
         <p class="label">Cara masak</p>${cipKira('cara', Object.entries(M.CARA), f.cara)}<p class="label">Lain-lain</p>${cipKira('tag', Object.entries(M.TAMBAHAN), f.tag || [])}</details>
       ${cip('mkFavT', [['', 'Semua'], ['saya', 'Favourite saya'], ['berdua', 'Favourite berdua'], ['sorok', 'Disembunyi'], ...(alahan() ? [['elak', 'Elak alahan saya']] : [])], [f.sorok ? 'sorok' : f.fav || '', ...(f.elak ? ['elak'] : [])])}
       ${bil || f.cari || f.kat ? '<button class="teksbtn" data-a="mkKosong">Kosongkan penapis</button>' : ''}<div id="mkh">${hasil()}</div>`);
@@ -67,7 +68,7 @@ export function pasang(alat) {
       ${jenis ? `<button class="btn penuh" data-a="mkTukarPerap" data-v="${jenis}">Tukar perapan</button>` : ''}
       <h2>Cara masak</h2><ol class="langkah">${r.langkah.map(l => `<li>${h(l)}</li>`).join('')}</ol>
       <button class="btn utama penuh" data-a="mkMasak" data-v="${r.id}">Mula memasak</button>${tambahan.map(t => t.resepi?.(r) || '').join('')}
-      <p class="redup" style="margin-top:12px">${r.baik.length ? `Sumber baik ${r.baik.join(', ')}. ` : ''}${r.kat === 'lauk' ? 'Nasi tidak dikira. ' : ''}Kalori, protein dan kos ialah anggaran.</p>`);
+      <p class="redup" style="margin-top:12px">${r.baik.length ? `Sumber baik ${r.baik.join(', ')}. ` : ''}${r.kat === 'lauk' ? 'Nasi tidak dikira. ' : ''}${r.tag.includes('tk') ? 'Tanpa karbo bermaksud tiada nasi, mi, roti, tepung, ubi atau gula. Sayur dan tenusu masih ada sedikit karbo. ' : ''}Kalori, protein dan kos ialah anggaran.</p>`);
   }
 
   /* ---------- Pemasa dapur (terus berjalan walaupun halaman ditukar) ---------- */
@@ -91,16 +92,17 @@ export function pasang(alat) {
 
   /* ---------- Perapan ---------- */
   const masaPerap = p => p.maks <= 30 ? `${p.min} hingga ${p.maks} minit` : '2 hingga 24 jam';
+  const kalPerap = p => M.nilai(p.bahan, 1).kal;
   function lukisPerap() {
     const s = PERAPAN.filter(p => p.jenis === perap.jenis && (!perap.rasa || p.rasa.includes(perap.rasa)));
     isi('mkpr', `${cip('mkPJenis', Object.entries(NAMA_JENIS), perap.jenis)}${cip('mkPRasa', [['', 'Semua rasa'], ...RASA.map(r => [r, `${besar(r)} ${PERAPAN.filter(p => p.jenis === perap.jenis && p.rasa.includes(r)).length}`])], perap.rasa)}
-      <ul class="senarai">${s.map(p => `<li><button class="isi" data-a="mkPerap" data-v="${p.id}"><b>${h(p.nama)}</b><small>${p.rasa.join(', ')}. ${masaPerap(p)}. ${p.cara.map(c => M.CARA[c]).join(', ')}</small></button></li>`).join('')}</ul>`);
+      <ul class="senarai">${s.map(p => `<li><button class="isi" data-a="mkPerap" data-v="${p.id}"><b>${h(p.nama)}</b><small><span class="kal">${no(kalPerap(p))} kcal</span> untuk 500 g. ${p.rasa.join(', ')}. ${masaPerap(p)}. ${p.cara.map(c => M.CARA[c]).join(', ')}</small></button></li>`).join('')}</ul>`);
   }
   function lukisPerapSatu() {
     const el = $('#mkps');
     if (!el) return;
     const p = PERAPAN.find(x => x.id === el.dataset.id), semak = p.bahan.filter(([b]) => M.lengkap({ bahan: [[b, 1]], orang: 1, tag: [], minit: 99 }).semak.length).map(b => b[0]);
-    isi('mkps', `<p class="redup">${NAMA_JENIS[p.jenis]}, ${p.rasa.join(', ')}</p><div class="kad"><h3>Berapa berat?</h3><div class="baris" style="margin-top:8px">${[250, 500, 1000].map(b => `<button class="btn kecil ${perap.berat === b ? 'biru' : ''}" data-a="mkBerat" data-v="${b}">${M.jumlahTeks(b, 'g')}</button>`).join('')}<input type="number" data-c="mkBerat" aria-label="Berat dalam gram" inputmode="numeric" min="50" max="10000" value="${perap.berat}" style="margin:0"></div></div>
+    isi('mkps', `<p class="redup">${NAMA_JENIS[p.jenis]}, ${p.rasa.join(', ')}</p><p><span class="kal">${no(kalPerap(p) * perap.berat / 500)} kcal</span> untuk bahan perapan sahaja, tidak termasuk ${NAMA_JENIS[p.jenis].toLowerCase()}.</p><div class="kad"><h3>Berapa berat?</h3><div class="baris" style="margin-top:8px">${[250, 500, 1000].map(b => `<button class="btn kecil ${perap.berat === b ? 'biru' : ''}" data-a="mkBerat" data-v="${b}">${M.jumlahTeks(b, 'g')}</button>`).join('')}<input type="number" data-c="mkBerat" aria-label="Berat dalam gram" inputmode="numeric" min="50" max="10000" value="${perap.berat}" style="margin:0"></div></div>
       ${semak.length ? `<div class="kad amaran"><b>Semak logo halal</b><p class="redup">${semak.join(', ')}</p></div>` : ''}<h2>Bahan</h2><ul class="idea">${p.bahan.map(b => `<li>${h(M.bahanTeks(b, perap.berat / 500))}</li>`).join('')}</ul>
       <p><b>Perap ${masaPerap(p)}</b> dalam peti sejuk.${p.maks <= 30 ? ' Jangan lebih lama kerana isi boleh jadi lembik.' : ''}</p><p>Sesuai untuk ${p.cara.map(c => M.CARA[c].toLowerCase()).join(', ')}.</p><p class="redup">Jangan guna baki perapan mentah sebagai sos melainkan dididihkan dahulu.</p>
       <button class="btn utama penuh" style="margin:12px 0" data-a="mkMulaPerap" data-v="${p.id}">Mula perap sekarang</button><button class="btn penuh" data-a="mkBeku" data-v="${p.id}">Simpan sebagai perapan beku</button>`);
@@ -137,11 +139,11 @@ export function pasang(alat) {
     const ap = perapanAktif(), pm = pemasaKad(), b = (v, i, t, n) => ({ a: 'mkBuka', v, i, t, n });
     return `${tambahan.map(t => t.halaman?.() || '').join('')}${pm ? `<h2>Pemasa</h2>${pm}` : ''}${ap ? `<h2>Sedang diperap</h2><ul class="senarai kumptik">${ap}</ul>` : ''}
       ${kump('Rancang dan rekod', [b('rancang', 'kalendar', 'Rancang Minggu', 'Menu tujuh hari'), b('belanja', 'troli', 'Senarai Belanja', 'Ikut menu minggu ini'), b('rekodmakan', 'rekod', 'Rekod makan', 'Kalori, protein dan sayur'), { a: 'aiBuka', i: 'bintang', t: 'Cadangan AI', n: 'Cari idea ikut bahan yang ada' }])}
-      <h2>Resepi</h2>${ubin([b('resepi', 'senarai', 'Semua'), b('lauk', 'pinggan', 'Lauk'), b('sayur', 'daun', 'Sayur'), b('fav', 'hati', 'Favourite'), b('perapan', 'mangkuk', 'Perapan'), b('salad', 'periuk', 'Salad'), b('snek', 'epal', 'Snek'), b('minuman', 'cawan', 'Minuman')], 4)}
+      <h2>Resepi</h2>${ubin([b('resepi', 'senarai', 'Semua'), b('lauk', 'pinggan', 'Lauk'), b('nasi', 'mangkuk', 'Nasi, mi'), b('pasta', 'garfu', 'Pasta'), b('tk', 'tkk', 'Tanpa karbo'), b('sayur', 'daun', 'Sayur'), b('salad', 'periuk', 'Salad'), b('sarapan', 'matahari', 'Sarapan'), b('snek', 'epal', 'Snek'), b('minuman', 'cawan', 'Minuman'), b('perapan', 'botol', 'Perapan'), b('fav', 'hati', 'Favourite')], 4)}
       ${kump('', [b('alat', 'periuk', 'Alat dapur', 'Sukatan, suhu oven, air fryer, ganti bahan')])}`;
   }
   const BUKA = {
-    resepi: () => bukaSenarai(), lauk: () => bukaSenarai({ kat: 'lauk' }, 'Lauk'), sayur: () => bukaSenarai({ kat: 'sayur' }, 'Sayur'), snek: () => bukaSenarai({ kat: 'snek' }, 'Snek'), minuman: () => bukaSenarai({ kat: 'minuman' }, 'Minuman'), fav: () => bukaSenarai({ fav: 'saya' }, 'Favourite'), saladsiap: () => bukaSenarai({ kat: 'salad' }, 'Salad'), alat: alatDapur,
+    resepi: () => bukaSenarai(), nasi: () => bukaSenarai({ kat: 'nasi' }, 'Nasi dan mi'), pasta: () => bukaSenarai({ kat: 'pasta' }, 'Pasta dan burger'), tk: () => bukaSenarai({ tag: ['tk'] }, 'Tanpa karbo'), sarapan: () => bukaSenarai({ kat: 'sarapan' }, 'Sarapan'), lauk: () => bukaSenarai({ kat: 'lauk' }, 'Lauk'), sayur: () => bukaSenarai({ kat: 'sayur' }, 'Sayur'), snek: () => bukaSenarai({ kat: 'snek' }, 'Snek'), minuman: () => bukaSenarai({ kat: 'minuman' }, 'Minuman'), fav: () => bukaSenarai({ fav: 'saya' }, 'Favourite'), saladsiap: () => bukaSenarai({ kat: 'salad' }, 'Salad'), alat: alatDapur,
     perapan: () => { helai('Perapan', '<div id="mkpr"></div>'); lukisPerap(); },
     salad: () => { salad = { bahan: ['salad', 'timun', 'tomato ceri'], sos: 'Lemon minyak zaitun' }; helai('Bina salad', '<div id="mksl"></div>'); lukisSalad(); }
   };

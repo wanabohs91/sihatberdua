@@ -13,6 +13,7 @@ export function pasang(alat, mkn) {
   const { isi } = mkn;
   let minggu = K.isnin(iso()), mingguB = minggu, pilih = null, hariM = iso(), luar = null, kiniB = [];
   const namaHari = (t, x = {}) => tarikhPapar(t, { weekday: 'long', day: 'numeric', month: 'short', ...x });
+  const kal = id => `<span class="kal">${no(M.dapat(id).kal)} kcal</span>`;
   const semua = () => { lukisMinggu(); lukisPilih(); lukisBelanja(); lukisMakan(); lukis(); };
 
   /* ---------- Rancang Minggu ---------- */
@@ -23,7 +24,7 @@ export function pasang(alat, mkn) {
       <button class="btn penuh" style="margin-bottom:12px" data-a="aiBuka">Cadangan AI</button>
       <p class="redup" style="margin-bottom:10px">Anggaran kos minggu ini RM${no(kos, 0)} untuk ${P.orang()} orang (ubah di Tetapan).${sasar ? ` Sasaran anda ${no(sasar)} kcal sehari.` : ''}</p>
       ${h7.map(t => { const m = P.menu(t), j = P.jumlahHari(t); return `<div class="kad hari ${t === hari ? 'hariini' : ''}"><div class="baris jarak"><h3>${namaHari(t)}</h3>${j.kal ? `<span class="redup">${no(j.kal)} kcal</span>` : ''}</div>
-        ${P.slotHari(t).map(([k, n]) => `<div class="slot"><span class="redup">${n}</span><div class="isi">${P.isiSlot(t, k).map(id => `<div class="baris"><button class="isi" style="text-align:left" data-a="mkResepi" data-v="${id}">${h(M.dapat(id).nama)}</button><button class="ikonbtn" data-a="rcBuang" data-t="${t}" data-k="${k}" data-v="${id}" aria-label="Buang ${h(M.dapat(id).nama)}">✕</button></div>`).join('')}<button class="teksbtn" data-a="rcPilih" data-t="${t}" data-k="${k}">${P.isiSlot(t, k).length ? 'Tambah' : 'Pilih menu'}</button></div></div>`).join('')}
+        ${P.slotHari(t).map(([k, n]) => `<div class="slot"><span class="redup">${n}</span><div class="isi">${P.isiSlot(t, k).map(id => `<div class="baris"><button class="isi" style="text-align:left" data-a="mkResepi" data-v="${id}">${h(M.dapat(id).nama)} ${kal(id)}</button><button class="ikonbtn" data-a="rcBuang" data-t="${t}" data-k="${k}" data-v="${id}" aria-label="Buang ${h(M.dapat(id).nama)}">✕</button></div>`).join('')}<button class="teksbtn" data-a="rcPilih" data-t="${t}" data-k="${k}">${P.isiSlot(t, k).length ? 'Tambah' : 'Pilih menu'}</button></div></div>`).join('')}
         <div class="baris"><span class="redup">Giliran masak</span>${cip('rcMasak', [['a', nama('a')], ['b', nama('b')]], m.masak).replaceAll('data-a="rcMasak"', `data-a="rcMasak" data-t="${t}"`)}</div></div>`; }).join('')}
       <button class="teksbtn bahaya" data-a="rcKosong">Kosongkan menu minggu ini</button>`);
   }
@@ -33,7 +34,7 @@ export function pasang(alat, mkn) {
     isi('rcp', `<p class="redup">${namaHari(t)}, ${P.slotHari(t).find(x => x[0] === k)?.[1].toLowerCase()}</p><h2>Tiga cadangan</h2>${set.map((s, i) => `<div class="kad baris"><div class="isi"><b>${s.map(r => h(r.nama)).join(' + ')}</b><br><span class="redup">${no(s.reduce((a, r) => a + r.kal, 0))} kcal, ${Math.max(...s.map(r => r.minit))} minit</span></div><button class="btn utama kecil" data-a="rcAmbil" data-v="${i}">Pilih</button></div>`).join('') || '<p class="kosong">Tiada cadangan sepadan. Cari sendiri di bawah.</p>'}
       <button class="btn penuh" data-a="rcLain">Cadangan lain</button><h2>Cari sendiri</h2><input type="search" data-c="rcCari" value="${h(cari)}" placeholder="Nama resepi atau bahan" aria-label="Cari resepi"><div id="rcs">${senaraiCari(q)}</div>`);
   }
-  const senaraiCari = q => { const s = M.tapis({ cari: q, ...(q ? {} : { fav: 'saya' }) }, saya()).slice(0, 25); return `<ul class="senarai">${s.map(r => `<li><button class="isi" data-a="rcAmbilSatu" data-v="${r.id}"><b>${h(r.nama)}</b><small>${r.minit} minit, ${no(r.kal)} kcal</small></button></li>`).join('') || `<li class="kosong">${q ? 'Tiada padanan.' : 'Favourite anda akan muncul di sini.'}</li>`}</ul>`; };
+  const senaraiCari = q => { const s = M.tapis({ cari: q, ...(q ? {} : { fav: 'saya' }) }, saya()).slice(0, 25); return `<ul class="senarai">${s.map(r => `<li><button class="isi" data-a="rcAmbilSatu" data-v="${r.id}"><b>${h(r.nama)}</b><small>${kal(r.id)} ${r.minit} minit</small></button></li>`).join('') || `<li class="kosong">${q ? 'Tiada padanan.' : 'Favourite anda akan muncul di sini.'}</li>`}</ul>`; };
 
   /* ---------- Belanja ---------- */
   function lukisBelanja() {
@@ -79,10 +80,10 @@ export function pasang(alat, mkn) {
   function halaman() {
     const t = iso(), m = P.isiSlot(t, 'M'), masak = P.menu(t).masak, u = P.undi(t), s = saya(), r = P.ringkasan(s, t), malam = dalamRamadan(t) ? 'Berbuka hari ini' : 'Menu malam ini';
     let x = '';
-    if (m.length) x = `<div class="kad"><h3>${malam}</h3>${m.map(id => `<button class="teksbtn" style="display:block;text-align:left" data-a="mkResepi" data-v="${id}">${h(M.dapat(id).nama)}</button>`).join('')}${masak ? `<p class="redup">Giliran ${h(nama(masak))} masak.</p>` : ''}</div>`;
+    if (m.length) x = `<div class="kad"><h3>${malam}</h3>${m.map(id => `<button class="teksbtn" style="display:block;text-align:left" data-a="mkResepi" data-v="${id}">${h(M.dapat(id).nama)} ${kal(id)}</button>`).join('')}${masak ? `<p class="redup">Giliran ${h(nama(masak))} masak.</p>` : ''}</div>`;
     else if (u) {
       const sama = u.a && u.a === u.b;
-      x = `<div class="kad"><h3>${sama ? 'Sepakat!' : 'Undi menu malam ini'}</h3><ul class="senarai">${u.calon.map(id => `<li><button class="tik" role="checkbox" aria-checked="${u[s] === id}" aria-label="Undi ${h(M.dapat(id).nama)}" data-a="rcUndi" data-v="${id}"></button><button class="isi" data-a="mkResepi" data-v="${id}"><b>${h(M.dapat(id).nama)}</b><small>${['a', 'b'].filter(o => u[o] === id).map(o => h(nama(o))).join(' dan ') || 'Belum ada undi'}</small></button></li>`).join('')}</ul>${u[s] ? `<button class="btn ${sama ? 'utama' : ''} penuh" style="margin-top:10px" data-a="rcJadi" data-v="${u[s]}">Jadikan menu malam ini</button>` : ''}</div>`;
+      x = `<div class="kad"><h3>${sama ? 'Sepakat!' : 'Undi menu malam ini'}</h3><ul class="senarai">${u.calon.map(id => `<li><button class="tik" role="checkbox" aria-checked="${u[s] === id}" aria-label="Undi ${h(M.dapat(id).nama)}" data-a="rcUndi" data-v="${id}"></button><button class="isi" data-a="mkResepi" data-v="${id}"><b>${h(M.dapat(id).nama)}</b><small>${kal(id)} ${['a', 'b'].filter(o => u[o] === id).map(o => h(nama(o))).join(' dan ') || 'Belum ada undi'}</small></button></li>`).join('')}</ul>${u[s] ? `<button class="btn ${sama ? 'utama' : ''} penuh" style="margin-top:10px" data-a="rcJadi" data-v="${u[s]}">Jadikan menu malam ini</button>` : ''}</div>`;
     } else x = `<div class="kad baris"><div class="isi"><b>${malam}</b><p class="redup">Belum dirancang.</p></div><button class="btn kecil" data-a="rcMulaUndi">Undi berdua</button></div>`;
     return x + (r.bil && !P.hari(s, t).tanpaKira ? `<div class="kad baris"><div class="isi"><b>${no(r.kal)} kcal hari ini</b><p class="redup">${no(r.prot)} g protein, ${r.bil} rekod</p></div><button class="btn kecil" data-a="mkBuka" data-v="rekodmakan">Buka</button></div>` : '');
   }
@@ -105,7 +106,7 @@ export function pasang(alat, mkn) {
     rcLain: () => { pilih.set = P.pilihanSlot(pilih.t, pilih.k, saya()); lukisPilih(); },
     async rcAmbil(v) { const { t, k, set } = pilih; for (const r of set[+v]) await P.tambahMenu(t, k, r.id); aksi.tutup(); semua(); },
     async rcAmbilSatu(v) { const { t, k } = pilih; await P.tambahMenu(t, k, v); aksi.tutup(); semua(); },
-    rcTambah: v => { const r = M.dapat(v), k = r.kat === 'sarapan' ? 'S' : ['snek', 'minuman'].includes(r.kat) ? 'P' : 'M'; helai('Tambah ke menu', `<p style="margin-bottom:12px"><b>${h(r.nama)}</b></p><form data-f="rcTambah" data-r="${v}">${pilihan('Hari', 't', Array.from({ length: 14 }, (_, i) => { const t = tambahHari(iso(), i); return [t, i ? namaHari(t) : 'Hari ini']; }), iso())}${pilihan('Waktu', 'k', [['S', 'Sarapan atau sahur'], ['T', 'Tengah hari'], ['P', 'Snek atau moreh'], ['M', 'Malam atau berbuka']], k)}<p class="ralat"></p><button class="btn utama penuh">Tambah</button></form>`); },
+    rcTambah: v => { const r = M.dapat(v), k = r.kat === 'sarapan' ? 'S' : ['snek', 'minuman'].includes(r.kat) ? 'P' : 'M'; helai('Tambah ke menu', `<p style="margin-bottom:12px"><b>${h(r.nama)}</b> ${kal(v)}</p><form data-f="rcTambah" data-r="${v}">${pilihan('Hari', 't', Array.from({ length: 14 }, (_, i) => { const t = tambahHari(iso(), i); return [t, i ? namaHari(t) : 'Hari ini']; }), iso())}${pilihan('Waktu', 'k', [['S', 'Sarapan atau sahur'], ['T', 'Tengah hari'], ['P', 'Snek atau moreh'], ['M', 'Malam atau berbuka']], k)}<p class="ralat"></p><button class="btn utama penuh">Tambah</button></form>`); },
     rcTetapan: () => helai('Tetapan menu', `<form data-f="rcTetapan">${nombor('Masak untuk berapa orang', 'orang', P.orang(), 'min="1" max="20" step="1" required')}${medan('Alahan yang perlu dielak', 'alahan', P.tetapan().alahan ?? D.profil(saya()).alahan, 'maxlength="200" placeholder="Contoh: udang, kacang"')}<p class="redup" style="margin-bottom:12px">Tulis alahan kedua-dua orang. Tetapan ini dikongsi.</p><button class="btn utama penuh">Simpan</button></form>`),
     async rcKosong() { if (!confirm('Kosongkan semua menu minggu ini? Menu pada telefon pasangan turut dikosongkan.')) return; for (const t of P.hariMinggu(minggu)) if (Object.values(P.menu(t).m).flat().length) await P.simpanMenu(t, { m: {} }); semua(); },
     rcMulaUndi: () => P.mulaUndi(iso(), saya()).then(lukis), rcUndi: v => P.undiUntuk(iso(), saya(), v).then(lukis), rcJadi: v => P.tambahMenu(iso(), 'M', v).then(lukis),

@@ -300,3 +300,5 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
 .helai .apung { bottom: calc(12px + env(safe-area-inset-bottom)); }
 .kumptik { background: var(--kad); border-radius: 16px; padding: 2px 14px; margin-bottom: 14px; }
 .kumptik li:last-child { border-bottom: 0; }
+/* Kalori pada setiap menu */
+.kal { display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--teks); background: var(--garis); border-radius: 6px; padding: 1px 7px; margin-right: 4px; }

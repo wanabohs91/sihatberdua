@@ -32,7 +32,7 @@ export function jumlahHari(t) {
   }
   return { kal, prot, kos };
 }
-const adaKarbo = r => r.bahan.some(([b]) => /^(beras|bihun|mi kuning|soba|nasi|roti|tortilla|capati|quinoa|suun)/.test(b));
+const adaKarbo = r => M.UTAMA.indexOf(r.kat) > 0 || r.bahan.some(([b]) => /^(beras|bihun|mi kuning|soba|nasi|roti|tortilla|capati|quinoa|suun)/.test(b));
 
 /* ---------- Auto menu ---------- */
 
@@ -41,8 +41,8 @@ export const alahanMenu = () => [tetapan().alahan, D.profil('a').alahan, D.profi
 /** Lauk yang ada dalam menu 7 hari sebelum dan selepas tarikh itu, atau dimakan dalam 7 hari lepas. */
 export function laukDipakai(t) {
   const s = new Set();
-  for (let i = -6; i <= 6; i++) Object.values(menu(tambahHari(t, i)).m).flat().forEach(id => { if (M.dapat(id)?.kat === 'lauk') s.add(id); });
-  D.senarai('MAKANAN').filter(r => r.data.r && r.tarikh > tambahHari(t, -7) && r.tarikh <= t).forEach(r => { if (M.dapat(r.data.r)?.kat === 'lauk') s.add(r.data.r); });
+  for (let i = -6; i <= 6; i++) Object.values(menu(tambahHari(t, i)).m).flat().forEach(id => { if (M.UTAMA.includes(M.dapat(id)?.kat)) s.add(id); });
+  D.senarai('MAKANAN').filter(r => r.data.r && r.tarikh > tambahHari(t, -7) && r.tarikh <= t).forEach(r => { if (M.UTAMA.includes(M.dapat(r.data.r)?.kat)) s.add(r.data.r); });
   return s;
 }
 export function calon(t, k, kat, sasaran, bil = 3, rawak = Math.random) {
@@ -53,9 +53,9 @@ export function calon(t, k, kat, sasaran, bil = 3, rawak = Math.random) {
   const ada = new Set([...hariMinggu(isnin(t)).flatMap(x => Object.values(menu(x).m).flat()).flatMap(id => M.dapat(id)?.bahan.map(b => b[0]) || []), ...stok()]);
   const baru = r => ada.size ? r.bahan.filter(b => !ada.has(b[0])).length * .45 : 0;
   const maks = weekend ? 120 : kait.sekolah(t) ? 40 : 60;
-  const s = M.semua().filter(r => r.kat === kat && (kat !== 'lauk' || r.waktu.includes(waktu) && r.prot >= 10) && !sudah.has(r.id) && !(kat === 'lauk' && pakai.has(r.id)) && !M.kenaAlahan(r, alahan)
+  const s = M.semua().filter(r => (kat === 'lauk' ? M.UTAMA.includes(r.kat) : r.kat === kat) && (kat !== 'lauk' || r.waktu.includes(waktu) && r.prot >= 10) && !sudah.has(r.id) && !(kat === 'lauk' && pakai.has(r.id)) && !M.kenaAlahan(r, alahan)
     && !M.suka('a', r.id).sorok && !M.suka('b', r.id).sorok && r.minit <= (k === 'S' ? (weekend ? 45 : 25) : maks))
-    .map(r => [Math.abs(r.kal - sasaran) / 100 + (kat === 'lauk' && semalam.has(r.protein) ? 1.2 : 0) - (M.suka('a', r.id).fav ? .8 : 0) - (M.suka('b', r.id).fav ? .8 : 0) + (r.kos > 25 ? 1.2 : 0) + baru(r) - (bekal && r.tag.includes('bekal') ? 3 : 0) + rawak() * 1.6, r])
+    .map(r => [Math.abs(r.kal - sasaran - (M.UTAMA.indexOf(r.kat) > 0 ? NASI : 0)) / 100 + (kat === 'lauk' && semalam.has(r.protein) ? 1.2 : 0) - (M.suka('a', r.id).fav ? .8 : 0) - (M.suka('b', r.id).fav ? .8 : 0) + (r.kos > 25 ? 1.2 : 0) + baru(r) - (bekal && r.tag.includes('bekal') ? 3 : 0) + rawak() * 1.6, r])
     .sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const hasil = [];
   for (const r of s) if (hasil.length < bil && (kat !== 'lauk' || !hasil.some(x => x.protein === r.protein))) hasil.push(r);
@@ -72,7 +72,7 @@ export function pilihanSlot(t, k, siapa, bil = 3) {
   if (k === 'S') return calon(t, k, 'sarapan', s, bil).map(r => [r]);
   if (k === 'P') return calon(t, k, 'snek', s, bil).map(r => [r]);
   const sayur = calon(t, k, 'sayur', 110, bil);
-  return calon(t, k, 'lauk', Math.max(150, s - NASI - 110), bil).map((r, i) => adaKarbo(r) || r.tag.includes('serat') || !sayur.length ? [r] : [r, sayur[i % sayur.length]]);
+  return calon(t, k, 'lauk', Math.max(150, s - NASI - 110), bil).map((r, i) => r.kat !== 'nasi' && adaKarbo(r) || r.tag.includes('serat') || !sayur.length ? [r] : [r, sayur[i % sayur.length]]);
 }
 /** Isi waktu yang masih kosong bagi hari-hari yang diberi. */
 export async function autoIsi(hari, siapa) {

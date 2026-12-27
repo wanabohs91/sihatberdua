@@ -5,6 +5,9 @@ import m1 from './menu1.js';
 import m2 from './menu2.js';
 import m3 from './menu3.js';
 import m4 from './menu4.js';
+import m5 from './menu5.js';
+import m6 from './menu6.js';
+import m7 from './menu7.js';
 
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 export const WAKTU = { S: 'Sarapan', T: 'Tengah hari', P: 'Petang', M: 'Malam', W: 'Weekend' };
@@ -12,8 +15,13 @@ export const PROTEIN = { ayam: 'Ayam', daging: 'Daging', kambing: 'Kambing', ika
 export const NEGARA = ['Malaysia', 'Thai', 'Indonesia', 'Arab', 'Western', 'Chinese', 'Indian', 'Korea', 'Japan'];
 export const NEGERI = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'Wilayah Persekutuan'];
 export const CARA = { grill: 'Grill', bakar: 'Bakar', goreng: 'Goreng', airfryer: 'Air fryer', oven: 'Oven', rebus: 'Rebus', kuah: 'Berkuah', steam: 'Steam', tumis: 'Tumis', mentah: 'Tanpa masak' };
-export const KATEGORI = { lauk: 'Lauk', sayur: 'Sayur', sarapan: 'Sarapan', snek: 'Snek', salad: 'Salad', minuman: 'Minuman' };
-export const TAMBAHAN = { rm10: 'Bawah RM10', cepat: '15 minit', protein: 'Tinggi protein', serat: 'Tinggi serat', tanpasantan: 'Tanpa santan', bekal: 'Bekal', prep: 'Meal prep', 1: 'Satu periuk', rc: 'Rice cooker', mw: 'Microwave', bbq: 'BBQ', nc: 'Nasi campur', sup: 'Sup', pm: 'Pencuci mulut kurang gula', sambal: 'Sambal' };
+export const KATEGORI = { lauk: 'Lauk', nasi: 'Nasi dan mi', pasta: 'Pasta dan burger', sayur: 'Sayur', sarapan: 'Sarapan', snek: 'Snek', salad: 'Salad', minuman: 'Minuman' };
+export const TAMBAHAN = { tk: 'Tanpa karbo', k400: 'Bawah 400 kcal', rm10: 'Bawah RM10', cepat: '15 minit', protein: 'Tinggi protein', serat: 'Tinggi serat', tanpasantan: 'Tanpa santan', bekal: 'Bekal', prep: 'Meal prep', 1: 'Satu periuk', rc: 'Rice cooker', mw: 'Microwave', bbq: 'BBQ', nc: 'Nasi campur', sup: 'Sup', pm: 'Pencuci mulut kurang gula', sambal: 'Sambal' };
+/** Hidangan utama tengah hari dan malam. Nasi dan pasta sudah lengkap, jadi nasi tidak ditambah lagi. */
+export const UTAMA = ['lauk', 'nasi', 'pasta'];
+// Sumber karbo utama. Tanpa karbo bermaksud tiada satu pun daripada ini.
+const KARBO = /^(beras|nasi|bihun|mi kuning|soba|udon|kuetiau|suun|spageti|fettuccine|makaroni|penne|fusilli|lasagna|kulit popia|quinoa|barli|oat|tepung|serbuk roti|roti|tortilla|capati|adunan|ubi|jagung|dal|kacang (kuda|merah|hijau|pis)|edamame|gula|madu|kicap manis|sos (tomato|cili|BBQ)|gochujang|kismis|air kelapa|agar-agar|serbuk koko|biji selasih)/i;
+export const tanpaKarbo = r => r.kat !== 'minuman' && r.bahan.every(([b]) => BAHAN[b] && !KARBO.test(b) && (BAHAN[b].kump !== 'B' || /^(limau|lemon|alpukat|asam boi)/.test(b)));
 const LAUK = ['ayam', 'kambing', 'daging', 'ikan', 'seafood', 'telur'];
 
 /** Bahan yang tidak halal. Resepi yang mengandunginya tidak diterima dari mana-mana sumber. */
@@ -36,6 +44,8 @@ export function lengkap(r) {
     alahan: ['telur', 'susu', 'kacang', 'gluten', 'soya', 'udang', 'ikan', 'bijan'].filter(a => t.has(a)), baik: [['Ca', 'kalsium'], ['Fe', 'zat besi'], ['Om', 'omega-3']].filter(([k]) => t.has(k)).map(a => a[1]) };
   if (x.kos * 2 / x.orang < 10) tag.add('rm10');
   if (x.minit <= 15) tag.add('cepat');
+  if (tanpaKarbo(x)) tag.add('tk');
+  if (x.kal <= 400) tag.add('k400');
   if (x.prot >= 25) tag.add('protein');
   const serat = r.bahan.reduce((a, [b, j]) => a + (BAHAN[b]?.tanda.includes('Sr') ? j * BAHAN[b].g : 0), 0) / r.orang;
   if (serat >= 120) tag.add('serat');
@@ -45,7 +55,7 @@ export function lengkap(r) {
 
 export const pecahBahan = x => { const i = x.lastIndexOf(' '); return [x.slice(0, i), +x.slice(i + 1)]; };
 let kat = '';
-export const ASAS = [m1, m2, m3, m4].flatMap(t => t.trim().split('\n')).flatMap(b => {
+export const ASAS = [m1, m2, m3, m4, m5, m6, m7].flatMap(t => t.trim().split('\n')).flatMap(b => {
   if (b[0] === '#') { kat = b.slice(1); return []; }
   const [nama, p, n, w, cara, minit, sukar, tag, bahan, langkah] = b.split(';'), [negara, negeri = ''] = n.split('/');
   const prot = p || (kat === 'sayur' ? 'tanpa' : kat);
