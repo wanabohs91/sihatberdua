@@ -19,18 +19,19 @@ export function pasang(alat, mkn) {
 
   /* ---------- Tabiat ---------- */
   function lukisTabiat() {
+    lukisSaringan();
     if (!$('#tbt')) return;
-    const s = saya(), t = hariT, d = B.hari(s, t), sasar = B.tetapan(s).air, puasa = R.mod(t) === 'ramadan', sunat = B.cadangSunat(s), ganti = R.ganti(s).baki;
+    const s = saya(), t = hariT, d = B.hari(s, t), sasar = B.tetapan(s).air, puasa = R.mod(t) === 'ramadan';
     const titik = Array.from({ length: 14 }, (_, i) => tambahHari(iso(), i - 13)).map((x, i) => ({ x: i, y: B.hari(s, x).tidur, label: tarikhPapar(x) })).filter(x => x.y);
     isi('tbt', `<div class="baris jarak"><button class="btn kecil" data-a="tbHari" data-v="-1" aria-label="Hari sebelum">‹</button><b>${t === iso() ? 'Hari ini' : tarikhPapar(t, { weekday: 'long', day: 'numeric', month: 'short' })}</b><button class="btn kecil" data-a="tbHari" data-v="1" aria-label="Hari seterusnya" ${t >= iso() ? 'disabled' : ''}>›</button></div>
-      <div class="kad" style="margin-top:12px">${puasa ? '<h3>Air</h3><p class="redup">Semasa Ramadan, kira air di halaman Makan (berbuka hingga sahur).</p>' : `<div class="baris jarak"><h3>Air</h3><b>${d.air || 0} / ${sasar} gelas</b></div><div class="gelas" aria-hidden="true" style="grid-template-columns:repeat(${Math.min(sasar, 8)},1fr)">${Array.from({ length: sasar }, (_, i) => `<i class="${i < (d.air || 0) ? 'penuh' : ''}"></i>`).join('')}</div><div class="baris"><button class="btn penuh" data-a="tbAir" data-v="-1" ${d.air ? '' : 'disabled'}>Kurang</button><button class="btn biru penuh" data-a="tbAir" data-v="1">Tambah segelas</button></div>`}</div>
+      <div class="kad" style="margin-top:12px">${puasa ? '<h3>Air</h3><p class="redup">Semasa Ramadan, kira air di halaman Puasa.</p>' : `<div class="baris jarak"><h3>Air</h3><b>${d.air || 0} / ${sasar} gelas</b></div><div class="gelas" aria-hidden="true" style="grid-template-columns:repeat(${Math.min(sasar, 8)},1fr)">${Array.from({ length: sasar }, (_, i) => `<i class="${i < (d.air || 0) ? 'penuh' : ''}"></i>`).join('')}</div><div class="baris"><button class="btn penuh" data-a="tbAir" data-v="-1" ${d.air ? '' : 'disabled'}>Kurang</button><button class="btn biru penuh" data-a="tbAir" data-v="1">Tambah segelas</button></div>`}</div>
       <div class="kad"><h3>Tidur malam sebelumnya</h3><form data-f="tbTidur"><div class="dua">${medan('Tidur', 'tidurJam', d.tidurJam || '23:00', 'type="time" required')}${medan('Bangun', 'bangunJam', d.bangunJam || '06:00', 'type="time" required')}</div><button class="btn penuh">Simpan tidur</button></form>${d.tidur ? `<p style="margin-top:10px"><b>${no(d.tidur)} jam</b>${d.tidur < 7 ? '. Kebanyakan orang dewasa perlu sekurang-kurangnya 7 jam.' : ''}</p>` : ''}</div>
       <div class="kad"><h3>Mood</h3>${cip('tbMood', B.MOOD, d.mood, 'balut')}</div>
       ${titik.length > 1 ? `<div class="kad"><h3>Tidur 14 hari</h3>${G.garis({ tajuk: 'Tidur 14 hari', titik, unit: 'jam', kelas: s })}</div>` : ''}
-      <h2>Puasa sunat</h2>${ganti ? `<p class="redup">Anda masih ada ${ganti} hari puasa ganti. Boleh dahulukan yang itu.</p>` : ''}<ul class="senarai">${sunat.slice(0, 6).map(x => `<li><button class="tik" role="checkbox" aria-checked="${x.ada}" aria-label="Puasa ${tarikhPapar(x.t)}" data-a="tbSunat" data-v="${x.t}"></button><div class="isi"><b>${tarikhPapar(x.t, { weekday: 'long', day: 'numeric', month: 'short' })}</b><small>${x.sebab}</small></div></li>`).join('') || '<li class="kosong">Tiada cadangan dalam dua minggu ini.</li>'}</ul><p class="redup">${B.bilSunat(s)} hari ditanda tahun ini.${R.tetapan().zon ? '' : ' Pilih zon solat di Mod Ramadan untuk melihat hari putih.'}</p>
-      <h2>Saringan kesihatan</h2><ul class="senarai">${B.saringan(s).map(x => `<li><button class="isi" data-a="srBuka" data-v="${x.k}"><b>${x.nama}</b><small>${x.akhir ? `Terakhir ${tarikhPapar(x.akhir, { day: 'numeric', month: 'short', year: 'numeric' })}. Seterusnya ${tarikhPapar(x.akan, { month: 'short', year: 'numeric' })}` : 'Belum ada tarikh'}</small></button>${x.perlu ? `<span class="lencana">${x.akhir ? 'Sudah tiba' : 'Isi'}</span>` : ''}</li>`).join('')}</ul><p class="redup">Jarak lalai ini umum dan boleh diubah. Ikut nasihat doktor anda.</p>
-      <button class="teksbtn" data-a="tbTetapan">Ubah sasaran air</button><p class="redup">${h(nama(dia()))} tidak nampak halaman ini dalam apps.${D.meta.sesi.lokal ? '' : ' Data disimpan dalam Google Sheets yang boleh dibuka oleh pemilik Sheet.'}</p>`);
+      <p class="redup">${h(nama(dia()))} tidak nampak halaman ini dalam apps.${D.meta.sesi.lokal ? '' : ' Data disimpan dalam Google Sheets yang boleh dibuka oleh pemilik Sheet.'}</p>`);
   }
+
+  function lukisSaringan() { if ($('#srg')) isi('srg', `<ul class="senarai">${B.saringan(saya()).map(x => `<li><button class="isi" data-a="srBuka" data-v="${x.k}"><b>${x.nama}</b><small>${x.akhir ? `Terakhir ${tarikhPapar(x.akhir, { day: 'numeric', month: 'short', year: 'numeric' })}. Seterusnya ${tarikhPapar(x.akan, { month: 'short', year: 'numeric' })}` : 'Belum ada tarikh'}</small></button>${x.perlu ? `<span class="lencana">${x.akhir ? 'Sudah tiba' : 'Isi'}</span>` : ''}</li>`).join('')}</ul><p class="redup">Jarak lalai ini umum dan boleh diubah. Ikut nasihat doktor anda.</p>`); }
 
   /* ---------- Berdua ---------- */
   function lukisBerdua() {
@@ -65,15 +66,14 @@ export function pasang(alat, mkn) {
     const air = R.mod(t) !== 'ramadan';
     return k + `<div class="kad baris"><button class="isi" style="text-align:left" data-a="tbBuka"><b>${air ? `Air ${d.air || 0} / ${sasar}` : 'Tabiat hari ini'}</b><br><span class="redup">${d.tidur ? `Tidur ${no(d.tidur)} jam` : 'Tidur belum diisi'}${d.mood ? `, mood ${B.MOOD[d.mood - 1][1].toLowerCase()}` : ''}</span></button>${air ? '<button class="btn biru kecil" data-a="tbAirKini" aria-label="Tambah segelas air">+ Air</button>' : ''}</div>`;
   }
-  const kemajuan = () => `<div class="petak dua2">${[['Berdua', 'bdBuka'], ['Tabiat', 'tbBuka'], ['Lencana', 'lcBuka'], ['Rumusan', 'rmBuka']].map(([t, a]) => `<button data-a="${a}">${t}</button>`).join('')}</div>`;
 
   const air = (t, v) => { const n = Math.min(30, Math.max(0, (B.hari(saya(), t).air || 0) + v)), cukup = n === B.tetapan(saya()).air && v > 0; return B.simpanHari(saya(), t, { air: n }).then(() => { semua(); if (cukup) toast('Cukup air hari ini. Bagus!'); }); };
   Object.assign(aksi, {
     tbBuka: () => { hariT = iso(); helai('Tabiat', '<div id="tbt"></div>'); lukisTabiat(); },
     tbHari: v => { const t = tambahHari(hariT, +v); if (t <= iso()) hariT = t; lukisTabiat(); },
     tbAir: v => air(hariT, +v), tbAirKini: () => air(iso(), 1), tbMood: v => B.simpanHari(saya(), hariT, { mood: B.hari(saya(), hariT).mood === +v ? 0 : +v }).then(semua),
-    tbSunat: v => R.togol('sunat', saya(), v).then(semua),
     tbTetapan: () => helai('Sasaran air', `<form data-f="tbTetapan">${nombor('Gelas sehari (250 ml)', 'air', B.tetapan(saya()).air, 'min="3" max="16" step="1" required')}<p class="redup" style="margin-bottom:12px">Ikut nasihat doktor jika ada masalah buah pinggang atau jantung.</p><button class="btn utama penuh">Simpan</button></form>`),
+    srSenarai: () => { helai('Saringan kesihatan', '<div id="srg"></div>'); lukisSaringan(); },
     srBuka: v => { const x = B.saringan(saya()).find(y => y.k === v); helai(x.nama, `<form data-f="saring" data-k="${v}">${medan('Tarikh terakhir dibuat', 'akhir', x.akhir, `type="date" max="${iso()}" required`)}${nombor('Ulang setiap (bulan)', 'jarak', x.jarak, 'min="1" max="120" step="1" required')}<button class="btn utama penuh">Simpan</button></form><button class="btn penuh" style="margin-top:10px" data-a="appBorang">Buat appointment</button>`); },
     lcBuka: () => { const a = E.lencana(saya()), b = E.lencana(dia(), false).filter(x => x.ada); helai('Lencana', `<p><b>${a.filter(x => x.ada).length}</b> daripada ${a.length} lencana</p><ul class="senarai">${[...a].sort((x, y) => y.ada - x.ada).map(barisLencana).join('')}</ul><h2>${h(nama(dia()))}</h2><ul class="senarai">${b.map(barisLencana).join('') || '<li class="kosong">Belum ada lencana. Hantar mesej semangat.</li>'}</ul>`); },
     rmBuka: rumusan, bdBuka: () => { bulanA = ''; helai('Berdua', '<div id="brd"></div>'); lukisBerdua(); },
@@ -102,5 +102,5 @@ export function pasang(alat, mkn) {
     async bdTempat(d) { await E.simpan('tempat', { nama: d.nama.trim(), negeri: d.negeri, nota: d.nota.trim() }, undefined, d.tarikh); siap(); },
     async bdRehat(d) { await E.simpan('rehat', { idea: d.idea.trim() }, `rehat-${d.tarikh}`, d.tarikh); siap('Hari rehat disimpan'); }
   });
-  return { utama, mesej, kemajuan };
+  return { utama, mesej };
 }

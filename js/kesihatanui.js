@@ -67,5 +67,5 @@ export function pasang(alat, mkn) {
       helai('Ringkasan', `<button class="btn utama penuh" data-a="pdfCetak">Simpan sebagai PDF</button><p class="redup" style="margin:10px 0 16px">Pada skrin cetak, pilih "Simpan sebagai PDF". Di iPhone, tekan Kongsi kemudian Simpan ke Fail.</p><div class="laporan">${laporan({ ...d, pilih })}</div>`, { bilaTutup: buangKertas });
     }
   });
-  return { kemajuan: () => '<div class="petak dua2"><button data-a="ksBuka">Tekanan darah dan gula</button><button data-a="pdfBuka">Ringkasan PDF</button></div>' };
+  
 }

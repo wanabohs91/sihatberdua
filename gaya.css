@@ -274,3 +274,29 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
   #cetak .jadual, #cetak .tip, #cetak .sentuh { display: none; }
   #cetak .kaki { margin-top: 16pt; font-size: 9pt; }
 }
+
+/* Susunan halaman: baris menu berkumpulan dan ubin ikon */
+.ik { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bulat { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--latar); color: var(--pautan); }
+.kump { list-style: none; padding: 0; background: var(--kad); border-radius: 16px; overflow: hidden; margin-bottom: 14px; }
+.kump li + li { border-top: 1px solid var(--garis); }
+.kump button { width: 100%; min-height: 60px; padding: 9px 14px 9px 12px; display: flex; align-items: center; gap: 12px; text-align: left; }
+.kump button:focus-visible { outline-offset: -3px; }
+.kump .isi { flex: 1; min-width: 0; }
+.kump b, .kump small { display: block; }
+.kump small { color: var(--redup); font-size: .82rem; line-height: 1.35; }
+.kump .anak { color: var(--redup); font-size: 1.35rem; line-height: 1; }
+.kump .bahaya .bulat { color: var(--gb); }
+.ubin { display: grid; grid-template-columns: repeat(var(--l, 3), 1fr); gap: 10px; margin-bottom: 14px; }
+.ubin button { background: var(--kad); border-radius: 16px; min-height: 92px; padding: 10px 4px; display: grid; justify-items: center; align-content: center; gap: 6px; font-weight: 600; font-size: .85rem; line-height: 1.2; }
+#isi > h2:first-child, [data-sub] > h2:first-child { margin-top: 4px; }
+#atas .gear { padding: 0; width: 44px; display: grid; place-items: center; margin-right: -8px; }
+#atas .gear .ik { width: 25px; height: 25px; }
+.masa5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.masa5 button { background: #ffffff24; border-radius: 12px; min-height: 56px; font-size: .75rem; line-height: 1.2; }
+.masa5 b { display: block; font-size: 1.2rem; }
+.tajuk { margin: 22px 0 6px; }
+.tajuk h2 { margin: 0; }
+.helai .apung { bottom: calc(12px + env(safe-area-inset-bottom)); }
+.kumptik { background: var(--kad); border-radius: 16px; padding: 2px 14px; margin-bottom: 14px; }
+.kumptik li:last-child { border-bottom: 0; }

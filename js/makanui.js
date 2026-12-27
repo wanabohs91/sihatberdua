@@ -3,6 +3,7 @@ import * as D from './data.js';
 import * as K from './kira.js';
 import * as M from './makan.js';
 import { PERAPAN, RASA } from './perapan.js';
+import { kump, ubin } from './susun.js';
 import { bip, sebut, hidupkanBunyi } from './pemasa.js';
 
 const { iso, no, tarikhPapar } = K;
@@ -48,7 +49,7 @@ export function pasang(alat) {
       ${cip('mkFavT', [['', 'Semua'], ['saya', 'Favourite saya'], ['berdua', 'Favourite berdua'], ['sorok', 'Disembunyi'], ...(alahan() ? [['elak', 'Elak alahan saya']] : [])], [f.sorok ? 'sorok' : f.fav || '', ...(f.elak ? ['elak'] : [])])}
       ${bil || f.cari || f.kat ? '<button class="teksbtn" data-a="mkKosong">Kosongkan penapis</button>' : ''}<div id="mkh">${hasil()}</div>`);
   }
-  function bukaSenarai(x = {}, tajuk = 'Resepi') { f = { ...x }; had = 30; helai(tajuk, '<div id="mkr"></div><button class="btn penuh" style="margin-top:14px" data-a="mkBorang">Tambah resepi sendiri</button><button class="btn penuh" style="margin-top:10px" data-a="aiBuka">Cadangan AI</button>'); lukisResepi(); }
+  function bukaSenarai(x = {}, tajuk = 'Resepi') { f = { ...x }; had = 30; helai(tajuk, '<div id="mkr"></div><button class="btn penuh" style="margin-top:14px" data-a="mkBorang">Tambah resepi sendiri</button>'); lukisResepi(); }
 
   /* ---------- Satu resepi ---------- */
   function lukisSatu() {
@@ -132,12 +133,12 @@ export function pasang(alat) {
   }
 
   /* ---------- Halaman ---------- */
-  const BUTANG = [['resepi', 'Resepi'], ['perapan', 'Perapan'], ['salad', 'Salad'], ['snek', 'Snek'], ['minuman', 'Minuman']];
   function halaman() {
-    const ap = perapanAktif(), pm = pemasaKad();
-    return `<div class="petak">${[...BUTANG, ...tambahan.flatMap(t => t.butang || [])].map(([v, t]) => `<button data-a="mkBuka" data-v="${v}">${t}</button>`).join('')}</div>${tambahan.map(t => t.halaman?.() || '').join('')}
-      ${pm ? `<h2>Pemasa</h2>${pm}` : ''}${ap ? `<h2>Perapan</h2><ul class="senarai">${ap}</ul>` : ''}
-      <div class="baris balut" style="margin:14px 0"><button class="btn kecil" data-a="mkBuka" data-v="fav">Favourite</button><button class="btn kecil" data-a="mkBuka" data-v="alat">Alat dapur</button>${D.meta.sesi?.lokal ? '' : '<button class="btn kecil" data-a="mkSheets">Resepi dari Sheets</button>'}</div>`;
+    const ap = perapanAktif(), pm = pemasaKad(), b = (v, i, t, n) => ({ a: 'mkBuka', v, i, t, n });
+    return `${tambahan.map(t => t.halaman?.() || '').join('')}${pm ? `<h2>Pemasa</h2>${pm}` : ''}${ap ? `<h2>Sedang diperap</h2><ul class="senarai kumptik">${ap}</ul>` : ''}
+      ${kump('Rancang dan rekod', [b('rancang', 'kalendar', 'Rancang Minggu', 'Menu tujuh hari'), b('belanja', 'troli', 'Senarai Belanja', 'Ikut menu minggu ini'), b('rekodmakan', 'rekod', 'Rekod makan', 'Kalori, protein dan sayur'), { a: 'aiBuka', i: 'bintang', t: 'Cadangan AI', n: 'Cari idea ikut bahan yang ada' }])}
+      <h2>Resepi</h2>${ubin([b('resepi', 'pinggan', 'Semua resepi'), b('fav', 'hati', 'Favourite'), b('perapan', 'mangkuk', 'Perapan'), b('salad', 'daun', 'Salad'), b('snek', 'epal', 'Snek'), b('minuman', 'cawan', 'Minuman')])}
+      ${kump('', [b('alat', 'periuk', 'Alat dapur', 'Sukatan, suhu oven, air fryer, ganti bahan')])}`;
   }
   const BUKA = {
     resepi: () => bukaSenarai(), snek: () => bukaSenarai({ kat: 'snek' }, 'Snek'), minuman: () => bukaSenarai({ kat: 'minuman' }, 'Minuman'), fav: () => bukaSenarai({ fav: 'saya' }, 'Favourite'), saladsiap: () => bukaSenarai({ kat: 'salad' }, 'Salad'), alat: alatDapur,

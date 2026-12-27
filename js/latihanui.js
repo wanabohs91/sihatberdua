@@ -5,6 +5,8 @@ import * as L from './latihan.js';
 
 const { iso, no, tarikhPapar, minSaat } = K;
 
+import { kump } from './susun.js';
+
 export function pasang(alat, mkn, senam) {
   const { aksi, borang, helai, h, saya, cip, nombor, pilihan, lukis, toast, ubahT, $ } = alat, { isi } = mkn, T = () => D.meta.tetapan;
   const semua = () => { lukisProgram(); lukisAcara(); lukis(); };
@@ -30,12 +32,13 @@ export function pasang(alat, mkn, senam) {
 
   /* ---------- Cuaca ---------- */
   function cuaca() {
+    // Bandar ditukar dalam Tetapan.
     const b = T().bandar, w = D.meta.cuaca, kini = `${iso()}T${String(new Date().getHours()).padStart(2, '0')}:00`;
     if (!b) return '<div class="kad baris"><div class="isi"><b>Bila sesuai keluar?</b><p class="redup">Pilih bandar untuk cuaca dan kualiti udara.</p></div><button class="btn kecil" data-a="cuBandar">Pilih</button></div>';
     const x = w?.bandar === b ? w.jam.find(j => j.t === kini) : null;
-    if (!x) return `<div class="kad baris"><div class="isi"><b>${b}</b><p class="redup">${navigator.onLine ? 'Mengambil cuaca.' : 'Cuaca perlu internet.'}</p></div><button class="btn kecil" data-a="cuBandar">Tukar</button></div>`;
+    if (!x) return `<div class="kad baris"><div class="isi"><b>${b}</b><p class="redup">${navigator.onLine ? 'Mengambil cuaca.' : 'Cuaca perlu internet.'}</p></div></div>`;
     const baik = L.waktuBaik(w.jam, kini), jam = t => { const j = +t.slice(11, 13); return `${t.slice(0, 10) === iso() ? 'hari ini' : 'esok'} ${j % 12 || 12} ${j < 12 ? 'pagi' : j < 14 ? 'tengah hari' : j < 19 ? 'petang' : 'malam'}`; };
-    return `<div class="kad"><div class="baris jarak"><h3>${b} sekarang</h3><button class="teksbtn" data-a="cuBandar">Tukar</button></div><p>Rasa ${no(x.rasa, 0)}°C, hujan ${x.hujan ?? '–'}%, UV ${no(x.uv, 0)}${x.aqi != null ? `, AQI ${no(x.aqi, 0)}` : ''}</p><p><b>${L.nasihat(x)}</b></p>${baik.length ? `<p class="redup">Waktu lebih selesa: ${baik.map(y => jam(y.t)).join(' dan ')}.</p>` : ''}<p class="redup">Ramalan Open-Meteo. AQI ikut skala AS, bukan bacaan rasmi IPU.</p></div>`;
+    return `<div class="kad"><h3>${b} sekarang</h3><p>Rasa ${no(x.rasa, 0)}°C, hujan ${x.hujan ?? '–'}%, UV ${no(x.uv, 0)}${x.aqi != null ? `, AQI ${no(x.aqi, 0)}` : ''}</p><p><b>${L.nasihat(x)}</b></p>${baik.length ? `<p class="redup">Waktu lebih selesa: ${baik.map(y => jam(y.t)).join(' dan ')}.</p>` : ''}<p class="redup">Ramalan Open-Meteo. AQI ikut skala AS, bukan bacaan rasmi IPU.</p></div>`;
   }
 
   /* ---------- Acara dan medal ---------- */
@@ -47,13 +50,9 @@ export function pasang(alat, mkn, senam) {
   }
   const barMedal = m => `<li><span class="medal ${m.ada ? 'ada' : ''}" aria-hidden="true">${m.ada ? '★' : ''}</span><div class="isi"><b>${m.nama}</b><small>${m.ada ? 'Sudah dapat' : `${no(m.kini)} / ${no(m.sasar)} km`}</small></div></li>`;
 
-  /* ---------- Tab Program ---------- */
-  function tab() {
-    const s = saya(), aktif = Object.keys(L.PROGRAM).map(k => [k, L.sesiSeterusnya(s, k)]).filter(x => x[1]);
-    return `${aktif.map(([k, n]) => `<div class="kad baris"><div class="isi"><b>${L.PROGRAM[k].nama}</b><p class="redup">Minggu ${n.m + 1}, sesi ${n.i + 1}. ${n.sesi.teks}</p></div><button class="btn utama kecil" data-a="lpBuka" data-v="${k}">Buka</button></div>`).join('')}${cuaca()}
-      <h2>Program</h2><ul class="senarai">${Object.entries(L.PROGRAM).map(([k, p]) => { const d = L.program(s, k); return `<li><button class="isi" data-a="lpBuka" data-v="${k}"><b>${p.nama}</b><small>${p.ringkas}${d ? `. ${d.siap.length} / ${L.jumlahSesi(k)} sesi siap` : ''}</small></button></li>`; }).join('')}</ul>
-      <div class="petak dua2" style="margin-top:14px">${[['Interval', 'lariInterval'], ['Ramalan 5 km', 'lariRamal'], ['Ujian bulanan', 'ujianBuka'], ['Regangan', 'regangBuka'], ['Acara larian', 'acBuka'], ['Medal maya', 'medalBuka']].map(([t, a]) => `<button data-a="${a}">${t}</button>`).join('')}</div><h2>Cabaran 30 hari</h2>`;
-  }
+  /* ---------- Halaman Program dan bahagian Larian ---------- */
+  const program = () => { const s = saya(); return kump('Program', Object.entries(L.PROGRAM).map(([k, p]) => { const d = L.program(s, k), n = d && L.sesiSeterusnya(s, k); return { a: 'lpBuka', v: k, i: k === 'kuat' ? 'kilat' : 'lari', t: p.nama, n: n ? `Seterusnya: minggu ${n.m + 1}, sesi ${n.i + 1}. ${d.siap.length} / ${L.jumlahSesi(k)} siap` : p.ringkas, l: n ? 'Aktif' : d ? 'Tamat' : '' }; })); };
+  const larian = () => cuaca() + kump('Larian', [{ a: 'lariInterval', i: 'jam', t: 'Interval jalan-lari' }, { a: 'lariRamal', i: 'graf', t: 'Ramalan 5 km dan 10 km' }, { a: 'acBuka', i: 'kalendar', t: 'Acara larian' }, { a: 'medalBuka', i: 'medal', t: 'Medal maya' }]);
 
   Object.assign(aksi, {
     lpBuka: v => { helai(L.PROGRAM[v].nama, `<div id="prg" data-k="${v}"></div>`); lukisProgram(); },
@@ -86,5 +85,5 @@ export function pasang(alat, mkn, senam) {
     async bandar(d) { ubahT('bandar', d.bandar); aksi.tutup(); lukis(); await segar(); }
   });
   const segar = async () => { if (T().bandar && await L.muatCuaca(T().bandar).catch(() => false)) lukis(); };
-  return { tab, segar, siapProgram: p => { const [k, q] = String(p || '').split(':'); if (q) L.tandaProgram(saya(), k, q, true); } };
+  return { program, larian, segar, siapProgram: p => { const [k, q] = String(p || '').split(':'); if (q) L.tandaProgram(saya(), k, q, true); } };
 }

@@ -21,11 +21,11 @@ export function pasang(alat, mkn) {
     isi('rcm', `<div class="baris jarak"><button class="btn kecil" data-a="rcMinggu" data-v="-7" aria-label="Minggu sebelum">‹</button><b>${tarikhPapar(minggu)} hingga ${tarikhPapar(h7[6])}</b><button class="btn kecil" data-a="rcMinggu" data-v="7" aria-label="Minggu seterusnya">›</button></div>
       <div class="baris" style="margin:12px 0"><button class="btn kuning penuh" data-a="rcAuto">Auto isi yang kosong</button><button class="btn biru penuh" data-a="rcBelanja">Senarai belanja</button></div>
       <button class="btn penuh" style="margin-bottom:12px" data-a="aiBuka">Cadangan AI</button>
-      <p class="redup" style="margin-bottom:10px">Anggaran kos minggu ini RM${no(kos, 0)} untuk ${P.orang()} orang.${sasar ? ` Sasaran anda ${no(sasar)} kcal sehari.` : ''}</p>
+      <p class="redup" style="margin-bottom:10px">Anggaran kos minggu ini RM${no(kos, 0)} untuk ${P.orang()} orang (ubah di Tetapan).${sasar ? ` Sasaran anda ${no(sasar)} kcal sehari.` : ''}</p>
       ${h7.map(t => { const m = P.menu(t), j = P.jumlahHari(t); return `<div class="kad hari ${t === hari ? 'hariini' : ''}"><div class="baris jarak"><h3>${namaHari(t)}</h3>${j.kal ? `<span class="redup">${no(j.kal)} kcal</span>` : ''}</div>
         ${P.slotHari(t).map(([k, n]) => `<div class="slot"><span class="redup">${n}</span><div class="isi">${P.isiSlot(t, k).map(id => `<div class="baris"><button class="isi" style="text-align:left" data-a="mkResepi" data-v="${id}">${h(M.dapat(id).nama)}</button><button class="ikonbtn" data-a="rcBuang" data-t="${t}" data-k="${k}" data-v="${id}" aria-label="Buang ${h(M.dapat(id).nama)}">✕</button></div>`).join('')}<button class="teksbtn" data-a="rcPilih" data-t="${t}" data-k="${k}">${P.isiSlot(t, k).length ? 'Tambah' : 'Pilih menu'}</button></div></div>`).join('')}
         <div class="baris"><span class="redup">Giliran masak</span>${cip('rcMasak', [['a', nama('a')], ['b', nama('b')]], m.masak).replaceAll('data-a="rcMasak"', `data-a="rcMasak" data-t="${t}"`)}</div></div>`; }).join('')}
-      <button class="btn penuh" data-a="rcTetapan">Bilangan orang dan alahan</button><button class="teksbtn bahaya" data-a="rcKosong">Kosongkan menu minggu ini</button>`);
+      <button class="teksbtn bahaya" data-a="rcKosong">Kosongkan menu minggu ini</button>`);
   }
   function lukisPilih() {
     if (!pilih || !$('#rcp')) return;
@@ -88,7 +88,7 @@ export function pasang(alat, mkn) {
   }
   const resepi = r => `<div class="baris" style="margin-top:10px"><button class="btn penuh" data-a="rcTambah" data-v="${r.id}">Tambah ke menu</button><button class="btn penuh" data-a="mnResepi" data-v="${r.id}">Rekod makan</button></div>`;
 
-  mkn.tambahan.push({ butang: [['rancang', 'Rancang Minggu'], ['belanja', 'Senarai Belanja'], ['rekodmakan', 'Rekod makan']], halaman, resepi });
+  mkn.tambahan.push({ halaman, resepi });
   aksi.rcSegar = semua;
   Object.assign(mkn.BUKA, {
     rancang: () => { minggu = K.isnin(iso()); helai('Rancang Minggu', '<div id="rcm"></div>'); lukisMinggu(); },
@@ -125,7 +125,7 @@ export function pasang(alat, mkn) {
   });
   Object.assign(borang, {
     async rcTambah(d, f) { if (!P.slotHari(d.t).some(x => x[0] === d.k)) throw new Error('Hari itu bulan Ramadan. Pilih sahur, berbuka atau moreh.'); await P.tambahMenu(d.t, d.k, f.dataset.r); aksi.tutup(); semua(); toast('Ditambah ke menu'); },
-    async rcTetapan(d) { await P.simpanTetapan({ orang: d.orang, alahan: d.alahan.trim() }); aksi.tutup(); semua(); toast('Disimpan'); },
+    async rcTetapan(d) { await P.simpanTetapan({ orang: d.orang, alahan: d.alahan.trim() }); siapSimpan(); },
     async blTambah(d) { await P.tambahBelanja(mingguB, d.nama.trim().slice(0, 60)); semua(); },
     async mnMakan(d, f) { const r = M.semua().find(x => x.nama === d.nama); await simpanMakan({ nama: d.nama.trim(), r: r?.id || '', jam: d.jam, hidang: d.hidang, kal: Math.round(d.kal || 0), prot: Math.round(d.prot || 0), suku: d.suku, luar: d.luar, lapar: +d.lapar || 0, kenyang: +d.kenyang || 0 }, f.dataset.id || undefined); aksi.tutup(); semua(); toast('Direkod'); }
   });

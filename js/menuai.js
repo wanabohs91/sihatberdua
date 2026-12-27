@@ -70,7 +70,7 @@ export function pasang(alat, mkn) {
 
   Object.assign(aksi, {
     aiBuka: () => {
-      if (D.meta.sesi.lokal) return helai('Cadangan AI', '<p>Menu AI perlukan sambungan Google. Sambung dahulu di Profil.</p>');
+      if (D.meta.sesi.lokal) return helai('Cadangan AI', '<p>Menu AI perlukan sambungan Google. Sambung dahulu di Tetapan.</p>');
       const t = iso(), slot = P.slotHari(t), jam = new Date().getHours(), puasa = slot.length === 3, kini = puasa ? 'M' : jam < 9 ? 'S' : jam < 14 ? 'T' : 'M', a = P.alahanMenu();
       helai('Cadangan AI', `<form data-f="ai"><div class="dua">${medan('Tarikh', 'tarikh', t, `type="date" min="${t}" required`)}${pilihan('Waktu', 'k', puasa ? slot : [['S', 'Sarapan'], ['T', 'Tengah hari'], ['P', 'Snek'], ['M', 'Malam']], kini)}</div>
         ${medan('Bahan yang ada (jika mahu)', 'bahan', '', 'maxlength="300" placeholder="Contoh: ayam, brokoli, telur"')}${medan('Kehendak lain (jika mahu)', 'nota', '', 'maxlength="200" placeholder="Contoh: berkuah, tak pedas"')}${pilihan('Masa memasak', 'minit', [[15, '15 minit'], [30, '30 minit'], [45, '45 minit'], [60, '1 jam']], 30)}

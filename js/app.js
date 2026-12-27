@@ -8,6 +8,7 @@ import { pasang as pasangRamadan } from './ramadanui.js';
 import { pasang as pasangMakan } from './makanui.js';
 import { pasang as pasangRancang } from './rancangui.js';
 import { pasang as pasangKitaran } from './kitaranui.js';
+import { ikon, kump, ubin } from './susun.js';
 import { pasang as pasangLatihan } from './latihanui.js';
 import { pasang as pasangBerdua } from './berduaui.js';
 import { pasang as pasangKesihatan } from './kesihatanui.js';
@@ -23,7 +24,7 @@ const dia = () => saya() === 'a' ? 'b' : 'a';
 const nama = s => s === 'berdua' ? 'Berdua' : D.profil(s).nama || meta.nama[s] || (s === 'a' ? 'Profil 1' : 'Profil 2');
 const T = () => meta.tetapan;
 
-const ui = { hal: 'utama', tab: 'cycle', cari: '', alat: '', otot: '', tahap: '', pilih: [], had: 30, julat: 'bulan', siapa: null, paceAkt: 'Joging', terkunci: true };
+const ui = { hal: 'utama', cari: '', alat: '', otot: '', tahap: '', pilih: [], had: 30, julat: 'bulan', siapa: null, paceAkt: 'Joging', terkunci: true };
 const alatPilih = () => T().alat || ['bodyweight', 'kettlebell'];
 
 /* ---------- Pembantu paparan ---------- */
@@ -86,8 +87,8 @@ const IKON = {
   utama: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   senaman: '<path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/>',
   makan: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 7h3zm0 7v11"/>',
-  kemajuan: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
-  profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
+  puasa: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+  kesihatan: '<path d="M12 20C6 15.5 4 12.5 4 9.300 4 6.500 6 5 8 5c1.800 0 3.200 1 4 2.700C12.800 6 14.200 5 16 5c2 0 4 1.500 4 4.300 0 3.200-2 6.200-8 10.700z"/>'
 };
 
 function temaGuna() {
@@ -102,9 +103,10 @@ function papar() {
   temaGuna();
   if (!meta.sesi || meta.sesi.tamat || ui.terkunci) return pintu();
   $('#bawah').hidden = false;
-  $('#atas').innerHTML = `<img src="ikon/logo.svg" alt=""><h1>${ui.hal === 'utama' ? 'SihatBerdua' : besar(ui.hal)}</h1><button data-a="syncKini">${statusSync()}</button>`;
+  $('#atas').innerHTML = `<img src="ikon/logo.svg" alt=""><h1>${ui.hal === 'utama' ? 'SihatBerdua' : besar(ui.hal)}</h1><button data-a="syncKini">${statusSync()}</button><button class="gear" data-a="sub" data-v="tetapan" aria-label="Tetapan">${ikon('gear')}</button>`;
   $('#bawah').innerHTML = Object.keys(IKON).map(k => `<button data-a="hal" data-v="${k}" ${ui.hal === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[k]}</svg>${besar(k)}</button>`).join('');
   $('#isi').innerHTML = HAL[ui.hal]();
+  document.querySelectorAll('[data-sub]').forEach(e => { const l = e.closest('.helai'), y = l.scrollTop; e.innerHTML = SUB[e.dataset.sub][1](); l.scrollTop = y; });
 }
 function statusSync() {
   if (meta.sesi.lokal) return 'Belum sambung';
@@ -174,80 +176,93 @@ const HAL = {
       <p>${siap ? 'Bagus. Boleh tambah satu lagi jika badan masih segar.' : cuti ? 'Mod sakit atau cuti sedang hidup. Streak anda selamat.' : adaPelan ? h(item.map(i => PETA[i.id]?.nama).filter(Boolean).join(', ')) : 'Belum dipilih. Tekan Auto untuk cadangan terus.'}</p>
       <div class="baris"><button class="btn utama" data-a="mulaHari">Mula</button><button class="btn kuning" data-a="auto">Auto</button></div></section>
     <div class="angka"><div><b>${kg ? no(kg) : '–'}</b><span>berat kg</span></div><div><b>${mg(s)}</b><span>minit minggu ini</span></div><div><b>${sesiMg}</b><span>sesi siap</span></div><div><b>${K.streak(s)}</b><span>hari streak</span></div></div>
+    ${ubin([{ a: 'sub', v: 'kemajuan', i: 'graf', t: 'Kemajuan' }, { a: 'ktBuka', i: 'titis', t: 'Period' }, { a: 'tbBuka', i: 'cawan', t: 'Tabiat' }, { a: 'bdBuka', i: 'berdua', t: 'Berdua' }], 4)}
     ${turut >= 3 && !cuti ? `<div class="kad amaran"><b>${turut} hari berturut-turut bersenam.</b><p class="redup">Pertimbangkan rehat aktif: jalan santai atau regangan.</p></div>` : ''}
     <div class="kad"><div class="baris jarak"><b>Kita minggu ini</b><span class="redup">sasaran 150 minit seorang</span></div>${barBerdua(mg)}</div>
     ${bds.utama()}
-    <h2>Terdekat</h2>
+    ${app || supp.length ? '<h2>Terdekat</h2>' : ''}
     ${app ? `<div class="kad baris"><button class="isi" style="text-align:left" data-a="appBorang" data-v="${app.id}"><b>${h(app.data.nama)}</b><br><span class="redup">${h(nama(app.pemilik))}, ${tarikhPapar(app.tarikh, { weekday: 'short', day: 'numeric', month: 'short' })} ${h(app.data.masa)}${app.data.tempat ? ', ' + h(app.data.tempat) : ''}</span></button></div>` : ''}
-    ${supp.map(x => `<div class="kad baris"><button class="tik" role="checkbox" aria-checked="false" aria-label="Sudah ambil ${h(x.nama)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><div class="isi"><b>${h(x.nama)}</b><br><span class="redup">${h(x.w)}, ${h(x.dos)}</span></div></div>`).join('')}
-    ${!app && !supp.length ? '<p class="kosong">Tiada appointment atau supplement. Tambah di Profil.</p>' : ''}`;
+    ${supp.map(x => `<div class="kad baris"><button class="tik" role="checkbox" aria-checked="false" aria-label="Sudah ambil ${h(x.nama)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><div class="isi"><b>${h(x.nama)}</b><br><span class="redup">${h(x.w)}, ${h(x.dos)}</span></div></div>`).join('')}`;
   },
 
   senaman() {
-    const t = { cycle: tabCycle, kardio: tabKardio, mod: tabMod, cabaran: tabCabaran, rekod: tabRekod };
-    return seg('tab', [['cycle', 'Cycle'], ['kardio', 'Kardio'], ['mod', 'Mod'], ['cabaran', 'Program'], ['rekod', 'Rekod']], ui.tab) + (ui.tab === 'cycle' ? rmd.senaman() : '') + t[ui.tab]();
+    const s = saya(), bil = D.senarai('SENAMAN', s).length, fav = D.senarai('KEGEMARAN', s), b = (v, i, t, n) => ({ a: 'sub', v, i, t, n });
+    return `${rmd.senaman()}<section class="hero" style="margin-bottom:16px"><h2>Mula cepat</h2><p>Pilih masa. Apps susun senaman untuk anda.</p><div class="masa5">${[5, 10, 20, 30, 45].map(m => `<button data-a="auto" data-v="${m}"><b>${m}</b>minit</button>`).join('')}</div></section>
+      ${fav.length ? `<h2>Kegemaran</h2><ul class="senarai kumptik">${fav.map(r => `<li><button class="isi" data-a="bukaFav" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${r.data.item.length} senaman</small></button><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam ${h(r.data.nama)}">✕</button></li>`).join('')}</ul>` : ''}
+      ${kump('Bersenam', [b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }])}
+      ${kump('Semak', [b('rekod', 'rekod', 'Rekod senaman', bil ? `${bil} sesi disimpan` : 'Belum ada sesi'), { a: 'ujianBuka', i: 'ukur', t: 'Ujian bulanan', n: 'Banding dengan diri sendiri' }])}`;
   },
 
-  makan: () => modPuasa() === 'ramadan' ? rmd.makan() + mkn.halaman() : mkn.halaman() + rmd.makan(),
+  makan: () => mkn.halaman(),
+  puasa: () => rmd.halaman(),
 
-  kemajuan() {
-    const pilih = ui.siapa || saya(), hari = iso(), julat = { minggu: 7, bulan: 30, '3bulan': 90 }[ui.julat], dari = K.tambahHari(hari, 1 - julat);
-    const orang = pilih === 'berdua' ? ['a', 'b'] : [pilih], bil = { minggu: 4, bulan: 6, '3bulan': 13 }[ui.julat];
-    const lajur = Array.from({ length: bil }, (_, i) => { const m = K.tambahHari(K.isnin(hari), -7 * (bil - 1 - i)); return { label: tarikhPapar(m), nilai: orang.map(o => K.jumlahMinit(o, m, K.tambahHari(m, 6))) }; });
-    let x = bds.kemajuan() + ksh.kemajuan() + seg('julat', [['minggu', 'Minggu'], ['bulan', 'Bulan'], ['3bulan', '3 bulan']], ui.julat)
-      + cip('siapaLihat', [[saya(), nama(saya())], [dia(), nama(dia())], ['berdua', 'Berdua']], pilih)
-      + `<div class="kad"><h3>Minit aktif seminggu</h3>${G.bar({ tajuk: 'Minit aktif seminggu', lajur, unit: 'minit', sasaran: 150 * orang.length, siri: orang.map(o => ({ nama: nama(o), kelas: o })) })}</div>`;
-    if (pilih === 'berdua') {
-      const ses = o => K.aktiviti(o).filter(r => r.tarikh >= dari).length;
-      return x + `<div class="kad"><h3>Kita berdua, ${julat} hari</h3>${barBerdua(o => K.jumlahMinit(o, dari, hari), Math.round(150 * julat / 7))}<p class="redup">${h(nama('a'))} ${ses('a')} sesi, ${h(nama('b'))} ${ses('b')} sesi. Berat badan tidak dibandingkan.</p></div>`;
-    }
-    const s = pilih, sendiri = s === saya(), sorok = !sendiri && D.profil(s).sembunyiBerat;
-    if (sendiri) x += '<div class="baris" style="margin-bottom:12px"><button class="btn biru penuh" data-a="beratBorang">Catat berat atau pinggang</button></div>';
-    if (sorok) x += `<div class="kad"><p class="redup">${h(nama(s))} memilih untuk menyembunyikan berat.</p></div>`;
-    else for (const [k, tajuk, unit] of [['kg', 'Berat', 'kg'], ['pinggang', 'Ukuran pinggang', 'cm']]) {
-      const titik = D.senarai('BERAT', s).filter(r => r.data[k] && r.tarikh >= dari).reverse().map(r => ({ x: K.bezaHari(dari, r.tarikh), y: r.data[k], label: tarikhPapar(r.tarikh) }));
-      if (k === 'kg' || titik.length) x += `<div class="kad"><h3>${tajuk}</h3>${G.garis({ tajuk, titik, unit, trend: K.trend(titik), kelas: s })}</div>`;
-    }
-    const zon = [0, 0, 0, 0, 0, 0];
-    D.senarai('KARDIO', s).filter(r => r.tarikh >= dari && r.data.hr && (!r.data.ukurSiapa || r.data.ukurSiapa === s)).forEach(r => { const z = K.zonHr(r.data.hr, s); if (z !== null) zon[z] += r.data.minit; });
-    const maks = Math.max(...zon, 1);
-    x += `<div class="kad"><h3>Minit setiap zon HR</h3>${zon.some(z => z) ? ['Bawah 50%', 'Zon 1', 'Zon 2', 'Zon 3', 'Zon 4', 'Zon 5'].map((n, i) => i || zon[0] ? `<div class="mendatar"><span>${n}</span><i style="width:${zon[i] / maks * 100}%"></i><b>${no(zon[i], 0)}</b></div>` : '').join('') + '<p class="redup">Berdasarkan purata HR setiap sesi.</p>' : '<p class="kosong">Isi umur di Profil dan purata HR semasa merekod kardio.</p>'}</div>`;
-    const akt = [...new Set(D.senarai('KARDIO', s).filter(r => r.data.km).map(r => r.data.aktiviti))];
-    if (akt.length) {
-      const a = akt.includes(ui.paceAkt) ? ui.paceAkt : akt[0];
-      const titik = D.senarai('KARDIO', s).filter(r => r.data.aktiviti === a && r.data.km && r.tarikh >= dari).reverse().map((r, i) => ({ x: K.bezaHari(dari, r.tarikh) + i / 1000, y: K.pace(r.data), label: tarikhPapar(r.tarikh) }));
-      x += `<div class="kad"><h3>Pace</h3>${cip('paceAkt', akt.map(k => [k, k]), a)}${G.garis({ tajuk: 'Pace ' + a, titik, unit: 'min/km', fmt: K.minSaat, kelas: s })}<p class="redup">Lebih rendah bermakna lebih laju.</p></div>`;
-    }
-    const rb = Object.entries(K.rekodTerbaik(s));
-    x += `<div class="kad"><h3>Rekod terbaik</h3>${rb.length ? `<table><tr><th>Aktiviti</th><th>Minit</th><th>Jarak</th><th>Pace</th></tr>${rb.map(([k, v]) => `<tr><td>${h(k)}</td><td>${no(v.minit)}</td><td>${v.km ? no(v.km, 2) + ' km' : '–'}</td><td>${v.pace < Infinity ? K.minSaat(v.pace) : '–'}</td></tr>`).join('')}</table>` : '<p class="kosong">Rekod kardio untuk melihatnya di sini.</p>'}</div>`;
-    const beban = [0, 7].map(n => { const m = K.tambahHari(K.isnin(hari), -n); return K.bebanMinggu(s, m, K.tambahHari(m, 6)); });
-    x += `<div class="kad"><h3>Beban kettlebell</h3><p>${no(beban[0], 0)} kg minggu ini, ${no(beban[1], 0)} kg minggu lepas</p><p class="redup">Set × ulangan × berat.</p></div>`;
-    const otot = Object.entries(K.kiraanOtot(s)).filter(([o]) => o !== 'seluruh').sort((a, b) => a[1] - b[1]).slice(0, 3);
-    return x + `<div class="kad"><h3>Otot jarang dilatih</h3><p>${otot.map(([o, n]) => `${besar(o)} (${n})`).join(', ')}</p><p class="redup">Bilangan senaman dalam 14 hari lepas.</p></div>${kalendar(s)}`;
-  },
-
-  profil() {
-    const s = saya(), p = D.profil(s), kg = K.beratKini(s), b = K.bmi(kg, p.tinggi), k = K.sasaranKalori(s), hari = iso();
+  kesihatan() {
+    const s = saya(), p = D.profil(s), b = K.bmi(K.beratKini(s), p.tinggi), k = K.sasaranKalori(s), hari = iso();
     const app = D.senarai('APPOINTMENT').sort((x, y) => (x.tarikh + x.data.masa).localeCompare(y.tarikh + y.data.masa));
     const akan = app.filter(r => r.tarikh >= hari), lepas = app.filter(r => r.tarikh < hari).reverse().slice(0, 5);
     const barisApp = r => `<li><button class="isi" data-a="appBorang" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${h(nama(r.pemilik))}, ${tarikhPapar(r.tarikh)} ${h(r.data.masa)}${r.data.hasil ? '. ' + h(r.data.hasil) : ''}</small></button></li>`;
-    const cuti = K.dalamCuti(s, hari);
-    return `<div class="kad"><div class="baris jarak"><h3>${h(nama(s))}</h3><button class="teksbtn" data-a="profilBorang">Ubah profil</button></div>
-      ${b ? `<p>BMI <b>${no(b)}</b>, ${K.tahapBmi(b).toLowerCase()}</p>` : '<p class="redup">Isi tinggi dan berat untuk melihat BMI.</p>'}
-      ${k ? `<p>Sasaran kalori sekitar <b>${no(k.sasaran)}</b> sehari</p><p class="redup">${k.turun ? 'Untuk turun sekitar 0.5 kg seminggu.' : 'Untuk kekalkan berat.'} Had minimum ${no(k.min)}. Ini anggaran; rujuk doktor jika hamil, menyusu atau ada penyakit.</p>` : '<p class="redup">Lengkapkan umur, jantina, tinggi dan berat untuk sasaran kalori.</p>'}</div>
-    <h2>Appointment</h2><ul class="senarai">${akan.map(barisApp).join('') || '<li class="kosong">Tiada appointment akan datang.</li>'}</ul>
-    ${lepas.length ? `<details class="jadual"><summary>Yang lepas</summary><ul class="senarai">${lepas.map(barisApp).join('')}</ul></details>` : ''}<button class="teksbtn" data-a="appBorang">Tambah appointment</button>
-    <h2>Supplement</h2><ul class="senarai">${D.senarai('SUPPLEMENT', s).map(r => { const baki = bakiStok(r); return `<li><button class="isi" data-a="suppBorang" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${h(r.data.dos)}, ${h((r.data.waktu || []).join(' dan '))}${baki !== null ? `. Baki ${baki}` : ''}</small></button>${baki !== null && baki <= 7 ? '<span class="lencana">Hampir habis</span>' : ''}</li>`; }).join('') || '<li class="kosong">Tiada supplement.</li>'}</ul>
-    ${supplementHari(s).map(x => `<div class="baris"><button class="tik" role="checkbox" aria-checked="${!!x.sudah}" aria-label="${h(x.nama)} ${h(x.w)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><span>${h(x.w)} ${h(x.nama)}</span></div>`).join('')}
-    <button class="teksbtn" data-a="suppBorang">Tambah supplement</button>
-    <h2>Mod sakit atau cuti</h2><div class="kad"><p class="redup">Streak tidak putus semasa mod ini hidup.</p><button class="btn ${cuti ? 'biru' : ''}" data-a="cuti">${cuti ? 'Tamatkan sekarang' : 'Hidupkan'}</button></div>
-    ${ktr.profil()}
-    <h2>Kad kecemasan</h2><div class="kad"><p class="redup">Boleh dibuka tanpa PIN pada telefon ini. Anda pilih isinya.</p><div class="baris balut"><button class="btn" data-a="kadBorang">Ubah kad</button><button class="btn" data-a="kad">Lihat</button></div></div>
-    <h2>Tetapan</h2><ul class="senarai">
-      ${[['paparanBorang', 'Tema dan paparan', 'Warna, mod gelap'], ['suaraBorang', 'Suara dan bunyi', 'Suara telefon, jenis bip'], ['privasiBorang', 'Privasi dan PIN', 'Sembunyikan berat, tukar PIN'], ['hadBorang', 'Had pace dan sasaran jarak', 'Brisk walk, joging, basikal'], ['rTetapan', 'Mod Ramadan', 'Zon waktu solat, tarikh, puasa'], ['skBuka', 'Jadual sekolah', 'Hari sekolah, cuti sekolah dan cuti umum'], ['backup', 'Backup', 'Muat turun atau pulihkan data'], ['sambungan', 'Sambungan', meta.sesi.lokal ? 'Belum sambung ke Google' : 'Tersambung ke Google Sheets']]
-        .map(([a, t, d]) => `<li><button class="isi" data-a="${a}"><b>${t}</b><small>${d}</small></button></li>`).join('')}</ul>
-    <button class="teksbtn bahaya" data-a="keluar">Keluar</button>`;
+    const cuti = K.dalamCuti(s, hari), supp = D.senarai('SUPPLEMENT', s), ambil = supplementHari(s);
+    return `${kump('', [{ a: 'ktBuka', i: 'titis', t: 'Period', n: ktr.isteri() ? 'Kalendar, jangkaan, simptom dan mood' : p.jantina ? `Perkara yang ${h(nama(dia()))} kongsi` : 'Tekan untuk mula' }])}
+      ${kump('Rekod harian', [{ a: 'tbBuka', i: 'cawan', t: 'Tabiat', n: 'Air, tidur dan mood' }, { a: 'ksBuka', i: 'denyut', t: 'Tekanan darah dan gula' }, { a: 'beratBorang', i: 'ukur', t: 'Berat dan pinggang', n: b ? `BMI ${no(b)}, ${K.tahapBmi(b).toLowerCase()}${k ? `. Sasaran sekitar ${no(k.sasaran)} kcal sehari` : ''}` : 'Isi tinggi di Tetapan untuk BMI' }])}
+      ${k ? `<p class="redup" style="margin-bottom:14px">Kalori dan BMI ialah anggaran. Had minimum ${no(k.min)} kcal. Rujuk doktor jika hamil, menyusu atau ada penyakit.</p>` : ''}
+      <div class="baris jarak tajuk"><h2>Supplement</h2><button class="teksbtn" data-a="suppBorang">Tambah</button></div>
+      ${supp.length ? `<ul class="senarai kumptik">${ambil.map(x => `<li><button class="tik" role="checkbox" aria-checked="${!!x.sudah}" aria-label="${h(x.nama)} ${h(x.w)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><button class="isi" data-a="suppBorang" data-v="${x.id}"><b>${h(x.nama)}</b><small>${h(x.w)}, ${h(x.dos)}${x.baki !== null ? `. Baki ${x.baki}` : ''}</small></button>${x.baki !== null && x.baki <= 7 ? '<span class="lencana">Hampir habis</span>' : ''}</li>`).join('')}</ul>` : '<p class="kosong">Belum ada supplement.</p>'}
+      <div class="baris jarak tajuk"><h2>Appointment</h2><button class="teksbtn" data-a="appBorang">Tambah</button></div>
+      ${akan.length ? `<ul class="senarai kumptik">${akan.map(barisApp).join('')}</ul>` : '<p class="kosong">Tiada appointment akan datang.</p>'}
+      ${lepas.length ? `<details class="jadual"><summary>Yang lepas</summary><ul class="senarai">${lepas.map(barisApp).join('')}</ul></details>` : ''}
+      ${kump('Lain-lain', [{ a: 'srSenarai', i: 'cek', t: 'Saringan kesihatan', n: 'Tarikh pemeriksaan berkala' }, { a: 'cuti', i: 'rehat', t: 'Mod sakit atau cuti', n: cuti ? 'Sedang hidup. Tekan untuk tamatkan' : 'Streak tidak putus semasa hidup', l: cuti ? 'Hidup' : '' }, { a: 'kad', i: 'kad', t: 'Kad kecemasan', n: 'Boleh dibuka tanpa PIN' }, { a: 'pdfBuka', i: 'pdf', t: 'Ringkasan PDF', n: 'Untuk dibawa kepada doktor' }])}`;
   }
+};
+
+function kemajuan() {
+  const pilih = ui.siapa || saya(), hari = iso(), julat = { minggu: 7, bulan: 30, '3bulan': 90 }[ui.julat], dari = K.tambahHari(hari, 1 - julat);
+  const orang = pilih === 'berdua' ? ['a', 'b'] : [pilih], bil = { minggu: 4, bulan: 6, '3bulan': 13 }[ui.julat];
+  const lajur = Array.from({ length: bil }, (_, i) => { const m = K.tambahHari(K.isnin(hari), -7 * (bil - 1 - i)); return { label: tarikhPapar(m), nilai: orang.map(o => K.jumlahMinit(o, m, K.tambahHari(m, 6))) }; });
+  let x = ubin([{ a: 'lcBuka', i: 'medal', t: 'Lencana' }, { a: 'rmBuka', i: 'rekod', t: 'Rumusan' }, { a: 'pdfBuka', i: 'pdf', t: 'Ringkasan PDF' }]) + seg('julat', [['minggu', 'Minggu'], ['bulan', 'Bulan'], ['3bulan', '3 bulan']], ui.julat)
+    + cip('siapaLihat', [[saya(), nama(saya())], [dia(), nama(dia())], ['berdua', 'Berdua']], pilih)
+    + `<h2>Aktiviti</h2><div class="kad"><h3>Minit aktif seminggu</h3>${G.bar({ tajuk: 'Minit aktif seminggu', lajur, unit: 'minit', sasaran: 150 * orang.length, siri: orang.map(o => ({ nama: nama(o), kelas: o })) })}</div>`;
+  if (pilih === 'berdua') {
+    const ses = o => K.aktiviti(o).filter(r => r.tarikh >= dari).length;
+    return x + `<div class="kad"><h3>Kita berdua, ${julat} hari</h3>${barBerdua(o => K.jumlahMinit(o, dari, hari), Math.round(150 * julat / 7))}<p class="redup">${h(nama('a'))} ${ses('a')} sesi, ${h(nama('b'))} ${ses('b')} sesi. Berat badan tidak dibandingkan.</p></div>`;
+  }
+  const s = pilih, sendiri = s === saya(), sorok = !sendiri && D.profil(s).sembunyiBerat;
+  const otot = Object.entries(K.kiraanOtot(s)).filter(([o]) => o !== 'seluruh').sort((a, b) => a[1] - b[1]).slice(0, 3), beban = [0, 7].map(n => { const m = K.tambahHari(K.isnin(hari), -n); return K.bebanMinggu(s, m, K.tambahHari(m, 6)); });
+  x += `${kalendar(s)}<div class="kad"><h3>Otot jarang dilatih</h3><p>${otot.map(([o, n]) => `${besar(o)} (${n})`).join(', ')}</p><p class="redup">Bilangan senaman dalam 14 hari lepas.</p></div>${beban.some(Boolean) ? `<div class="kad"><h3>Beban kettlebell</h3><p>${no(beban[0], 0)} kg minggu ini, ${no(beban[1], 0)} kg minggu lepas</p><p class="redup">Set × ulangan × berat.</p></div>` : ''}<h2>Badan</h2>`;
+  if (sendiri) x += '<div class="baris" style="margin-bottom:12px"><button class="btn biru penuh" data-a="beratBorang">Catat berat atau pinggang</button></div>';
+  if (sorok) x += `<div class="kad"><p class="redup">${h(nama(s))} memilih untuk menyembunyikan berat.</p></div>`;
+  else for (const [k, tajuk, unit] of [['kg', 'Berat', 'kg'], ['pinggang', 'Ukuran pinggang', 'cm']]) {
+    const titik = D.senarai('BERAT', s).filter(r => r.data[k] && r.tarikh >= dari).reverse().map(r => ({ x: K.bezaHari(dari, r.tarikh), y: r.data[k], label: tarikhPapar(r.tarikh) }));
+    if (k === 'kg' || titik.length) x += `<div class="kad"><h3>${tajuk}</h3>${G.garis({ tajuk, titik, unit, trend: K.trend(titik), kelas: s })}</div>`;
+  }
+  const zon = [0, 0, 0, 0, 0, 0];
+  D.senarai('KARDIO', s).filter(r => r.tarikh >= dari && r.data.hr && (!r.data.ukurSiapa || r.data.ukurSiapa === s)).forEach(r => { const z = K.zonHr(r.data.hr, s); if (z !== null) zon[z] += r.data.minit; });
+  const maks = Math.max(...zon, 1);
+  x += '<h2>Kardio</h2>';
+  if (zon.some(z => z)) x += `<div class="kad"><h3>Minit setiap zon HR</h3>${ ['Bawah 50%', 'Zon 1', 'Zon 2', 'Zon 3', 'Zon 4', 'Zon 5'].map((n, i) => i || zon[0] ? `<div class="mendatar"><span>${n}</span><i style="width:${zon[i] / maks * 100}%"></i><b>${no(zon[i], 0)}</b></div>` : '').join('') + '<p class="redup">Berdasarkan purata HR setiap sesi.</p>'}</div>`;
+  const akt = [...new Set(D.senarai('KARDIO', s).filter(r => r.data.km).map(r => r.data.aktiviti))];
+  if (akt.length) {
+    const a = akt.includes(ui.paceAkt) ? ui.paceAkt : akt[0];
+    const titik = D.senarai('KARDIO', s).filter(r => r.data.aktiviti === a && r.data.km && r.tarikh >= dari).reverse().map((r, i) => ({ x: K.bezaHari(dari, r.tarikh) + i / 1000, y: K.pace(r.data), label: tarikhPapar(r.tarikh) }));
+    x += `<div class="kad"><h3>Pace</h3>${cip('paceAkt', akt.map(k => [k, k]), a)}${G.garis({ tajuk: 'Pace ' + a, titik, unit: 'min/km', fmt: K.minSaat, kelas: s })}<p class="redup">Lebih rendah bermakna lebih laju.</p></div>`;
+  }
+  const rb = Object.entries(K.rekodTerbaik(s));
+  x += `<div class="kad"><h3>Rekod terbaik</h3>${rb.length ? `<table><tr><th>Aktiviti</th><th>Minit</th><th>Jarak</th><th>Pace</th></tr>${rb.map(([k, v]) => `<tr><td>${h(k)}</td><td>${no(v.minit)}</td><td>${v.km ? no(v.km, 2) + ' km' : '–'}</td><td>${v.pace < Infinity ? K.minSaat(v.pace) : '–'}</td></tr>`).join('')}</table>` : '<p class="kosong">Rekod kardio untuk melihatnya di sini.</p>'}</div>`;
+  return x;
+}
+
+function tetapan() {
+  const s = saya(), lokal = meta.sesi.lokal, x = (a, i, t, n) => ({ a, i, t, n });
+  return kump('Saya', [x('profilBorang', 'orang', 'Profil', `${h(nama(s))}. Badan, matlamat, alahan, kecederaan`), x('privasiBorang', 'kunci', 'Privasi dan PIN', 'Sembunyikan berat, tukar PIN'), x('kadBorang', 'kad', 'Kad kecemasan', 'Jenis darah, alahan, nombor waris'), ktr.isteri() && x('ktTetapan', 'titis', 'Perkongsian period', `Pilih apa yang ${h(nama(dia()))} boleh nampak`)])
+    + kump('Senaman', [x('hadBorang', 'lari', 'Had pace dan sasaran jarak', 'Brisk walk, joging, basikal'), x('cuBandar', 'cuaca', 'Bandar untuk cuaca', T().bandar || 'Belum dipilih'), x('skBuka', 'sekolah', 'Jadual sekolah', 'Senaman pendek dan bekal pada hari sekolah')])
+    + kump('Makan dan minum', [x('rcTetapan', 'pinggan', 'Bilangan orang dan alahan', 'Untuk Rancang Minggu dan belanja'), x('tbTetapan', 'cawan', 'Sasaran air'), !lokal && x('mkSheets', 'simpan', 'Resepi dari Google Sheets')])
+    + kump('Puasa', [x('rTetapan', 'bulan', 'Puasa dan waktu solat', 'Zon, tarikh Ramadan, baki puasa ganti')])
+    + kump('Telefon ini', [x('paparanBorang', 'palet', 'Tema dan paparan', 'Warna, mod gelap'), x('suaraBorang', 'suara', 'Suara dan bunyi', 'Suara senaman, jenis bip')])
+    + kump('Data', [x('sambungan', 'awan', 'Sambungan', lokal ? 'Belum sambung ke Google' : 'Tersambung ke Google Sheets'), x('backup', 'simpan', 'Backup', 'Muat turun atau pulihkan data'), { ...x('keluar', 'keluar', 'Keluar'), bahaya: true }]);
+}
+/* Halaman kecil yang dibuka sebagai helaian, dan dilukis semula bersama halaman utama. */
+const SUB = {
+  pilih: ['Pilih senaman', () => tabPilih()], mod: ['Mod senaman', () => tabMod()], kardio: ['Kardio dan larian', () => tabKardio()], program: ['Program dan cabaran', () => tabCabaran()], rekod: ['Rekod senaman', () => tabRekod()],
+  kemajuan: ['Kemajuan', kemajuan], tetapan: ['Tetapan', tetapan]
 };
 
 function barBerdua(f, sasaran = 150) {
@@ -274,12 +289,11 @@ function barisSenaman() {
     <button class="isi" data-a="butiran" data-v="${s.id}"><b>${h(s.nama)}</b><small>${ALAT[s.alat]}, ${s.otot}, ${lepasTeks(akhir[s.id])}</small></button>${perluElak(s, cedera) ? '<span class="lencana">Elak: kecederaan</span>' : s.tahap === 3 ? '<span class="lencana">Mahir</span>' : ''}</li>`).join('')}</ul>
     ${ada.length > ui.had ? '<button class="btn penuh" style="margin-top:12px" data-a="lagi">Tunjuk lagi</button>' : ''}`;
 }
-function tabCycle() {
-  const fav = D.senarai('KEGEMARAN', saya()), t = K.tertumpu(ui.pilih);
-  return `<div class="baris" style="margin-bottom:12px"><button class="btn kuning penuh" data-a="auto">Auto senaman</button></div>
-    ${fav.length ? `<h2>Kegemaran</h2><ul class="senarai">${fav.map(r => `<li><button class="isi" data-a="bukaFav" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${r.data.item.length} senaman</small></button><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam ${h(r.data.nama)}">✕</button></li>`).join('')}</ul><h2>Pilih senaman</h2>` : ''}
+function tabPilih() {
+  const t = K.tertumpu(ui.pilih), bil = [ui.alat, ui.otot, ui.tahap].filter(Boolean).length;
+  return `
     <label><span hidden>Cari</span><input type="search" data-c="cari" value="${h(ui.cari)}" placeholder="Cari senaman" aria-label="Cari senaman"></label>
-    ${cip('fAlat', [['', 'Semua alat'], ...Object.entries(ALAT)], ui.alat)}${cip('fOtot', [['', 'Semua otot'], ...OTOT.map(o => [o, besar(o)])], ui.otot)}${cip('fTahap', [['', 'Semua tahap'], ['1', 'Mudah'], ['2', 'Sederhana'], ['3', 'Mahir']], ui.tahap)}
+    <details class="jadual tapis" data-c="tapis" ${ui.tapis ? 'open' : ''}><summary>Penapis${bil ? ` (${bil} dipilih)` : ': alat, otot, tahap'}</summary><p class="label">Alat</p>${cip('fAlat', [['', 'Semua alat'], ...Object.entries(ALAT)], ui.alat)}<p class="label">Otot</p>${cip('fOtot', [['', 'Semua otot'], ...OTOT.map(o => [o, besar(o)])], ui.otot)}<p class="label">Tahap</p>${cip('fTahap', [['', 'Semua tahap'], ['1', 'Mudah'], ['2', 'Sederhana'], ['3', 'Mahir']], ui.tahap)}</details>
     <div id="hasil">${barisSenaman()}</div>
     ${ui.pilih.length ? `<div class="apung baris"><div class="isi"><b>${ui.pilih.length} dipilih</b>${t ? `<br><small>Terlalu tertumpu pada ${t}</small>` : ''}</div><button class="btn kecil" style="background:#fff;color:#131a2e" data-a="kosongPilih">Kosongkan</button><button class="btn utama kecil" data-a="binaPilih">Bina cycle</button></div>` : ''}`;
 }
@@ -291,16 +305,16 @@ const ringkasKardio = (r, s) => {
 function tabKardio() {
   const s = saya(), bulan = iso().slice(0, 7), km = D.senarai('KARDIO', s).filter(r => r.tarikh.startsWith(bulan)).reduce((a, r) => a + (r.data.km || 0), 0), sasar = D.profil(s).sasaranKm;
   return `<button class="btn utama penuh" data-a="kardioBorang">Tambah aktiviti</button>
-    <div class="kad" style="margin-top:14px"><b>${no(km, 1)} km bulan ini</b>${sasar ? `<div class="berdua" style="grid-template-columns:1fr"><div style="border-radius:7px"><i class="a" style="width:${Math.min(100, km / sasar * 100)}%"></i></div></div><p class="redup">Sasaran ${no(sasar)} km</p>` : '<p class="redup">Tetapkan sasaran jarak di Profil.</p>'}</div>
-    <ul class="senarai">${D.senarai('KARDIO', s).slice(0, 30).map(r => `<li><button class="isi" data-a="kardioBorang" data-v="${r.id}"><b>${h(r.data.aktiviti === 'Lain-lain' && r.data.namaLain || r.data.aktiviti)}</b><small>${tarikhPapar(r.tarikh)}${r.pemilik === 'berdua' ? ', berdua' : ''}. ${ringkasKardio(r, s)}</small></button></li>`).join('') || '<li class="kosong">Belum ada rekod kardio.</li>'}</ul>`;
+    <div class="kad" style="margin-top:14px"><b>${no(km, 1)} km bulan ini</b>${sasar ? `<div class="berdua" style="grid-template-columns:1fr"><div style="border-radius:7px"><i class="a" style="width:${Math.min(100, km / sasar * 100)}%"></i></div></div><p class="redup">Sasaran ${no(sasar)} km</p>` : '<p class="redup">Tetapkan sasaran jarak di Tetapan.</p>'}</div>
+    ${ltn.larian()}<h2>Rekod kardio</h2><ul class="senarai">${D.senarai('KARDIO', s).slice(0, 30).map(r => `<li><button class="isi" data-a="kardioBorang" data-v="${r.id}"><b>${h(r.data.aktiviti === 'Lain-lain' && r.data.namaLain || r.data.aktiviti)}</b><small>${tarikhPapar(r.tarikh)}${r.pemilik === 'berdua' ? ', berdua' : ''}. ${ringkasKardio(r, s)}</small></button></li>`).join('') || '<li class="kosong">Belum ada rekod kardio.</li>'}</ul>`;
 }
 const MOD = {
   lima: ['5 minit', '5 senaman, 40 saat buat, 20 saat rehat'], tabata: ['Tabata', '20 saat buat, 10 saat rehat, 8 pusingan'],
   emom: ['EMOM', 'Setiap minit, siapkan ulangan kemudian rehat'], amrap: ['AMRAP', 'Seberapa banyak pusingan dalam masa tetap'],
   superset: ['Superset', 'Dua senaman terus, kemudian baru rehat'], dadu: ['Dadu senaman', 'Baling dadu, buat apa yang keluar'], terup: ['Senaman kad terup', 'Buka kad, simbol menentukan otot']
 };
-const tabMod = () => `<ul class="senarai">${Object.entries(MOD).map(([k, [n, d]]) => `<li><button class="isi" data-a="mod" data-v="${k}"><b>${n}</b><small>${d}</small></button></li>`).join('')}</ul>`;
-const tabCabaran = () => ltn.tab() + Object.entries(CABARAN).map(([k, c]) => {
+const tabMod = () => kump('', Object.entries(MOD).map(([k, [n, d]]) => ({ a: 'mod', v: k, i: { dadu: 'bintang', terup: 'kad', superset: 'kilat' }[k] || 'jam', t: n, n: d })));
+const tabCabaran = () => ltn.program() + '<h2>Cabaran 30 hari</h2>' + Object.entries(CABARAN).map(([k, c]) => {
   const r = D.rekod.get(`cabaran-${saya()}-${k}`), ada = r && !r.padam;
   return `<div class="kad"><div class="baris jarak"><h3>${c.nama}</h3>${ada ? `<span class="redup">${r.data.siap.length} / 30</span>` : `<button class="btn kecil" data-a="cabMula" data-v="${k}">Mula</button>`}</div>
     ${ada ? `<div class="hari30" style="margin-top:10px">${c.hari.map((n, i) => `<button data-a="cabTik" data-v="${k}" data-i="${i + 1}" aria-pressed="${r.data.siap.includes(i + 1)}">Hari ${i + 1}<b>${n || 'Rehat'}</b></button>`).join('')}</div><p class="redup" style="margin-top:8px">Nombor ialah ${c.unit}. Boleh dipecahkan kepada beberapa set.</p><button class="teksbtn bahaya" data-a="padam" data-v="${r.id}">Padam cabaran</button>` : ''}</div>`;
@@ -313,7 +327,7 @@ const suppHari = r => D.rekod.get(r);
 function supplementHari(s) {
   return D.senarai('SUPPLEMENT', s).flatMap(r => (r.data.waktu || []).map(w => {
     const l = suppHari(`sl-${r.id}-${iso()}-${w.replace(':', '')}`);
-    return { id: r.id, nama: r.data.nama, dos: r.data.dos, w, sudah: l && !l.padam };
+    return { id: r.id, nama: r.data.nama, dos: r.data.dos, w, baki: bakiStok(r), sudah: l && !l.padam };
   })).sort((a, b) => a.w.localeCompare(b.w));
 }
 function bakiStok(r) {
@@ -474,7 +488,7 @@ function kardioKira(d) {
   if (!d.minit) return '<p class="redup">Isi minit untuk melihat kiraan.</p>';
   const s = d.pemilik === 'berdua' ? saya() : d.pemilik, x = { ...d, ukurSiapa: s }, r = { jenis: 'KARDIO', data: x }, k = K.kalori(r, s), z = K.zonHr(d.hr, s), b = K.bandingKardio(x, s, d.id, d.tarikh);
   return `<p><b>${ringkasKardio(r, s)}</b></p><p>Tahap ${K.NAMA_TAHAP[K.tahapKardio(x, s)].toLowerCase()}${z !== null ? `, ${z ? 'zon HR ' + z : 'bawah zon 1'}` : ''}${d.lompat ? `, ${no(d.lompat / d.minit, 0)} lompatan seminit` : ''}</p>
-    ${k === null ? '<p class="redup">Isi berat badan di Profil untuk anggaran kalori.</p>' : ''}${d.hr && !K.hrMax(s) ? '<p class="redup">Isi umur di Profil untuk zon HR.</p>' : ''}
+    ${k === null ? '<p class="redup">Isi berat badan di Tetapan, Profil, untuk anggaran kalori.</p>' : ''}${d.hr && !K.hrMax(s) ? '<p class="redup">Isi umur di Tetapan, Profil, untuk zon HR.</p>' : ''}
     ${d.hrLepas && d.hrAkhir ? `<p>HR turun ${no(d.hrAkhir - d.hrLepas, 0)} dalam 1 minit</p>` : ''}${b.hasil.map(t => `<p class="redup">${t}</p>`).join('')}${b.terbaik.map(t => `<span class="lencana">Rekod baru: ${t}</span> `).join('')}`;
 }
 const dataKardio = f => { const d = nilaiBorang(f); if (d.pusingan) d.km = Math.round(d.pusingan * (d.trek || 400)) / 1000; d.id = f.dataset.id; return d; };
@@ -605,7 +619,9 @@ const borang = {
     siapSimpan();
   }
 };
-function siapSimpan(t = 'Disimpan') { tutup(timbunan.length); papar(); toast(t); }
+/** Tutup borang dan kembali ke halaman yang membukanya (contoh: Tetapan), atau ke halaman utama tab. */
+const keSub = () => tutup(timbunan.length - 1 - timbunan.findLastIndex(t => t.sub));
+function siapSimpan(t = 'Disimpan') { keSub(); papar(); toast(t); }
 
 /* ---------- Aksi butang ---------- */
 
@@ -620,8 +636,8 @@ function kekalSkrol(lukis) {
 const pilihHasil = () => { ui.had = 30; kekalSkrol(papar); };
 const aksi = {
   tutup: () => tutup(),
-  hal: v => { ui.hal = v; papar(); scrollTo(0, 0); },
-  tab: v => { ui.tab = v; papar(); },
+  hal: v => { tutup(timbunan.length); ui.hal = v; papar(); scrollTo(0, 0); },
+  sub: v => { helai(SUB[v][0], `<div data-sub="${v}"></div>`); Object.assign(timbunan.at(-1), { sub: v }); papar(); },
   julat: v => { ui.julat = v; papar(); },
   siapaLihat: v => { ui.siapa = v; papar(); },
   paceAkt: v => { ui.paceAkt = v; papar(); },
@@ -675,6 +691,7 @@ const aksi = {
   async simpanHari() {
     await D.simpan({ id: `pelan-${saya()}-${iso()}`, jenis: 'PELAN', pemilik: saya(), tarikh: iso(), data: pelanData() });
     ui.hal = 'utama'; ui.pilih = [];
+    tutup(timbunan.length);
     siapSimpan('Dijadikan senaman hari ini');
   },
   mulaHari: () => { const p = pelanHariIni(); if (p && !p.padam) bukaBina({ ...p.data, item: p.data.item.filter(i => PETA[i.id]) }); else aksi.auto(); },
@@ -692,7 +709,7 @@ const aksi = {
   async padam(v) {
     if (!confirm('Padam rekod ini?')) return;
     await D.padam(v);
-    if (timbunan.length) tutup(timbunan.length);
+    keSub();
     papar();
     toast('Dipadam');
   },
@@ -778,6 +795,7 @@ const aksi = {
     const c = D.profil(saya()).cuti || [], hari = iso();
     const baru = K.dalamCuti(saya(), hari) ? c.map(x => !x.hingga || x.hingga >= hari ? { ...x, hingga: K.tambahHari(hari, -1) } : x).filter(x => x.hingga >= x.dari) : [...c, { dari: hari }];
     await simpanProfil({ cuti: baru.slice(-50) });
+    toast(K.dalamCuti(saya(), hari) ? 'Mod sakit atau cuti dihidupkan' : 'Mod sakit atau cuti ditamatkan');
     pilihHasil();
   },
   kad() {
@@ -835,14 +853,14 @@ const aksi = {
   }
 };
 
-const alatPapar = { aksi, borang, helai, h, saya, dia, nama, cip, medan, nombor, pilihan, suis, siapSimpan, toast, ubahT, $, besar,
+const alatPapar = { aksi, borang, helai, h, saya, dia, nama, simpanProfil, cip, medan, nombor, pilihan, suis, siapSimpan, toast, ubahT, $, besar,
   lukis: () => { if (!ui.terkunci && !sesi) kekalSkrol(papar); } };
 const rmd = pasangRamadan(alatPapar), mkn = pasangMakan(alatPapar);
 pasangRancang(alatPapar, mkn);
 const ktr = pasangKitaran(alatPapar, mkn);
 const ltn = pasangLatihan(alatPapar, mkn, { bina: x => bukaBina(x), mula: p => mulaSesiSenaman(p) });
 const bds = pasangBerdua(alatPapar, mkn);
-const ksh = pasangKesihatan(alatPapar, mkn);
+pasangKesihatan(alatPapar, mkn);
 pasangAI(alatPapar, mkn);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };
 
@@ -864,6 +882,7 @@ document.addEventListener('input', e => {
   const c = e.target.dataset.c;
   if (c === 'cari') { ui.cari = e.target.value; ui.had = 30; $('#hasil').innerHTML = barisSenaman(); }
 });
+document.addEventListener('toggle', e => { if (e.target.dataset?.c === 'tapis') ui.tapis = e.target.open; }, true);
 document.addEventListener('change', async e => {
   const t = e.target, c = t.dataset.c || t.closest('[data-c]')?.dataset.c;
   if (c === 'kg') { bina.item[t.dataset.i].kg = Math.min(100, Math.max(1, +t.value || 6)); bina.item[t.dataset.i].naik = null; }
