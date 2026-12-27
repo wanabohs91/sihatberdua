@@ -1,0 +1,24 @@
+// Offline: rangkaian dahulu (supaya versi baru terus diterima), salinan simpanan jika tiada internet.
+const SIMPAN = 'sihatberdua-v1';
+const FAIL = ['./', 'index.html', 'gaya.css', 'manifest.json', 'js/app.js', 'js/data.js', 'js/kira.js', 'js/senaman.js', 'js/animasi.js',
+  'js/pemasa.js', 'js/graf.js', 'ikon/logo.svg', 'ikon/ikon-180.png', 'ikon/ikon-192.png', 'ikon/ikon-512.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(SIMPAN).then(c => c.addAll(FAIL.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('sihatberdua-') && x !== SIMPAN).map(x => caches.delete(x)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope)) return;
+  e.respondWith((async () => {
+    const c = await caches.open(SIMPAN);
+    const ada = await c.match(e.request, { ignoreSearch: true });
+    const baru = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+    if (!ada) return baru;
+    baru.catch(() => {});
+    const lambat = new Promise(ya => setTimeout(() => ya(ada), 2500));
+    return Promise.race([baru.catch(() => ada), lambat]);
+  })());
+});
