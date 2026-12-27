@@ -6,7 +6,7 @@ import { BAHAN } from './bahan.js';
 import { dalamRamadan } from './ramadan.js';
 
 const { iso, tambahHari, isnin } = K;
-export const kait = { sekolah: () => false }; // diisi oleh jadual sekolah
+export const kait = { sekolah: () => false, weekend: t => [0, 6].includes(K.dariIso(t).getDay()) }; // diisi oleh jadual sekolah
 export const NASI = 195; // kcal, sekitar 150 g nasi atau suku pinggan
 export const slotHari = t => dalamRamadan(t) ? [['S', 'Sahur'], ['M', 'Berbuka'], ['P', 'Moreh']] : [['S', 'Sarapan'], ['T', 'Tengah hari'], ['P', 'Snek'], ['M', 'Malam']];
 
@@ -46,7 +46,7 @@ export function laukDipakai(t) {
   return s;
 }
 export function calon(t, k, kat, sasaran, bil = 3, rawak = Math.random) {
-  const hari = K.dariIso(t).getDay(), weekend = hari === 0 || hari === 6, pakai = laukDipakai(t), alahan = alahanMenu();
+  const weekend = kait.weekend(t), bekal = k === 'T' && kait.sekolah(t), pakai = laukDipakai(t), alahan = alahanMenu();
   const semalam = new Set([-1, 0, 1].flatMap(i => Object.values(menu(tambahHari(t, i)).m).flat()).map(id => M.dapat(id)?.protein));
   const sudah = new Set(Object.values(menu(t).m).flat()), waktu = dalamRamadan(t) && k === 'M' ? 'M' : k;
   // Utamakan resepi yang berkongsi bahan dengan menu minggu yang sama supaya senarai belanja pendek.
@@ -55,7 +55,7 @@ export function calon(t, k, kat, sasaran, bil = 3, rawak = Math.random) {
   const maks = weekend ? 120 : kait.sekolah(t) ? 40 : 60;
   const s = M.semua().filter(r => r.kat === kat && (kat !== 'lauk' || r.waktu.includes(waktu)) && !sudah.has(r.id) && !(kat === 'lauk' && pakai.has(r.id)) && !M.kenaAlahan(r, alahan)
     && !M.suka('a', r.id).sorok && !M.suka('b', r.id).sorok && r.minit <= (k === 'S' ? (weekend ? 45 : 25) : maks))
-    .map(r => [Math.abs(r.kal - sasaran) / 100 + (kat === 'lauk' && semalam.has(r.protein) ? 1.2 : 0) - (M.suka('a', r.id).fav ? .8 : 0) - (M.suka('b', r.id).fav ? .8 : 0) + (r.kos > 25 ? 1.2 : 0) + baru(r) + rawak() * 1.6, r])
+    .map(r => [Math.abs(r.kal - sasaran) / 100 + (kat === 'lauk' && semalam.has(r.protein) ? 1.2 : 0) - (M.suka('a', r.id).fav ? .8 : 0) - (M.suka('b', r.id).fav ? .8 : 0) + (r.kos > 25 ? 1.2 : 0) + baru(r) - (bekal && r.tag.includes('bekal') ? 3 : 0) + rawak() * 1.6, r])
     .sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const hasil = [];
   for (const r of s) if (hasil.length < bil && (kat !== 'lauk' || !hasil.some(x => x.protein === r.protein))) hasil.push(r);

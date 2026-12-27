@@ -222,3 +222,14 @@ input[type=range] { padding: 0; accent-color: var(--merah); }
 .slot > .redup { padding-top: 10px; }
 .slot .baris button { min-height: 44px; }
 .hari .cip { padding: 4px 0 0; }
+
+/* Kitaran */
+.kitar button { position: relative; min-height: 42px; border-radius: 12px; border: 2px solid transparent; }
+.kitar button:disabled { opacity: 1; }
+.kitar .pd, .petunjuk .pd { background: var(--merah); color: #fff; }
+.kitar .jk, .petunjuk .jk { border: 2px dashed var(--gb); }
+.kitar .sb, .petunjuk .sb { background: var(--kuning); color: #131a2e; }
+.kitar .ini { font-weight: 800; outline: 2px solid var(--ga); outline-offset: -2px; }
+.kitar button i { position: absolute; bottom: 3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+.petunjuk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .85rem; margin-top: 10px; }
+.petunjuk span { width: 16px; height: 16px; border-radius: 5px; margin-left: 6px; }

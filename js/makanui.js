@@ -214,5 +214,5 @@ export function pasang(alat) {
     if (c === 'mkOven') $('#mkOvenH').textContent = oven(+e.target.value);
   });
   document.addEventListener('change', e => { if (e.target.dataset.c === 'mkBerat') { perap.berat = Math.min(10000, Math.max(50, +e.target.value || 500)); lukisPerapSatu(); } });
-  return { halaman, tambahan, isi, baris, BUKA, rujukan, orang: () => orang };
+  return { halaman, bukaSenarai, tambahan, isi, baris, BUKA, rujukan, orang: () => orang };
 }

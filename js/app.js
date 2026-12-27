@@ -7,6 +7,7 @@ import * as G from './graf.js';
 import { pasang as pasangRamadan } from './ramadanui.js';
 import { pasang as pasangMakan } from './makanui.js';
 import { pasang as pasangRancang } from './rancangui.js';
+import { pasang as pasangKitaran } from './kitaranui.js';
 import { mod as modPuasa } from './ramadan.js';
 
 const { meta } = D, { iso, no, tarikhPapar } = K;
@@ -165,7 +166,7 @@ const HAL = {
     const app = D.senarai('APPOINTMENT').filter(r => r.tarikh >= hari).sort((a, b) => (a.tarikh + a.data.masa).localeCompare(b.tarikh + b.data.masa))[0];
     const supp = supplementHari(s).filter(x => !x.sudah).slice(0, 2);
     return `<div class="baris jarak" style="margin-bottom:12px"><h1>Selamat ${jam < 12 ? 'pagi' : jam < 14 ? 'tengah hari' : jam < 19 ? 'petang' : 'malam'}, ${h(nama(s))}</h1></div>
-    ${rmd.utama()}<section class="${modPuasa() === 'ramadan' ? 'kad senamanpuasa' : 'hero'}"><h2>${siap ? 'Senaman hari ini siap' : cuti ? 'Rehat dahulu' : adaPelan ? h(p.data.nama) : 'Senaman hari ini'}</h2>
+    ${rmd.utama()}${ktr.utama()}<section class="${modPuasa() === 'ramadan' ? 'kad senamanpuasa' : 'hero'}"><h2>${siap ? 'Senaman hari ini siap' : cuti ? 'Rehat dahulu' : adaPelan ? h(p.data.nama) : 'Senaman hari ini'}</h2>
       <p>${siap ? 'Bagus. Boleh tambah satu lagi jika badan masih segar.' : cuti ? 'Mod sakit atau cuti sedang hidup. Streak anda selamat.' : adaPelan ? h(item.map(i => PETA[i.id]?.nama).filter(Boolean).join(', ')) : 'Belum dipilih. Tekan Auto untuk cadangan terus.'}</p>
       <div class="baris"><button class="btn utama" data-a="mulaHari">Mula</button><button class="btn kuning" data-a="auto">Auto</button></div></section>
     <div class="angka"><div><b>${kg ? no(kg) : '–'}</b><span>berat kg</span></div><div><b>${mg(s)}</b><span>minit minggu ini</span></div><div><b>${sesiMg}</b><span>sesi siap</span></div><div><b>${K.streak(s)}</b><span>hari streak</span></div></div>
@@ -235,9 +236,10 @@ const HAL = {
     ${supplementHari(s).map(x => `<div class="baris"><button class="tik" role="checkbox" aria-checked="${!!x.sudah}" aria-label="${h(x.nama)} ${h(x.w)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><span>${h(x.w)} ${h(x.nama)}</span></div>`).join('')}
     <button class="teksbtn" data-a="suppBorang">Tambah supplement</button>
     <h2>Mod sakit atau cuti</h2><div class="kad"><p class="redup">Streak tidak putus semasa mod ini hidup.</p><button class="btn ${cuti ? 'biru' : ''}" data-a="cuti">${cuti ? 'Tamatkan sekarang' : 'Hidupkan'}</button></div>
+    ${ktr.profil()}
     <h2>Kad kecemasan</h2><div class="kad"><p class="redup">Boleh dibuka tanpa PIN pada telefon ini. Anda pilih isinya.</p><div class="baris balut"><button class="btn" data-a="kadBorang">Ubah kad</button><button class="btn" data-a="kad">Lihat</button></div></div>
     <h2>Tetapan</h2><ul class="senarai">
-      ${[['paparanBorang', 'Tema dan paparan', 'Warna, mod gelap'], ['suaraBorang', 'Suara dan bunyi', 'Suara telefon, jenis bip'], ['privasiBorang', 'Privasi dan PIN', 'Sembunyikan berat, tukar PIN'], ['hadBorang', 'Had pace dan sasaran jarak', 'Brisk walk, joging, basikal'], ['rTetapan', 'Mod Ramadan', 'Zon waktu solat, tarikh, puasa'], ['backup', 'Backup', 'Muat turun atau pulihkan data'], ['sambungan', 'Sambungan', meta.sesi.lokal ? 'Belum sambung ke Google' : 'Tersambung ke Google Sheets']]
+      ${[['paparanBorang', 'Tema dan paparan', 'Warna, mod gelap'], ['suaraBorang', 'Suara dan bunyi', 'Suara telefon, jenis bip'], ['privasiBorang', 'Privasi dan PIN', 'Sembunyikan berat, tukar PIN'], ['hadBorang', 'Had pace dan sasaran jarak', 'Brisk walk, joging, basikal'], ['rTetapan', 'Mod Ramadan', 'Zon waktu solat, tarikh, puasa'], ['skBuka', 'Jadual sekolah', 'Hari sekolah, cuti sekolah dan cuti umum'], ['backup', 'Backup', 'Muat turun atau pulihkan data'], ['sambungan', 'Sambungan', meta.sesi.lokal ? 'Belum sambung ke Google' : 'Tersambung ke Google Sheets']]
         .map(([a, t, d]) => `<li><button class="isi" data-a="${a}"><b>${t}</b><small>${d}</small></button></li>`).join('')}</ul>
     <button class="teksbtn bahaya" data-a="keluar">Keluar</button>`;
   }
@@ -639,7 +641,7 @@ const aksi = {
   },
   dengar: v => { hidupkanBunyi(); sebut(`${PETA[v].nama}. ${PETA[v].arahan}`); },
 
-  auto(v) { bukaBina({ nama: 'Auto senaman', item: [], ...(modPuasa() === 'ramadan' ? { intensiti: 'ringan' } : {}), auto: { minit: +v || T().autoMinit || 10 } }); janaAuto(); paparBina(); },
+  auto(v) { bukaBina({ nama: 'Auto senaman', item: [], ...(modPuasa() === 'ramadan' ? { intensiti: 'ringan' } : {}), auto: { minit: +v || ktr.minitSekolah() || T().autoMinit || 10 } }); janaAuto(); paparBina(); },
   autoMinit: v => { bina.auto.minit = +v; ubahT('autoMinit', +v); janaAuto(bina.item.filter(i => i.kunci)); paparBina(); },
   autoAlat: v => { const a = alatPilih(), b = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; if (!b.length) return toast('Pilih sekurang-kurangnya satu alat'); ubahT('alat', b); janaAuto(bina.item.filter(i => i.kunci)); paparBina(); },
   autoTahap: v => { ubahT('autoTahap', +v); janaAuto(bina.item.filter(i => i.kunci)); paparBina(); },
@@ -831,7 +833,8 @@ const alatPapar = { aksi, borang, helai, h, saya, dia, nama, cip, medan, nombor,
   lukis: () => { if (!ui.terkunci && !sesi) kekalSkrol(papar); } };
 const rmd = pasangRamadan(alatPapar), mkn = pasangMakan(alatPapar);
 pasangRancang(alatPapar, mkn);
-const segarLuar = () => { rmd.segar(); mkn.rujukan().catch(() => {}); };
+const ktr = pasangKitaran(alatPapar, mkn);
+const segarLuar = () => { rmd.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };
 
 /* ---------- Peristiwa ---------- */
 
