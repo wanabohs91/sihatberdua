@@ -53,7 +53,7 @@ export function calon(t, k, kat, sasaran, bil = 3, rawak = Math.random) {
   const ada = new Set([...hariMinggu(isnin(t)).flatMap(x => Object.values(menu(x).m).flat()).flatMap(id => M.dapat(id)?.bahan.map(b => b[0]) || []), ...stok()]);
   const baru = r => ada.size ? r.bahan.filter(b => !ada.has(b[0])).length * .45 : 0;
   const maks = weekend ? 120 : kait.sekolah(t) ? 40 : 60;
-  const s = M.semua().filter(r => r.kat === kat && (kat !== 'lauk' || r.waktu.includes(waktu)) && !sudah.has(r.id) && !(kat === 'lauk' && pakai.has(r.id)) && !M.kenaAlahan(r, alahan)
+  const s = M.semua().filter(r => r.kat === kat && (kat !== 'lauk' || r.waktu.includes(waktu) && r.prot >= 10) && !sudah.has(r.id) && !(kat === 'lauk' && pakai.has(r.id)) && !M.kenaAlahan(r, alahan)
     && !M.suka('a', r.id).sorok && !M.suka('b', r.id).sorok && r.minit <= (k === 'S' ? (weekend ? 45 : 25) : maks))
     .map(r => [Math.abs(r.kal - sasaran) / 100 + (kat === 'lauk' && semalam.has(r.protein) ? 1.2 : 0) - (M.suka('a', r.id).fav ? .8 : 0) - (M.suka('b', r.id).fav ? .8 : 0) + (r.kos > 25 ? 1.2 : 0) + baru(r) - (bekal && r.tag.includes('bekal') ? 3 : 0) + rawak() * 1.6, r])
     .sort((a, b) => a[0] - b[0]).map(x => x[1]);

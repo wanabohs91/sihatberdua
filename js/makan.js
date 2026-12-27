@@ -3,6 +3,8 @@ import * as D from './data.js';
 import { BAHAN } from './bahan.js';
 import m1 from './menu1.js';
 import m2 from './menu2.js';
+import m3 from './menu3.js';
+import m4 from './menu4.js';
 
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 export const WAKTU = { S: 'Sarapan', T: 'Tengah hari', P: 'Petang', M: 'Malam', W: 'Weekend' };
@@ -43,7 +45,7 @@ export function lengkap(r) {
 
 export const pecahBahan = x => { const i = x.lastIndexOf(' '); return [x.slice(0, i), +x.slice(i + 1)]; };
 let kat = '';
-export const ASAS = [m1, m2].flatMap(t => t.trim().split('\n')).flatMap(b => {
+export const ASAS = [m1, m2, m3, m4].flatMap(t => t.trim().split('\n')).flatMap(b => {
   if (b[0] === '#') { kat = b.slice(1); return []; }
   const [nama, p, n, w, cara, minit, sukar, tag, bahan, langkah] = b.split(';'), [negara, negeri = ''] = n.split('/');
   const prot = p || (kat === 'sayur' ? 'tanpa' : kat);

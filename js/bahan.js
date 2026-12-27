@@ -217,6 +217,24 @@ kuning telur masin|biji|18|320|14|60|T|telur
 beras pulut|g|1|360|7|7|K|
 air kelapa|ml|1|19|0.5|7|K|
 asam boi|biji|6|200|1|45|K|
+itik|g|1|210|18|26|A|
+hati ayam|g|1|120|17|9|A|Fe
+hati lembu|g|1|135|20|24|A|Fe
+paru lembu|g|1|92|16|20|A|Fe
+perut lembu|g|1|90|12|22|A|
+ikan keli|g|1|105|16|12|I|ikan
+ikan selar|g|1|105|20|16|I|ikan Om
+ikan tongkol|g|1|115|23|16|I|ikan Om
+ikan bawal|g|1|95|13|32|I|ikan
+ikan kerapu|g|1|90|19|45|I|ikan
+ikan jenahak|g|1|95|18|38|I|ikan
+ikan tilapia|g|1|65|13|15|I|ikan
+telur puyuh|biji|10|158|13|25|T|telur
+telur masin|biji|60|185|13|18|T|telur
+fucuk|g|1|440|45|35|K|soya Ca
+rebung|g|1|27|2.6|9|S|Sr
+belimbing buluh|g|1|30|0.6|10|S|
+kacang merah tin|g|1|110|7|14|K|Sr Fe
 `;
 export const KUMPULAN = { A: 'Ayam dan daging', I: 'Ikan dan seafood', T: 'Telur, tauhu dan tenusu', S: 'Sayur', B: 'Buah', R: 'Rempah dan herba', K: 'Barang kering', O: 'Sos dan minyak', L: 'Lain-lain' };
 export const UNIT = { sb: 'sudu besar', sk: 'sudu kecil' };

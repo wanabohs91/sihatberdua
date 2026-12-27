@@ -41,9 +41,9 @@ export function pasang(alat) {
   function lukisResepi() {
     const bil = Object.entries(f).filter(([k, v]) => v && v.length !== 0 && !['cari', 'kat'].includes(k)).length;
     isi('mkr', `<input type="search" data-c="mkCari" value="${h(f.cari || '')}" placeholder="Cari resepi atau bahan" aria-label="Cari resepi atau bahan" style="margin-bottom:10px">
-      ${cipKira('kat', Object.entries(M.KATEGORI), f.kat)}
+      ${cipKira('kat', Object.entries(M.KATEGORI), f.kat)}${f.kat === 'lauk' ? cipKira('protein', Object.entries(M.PROTEIN), f.protein) : ''}
       <details class="jadual tapis"><summary>Penapis${bil ? ` (${bil} dipilih)` : ''}</summary>
-        <p class="label">Waktu</p>${cipKira('waktu', Object.entries(M.WAKTU), f.waktu)}<p class="label">Protein</p>${cipKira('protein', Object.entries(M.PROTEIN), f.protein)}
+        <p class="label">Waktu</p>${cipKira('waktu', Object.entries(M.WAKTU), f.waktu)}${f.kat === 'lauk' ? '' : `<p class="label">Protein</p>${cipKira('protein', Object.entries(M.PROTEIN), f.protein)}`}
         <p class="label">Negara</p>${cipKira('negara', M.NEGARA.map(n => [n, n]), f.negara)}${f.negara === 'Malaysia' ? `<p class="label">Negeri</p>${cipKira('negeri', M.NEGERI.map(n => [n, n]), f.negeri)}` : ''}
         <p class="label">Cara masak</p>${cipKira('cara', Object.entries(M.CARA), f.cara)}<p class="label">Lain-lain</p>${cipKira('tag', Object.entries(M.TAMBAHAN), f.tag || [])}</details>
       ${cip('mkFavT', [['', 'Semua'], ['saya', 'Favourite saya'], ['berdua', 'Favourite berdua'], ['sorok', 'Disembunyi'], ...(alahan() ? [['elak', 'Elak alahan saya']] : [])], [f.sorok ? 'sorok' : f.fav || '', ...(f.elak ? ['elak'] : [])])}
@@ -137,11 +137,11 @@ export function pasang(alat) {
     const ap = perapanAktif(), pm = pemasaKad(), b = (v, i, t, n) => ({ a: 'mkBuka', v, i, t, n });
     return `${tambahan.map(t => t.halaman?.() || '').join('')}${pm ? `<h2>Pemasa</h2>${pm}` : ''}${ap ? `<h2>Sedang diperap</h2><ul class="senarai kumptik">${ap}</ul>` : ''}
       ${kump('Rancang dan rekod', [b('rancang', 'kalendar', 'Rancang Minggu', 'Menu tujuh hari'), b('belanja', 'troli', 'Senarai Belanja', 'Ikut menu minggu ini'), b('rekodmakan', 'rekod', 'Rekod makan', 'Kalori, protein dan sayur'), { a: 'aiBuka', i: 'bintang', t: 'Cadangan AI', n: 'Cari idea ikut bahan yang ada' }])}
-      <h2>Resepi</h2>${ubin([b('resepi', 'pinggan', 'Semua resepi'), b('fav', 'hati', 'Favourite'), b('perapan', 'mangkuk', 'Perapan'), b('salad', 'daun', 'Salad'), b('snek', 'epal', 'Snek'), b('minuman', 'cawan', 'Minuman')])}
+      <h2>Resepi</h2>${ubin([b('resepi', 'senarai', 'Semua'), b('lauk', 'pinggan', 'Lauk'), b('sayur', 'daun', 'Sayur'), b('fav', 'hati', 'Favourite'), b('perapan', 'mangkuk', 'Perapan'), b('salad', 'periuk', 'Salad'), b('snek', 'epal', 'Snek'), b('minuman', 'cawan', 'Minuman')], 4)}
       ${kump('', [b('alat', 'periuk', 'Alat dapur', 'Sukatan, suhu oven, air fryer, ganti bahan')])}`;
   }
   const BUKA = {
-    resepi: () => bukaSenarai(), snek: () => bukaSenarai({ kat: 'snek' }, 'Snek'), minuman: () => bukaSenarai({ kat: 'minuman' }, 'Minuman'), fav: () => bukaSenarai({ fav: 'saya' }, 'Favourite'), saladsiap: () => bukaSenarai({ kat: 'salad' }, 'Salad'), alat: alatDapur,
+    resepi: () => bukaSenarai(), lauk: () => bukaSenarai({ kat: 'lauk' }, 'Lauk'), sayur: () => bukaSenarai({ kat: 'sayur' }, 'Sayur'), snek: () => bukaSenarai({ kat: 'snek' }, 'Snek'), minuman: () => bukaSenarai({ kat: 'minuman' }, 'Minuman'), fav: () => bukaSenarai({ fav: 'saya' }, 'Favourite'), saladsiap: () => bukaSenarai({ kat: 'salad' }, 'Salad'), alat: alatDapur,
     perapan: () => { helai('Perapan', '<div id="mkpr"></div>'); lukisPerap(); },
     salad: () => { salad = { bahan: ['salad', 'timun', 'tomato ceri'], sos: 'Lemon minyak zaitun' }; helai('Bina salad', '<div id="mksl"></div>'); lukisSalad(); }
   };
