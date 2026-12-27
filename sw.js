@@ -1,7 +1,7 @@
 // Offline: rangkaian dahulu (supaya versi baru terus diterima), salinan simpanan jika tiada internet.
-const SIMPAN = 'sihatberdua-v1';
+const SIMPAN = 'sihatberdua-v2';
 const FAIL = ['./', 'index.html', 'gaya.css', 'manifest.json', 'js/app.js', 'js/data.js', 'js/kira.js', 'js/senaman.js', 'js/animasi.js',
-  'js/pemasa.js', 'js/graf.js', 'ikon/logo.svg', 'ikon/ikon-180.png', 'ikon/ikon-192.png', 'ikon/ikon-512.png'];
+  'js/pemasa.js', 'js/graf.js', 'js/ramadan.js', 'js/ramadanui.js', 'js/zon.js', 'ikon/logo.svg', 'ikon/ikon-180.png', 'ikon/ikon-192.png', 'ikon/ikon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SIMPAN).then(c => c.addAll(FAIL.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
