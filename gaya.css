@@ -233,3 +233,13 @@ input[type=range] { padding: 0; accent-color: var(--merah); }
 .kitar button i { position: absolute; bottom: 3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
 .petunjuk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .85rem; margin-top: 10px; }
 .petunjuk span { width: 16px; height: 16px; border-radius: 5px; margin-left: 6px; }
+
+/* Program dan berdua */
+.petak.dua2 button:first-child { grid-column: auto; background: var(--kad); color: inherit; border-color: var(--garis); }
+.medal { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 2px dashed var(--garis); display: grid; place-items: center; }
+.medal.ada { border: 0; background: var(--kuning); color: #131a2e; font-weight: 800; }
+.mesej { border-left: 5px solid var(--gb); }
+.petanegeri { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+.petanegeri span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--garis); font-size: .7rem; font-weight: 700; color: var(--redup); }
+.petanegeri .ada { background: var(--ga); color: #fff; border-color: transparent; }
+.pautan { color: var(--pautan); display: inline-block; padding: 10px 0; }

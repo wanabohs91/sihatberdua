@@ -150,7 +150,7 @@ export function pasang(alat) {
   async function rujukan(paksa) {
     if (!D.meta.sesi?.token || !navigator.onLine || (!paksa && Date.now() - (D.meta.rujukan?.masa || 0) < 432e5)) return false;
     const j = await D.panggil('rujukan', { token: D.meta.sesi.token });
-    D.meta.rujukan = { masa: Date.now(), resepi: j.resepi || [], cuti: j.cuti || [] };
+    D.meta.rujukan = { masa: Date.now(), resepi: j.resepi || [], cuti: j.cuti || [], acara: j.acara || [] };
     await D.simpanMeta();
     lukis();
     return true;

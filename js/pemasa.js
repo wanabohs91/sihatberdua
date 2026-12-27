@@ -55,6 +55,10 @@ export function binaLangkah(p) {
   const rehat = (saat, s, x) => { if (saat > 0) L.push({ jenis: 'rehat', saat, s, ...x }); };
   if (p.panas) PANAS.forEach(s => L.push({ jenis: 'panas', saat: 30, s }));
 
+  if (p.mod === 'regangan') {
+    p.senarai.forEach(s => L.push({ jenis: 'regang', saat: s.saat || 30, s }));
+    return L;
+  }
   if (p.mod === 'tabata') {
     for (let b = 0; b < n; b += 2) {
       const dua = S.slice(b, b + 2);
