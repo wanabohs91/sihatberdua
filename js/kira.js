@@ -19,6 +19,16 @@ export const bmi = (kg, cm) => kg && cm ? kg / (cm / 100) ** 2 : null;
 // Had tindakan untuk penduduk Asia (WHO): 23 dan 27.5
 export const tahapBmi = b => b < 18.5 ? 'Kurang berat' : b < 23 ? 'Normal' : b < 27.5 ? 'Lebih berat' : 'Obes';
 
+/** Body fat terkini daripada penimbang (rujukan sahaja). */
+export const lemakKini = s => senarai('BERAT', s).find(r => r.data.lemak)?.data.lemak || null;
+// Julat umum dewasa (American Council on Exercise). Jantina perlu diisi.
+export const tahapLemak = (x, j) => { const h = { L: [6, 18, 25], P: [14, 25, 32] }[j]; return !x || !h ? '' : x < h[0] ? 'Terlalu rendah' : x < h[1] ? 'Cergas' : x < h[2] ? 'Sederhana' : 'Tinggi'; };
+/** Ringkasan badan: BMI, tahap, dan jisim lemak jika berat serta body fat ada. */
+export function badan(kg, lemak, p) {
+  const b = bmi(kg, p.tinggi);
+  return { bmi: b, tahapBmi: b ? tahapBmi(b) : '', lemak: lemak || null, tahapLemak: tahapLemak(lemak, p.jantina), kgLemak: kg && lemak ? kg * lemak / 100 : null };
+}
+
 export function sasaranKalori(s) {
   const p = profil(s), kg = beratKini(s);
   if (!kg || !p.tinggi || !p.umur || !p.jantina) return null;

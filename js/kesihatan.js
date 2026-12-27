@@ -32,7 +32,7 @@ const purata = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 
 /* ---------- Ringkasan untuk PDF ---------- */
 
-export const BAHAGIAN = [['tekanan', 'Tekanan darah'], ['gula', 'Gula dalam darah'], ['berat', 'Berat dan pinggang'], ['senaman', 'Senaman'], ['supplement', 'Supplement'], ['saringan', 'Saringan kesihatan'],
+export const BAHAGIAN = [['tekanan', 'Tekanan darah'], ['gula', 'Gula dalam darah'], ['berat', 'Berat, BMI dan body fat'], ['senaman', 'Senaman'], ['supplement', 'Supplement'], ['saringan', 'Saringan kesihatan'],
   ['appointment', 'Appointment'], ['makan', 'Makan'], ['tabiat', 'Air, tidur dan mood'], ['profil', 'Umur, tinggi, alahan dan penyakit']];
 export const LALAI = ['tekanan', 'gula', 'berat', 'senaman', 'supplement', 'saringan'];
 
@@ -48,8 +48,8 @@ export function bahagian(k, s, dari, hingga) {
     return { rekod: r, ayat: ada.map(([b, v]) => `${BILA[b]}: purata ${no(purata(v))} mmol/L (${v.length} bacaan).`), kepala: ['Tarikh', 'Masa', 'Bila', 'mmol/L', 'Nota'], baris: r.map(x => [tp(x.tarikh), tb(x.data.masa), BILA[x.data.bila], no(x.data.mmol), tb(x.data.nota)]) };
   }
   if (k === 'berat') {
-    const r = D.senarai('BERAT', s).filter(dalam), kg = r.filter(x => x.data.kg), a = kg.at(-1)?.data.kg, b = kg[0]?.data.kg;
-    return { rekod: kg, ayat: kg.length > 1 ? [`Daripada ${no(a)} kg kepada ${no(b)} kg (${b > a ? '+' : ''}${no(b - a)} kg).`] : [], kepala: ['Tarikh', 'Berat (kg)', 'Pinggang (cm)'], baris: r.map(x => [tp(x.tarikh), x.data.kg ? no(x.data.kg) : '–', x.data.pinggang ? no(x.data.pinggang) : '–']) };
+    const r = D.senarai('BERAT', s).filter(dalam), kg = r.filter(x => x.data.kg), t = D.profil(s).tinggi, n1 = v => v ? no(v) : '–', a = kg.at(-1)?.data.kg, b = kg[0]?.data.kg;
+    return { rekod: kg, ayat: kg.length > 1 ? [`Daripada ${no(a)} kg kepada ${no(b)} kg (${b > a ? '+' : ''}${no(b - a)} kg).`] : [], kepala: ['Tarikh', 'Berat (kg)', 'BMI', 'Body fat (%)', 'Pinggang (cm)'], baris: r.map(x => [tp(x.tarikh), n1(x.data.kg), n1(K.bmi(x.data.kg, t)), n1(x.data.lemak), n1(x.data.pinggang)]) };
   }
   if (k === 'senaman') {
     const r = K.aktiviti(s).filter(dalam), minggu = [];

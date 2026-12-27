@@ -200,13 +200,13 @@ const HAL = {
   puasa: () => rmd.halaman(),
 
   kesihatan() {
-    const s = saya(), p = D.profil(s), b = K.bmi(K.beratKini(s), p.tinggi), k = K.sasaranKalori(s), hari = iso();
+    const s = saya(), p = D.profil(s), b = K.bmi(K.beratKini(s), p.tinggi), k = K.sasaranKalori(s), lm = K.lemakKini(s), hari = iso();
     const app = D.senarai('APPOINTMENT').sort((x, y) => (x.tarikh + x.data.masa).localeCompare(y.tarikh + y.data.masa));
     const akan = app.filter(r => r.tarikh >= hari), lepas = app.filter(r => r.tarikh < hari).reverse().slice(0, 5);
     const barisApp = r => `<li><button class="isi" data-a="appBorang" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${h(nama(r.pemilik))}, ${tarikhPapar(r.tarikh)} ${h(r.data.masa)}${r.data.hasil ? '. ' + h(r.data.hasil) : ''}</small></button></li>`;
     const cuti = K.dalamCuti(s, hari), supp = D.senarai('SUPPLEMENT', s), ambil = supplementHari(s);
     return `${kump('', [{ a: 'ktBuka', i: 'titis', t: 'Period', n: ktr.isteri() ? 'Kalendar, jangkaan, simptom dan mood' : p.jantina ? `Perkara yang ${h(nama(dia()))} kongsi` : 'Tekan untuk mula' }])}
-      ${kump('Rekod harian', [{ a: 'tbBuka', i: 'cawan', t: 'Tabiat', n: 'Air, tidur dan mood' }, { a: 'ksBuka', i: 'denyut', t: 'Tekanan darah dan gula' }, { a: 'beratBorang', i: 'ukur', t: 'Berat dan pinggang', n: b ? `BMI ${no(b)}, ${K.tahapBmi(b).toLowerCase()}${k ? `. Sasaran sekitar ${no(k.sasaran)} kcal sehari` : ''}` : 'Isi tinggi di Tetapan untuk BMI' }])}
+      ${kump('Rekod harian', [{ a: 'tbBuka', i: 'cawan', t: 'Tabiat', n: 'Air, tidur dan mood' }, { a: 'ksBuka', i: 'denyut', t: 'Tekanan darah dan gula' }, { a: 'beratBorang', i: 'ukur', t: 'Berat, BMI dan body fat', n: [b ? `BMI ${no(b)}, ${K.tahapBmi(b).toLowerCase()}` : 'Tekan untuk isi berat dan tinggi', lm && `Body fat ${no(lm)}%${K.tahapLemak(lm, p.jantina) ? `, ${K.tahapLemak(lm, p.jantina).toLowerCase()}` : ''}`, k && `Sasaran sekitar ${no(k.sasaran)} kcal sehari`].filter(Boolean).join('. ') }])}
       ${k ? `<p class="redup" style="margin-bottom:14px">Kalori dan BMI ialah anggaran. Had minimum ${no(k.min)} kcal. Rujuk doktor jika hamil, menyusu atau ada penyakit.</p>` : ''}
       <div class="baris jarak tajuk"><h2>Supplement</h2><button class="teksbtn" data-a="suppBorang">Tambah</button></div>
       ${supp.length ? `<ul class="senarai kumptik">${ambil.map(x => `<li><button class="tik" role="checkbox" aria-checked="${!!x.sudah}" aria-label="${h(x.nama)} ${h(x.w)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><button class="isi" data-a="suppBorang" data-v="${x.id}"><b>${h(x.nama)}</b><small>${h(x.w)}, ${h(x.dos)}${x.baki !== null ? `. Baki ${x.baki}` : ''}</small></button>${x.baki !== null && x.baki <= 7 ? '<span class="lencana">Hampir habis</span>' : ''}</li>`).join('')}</ul>` : '<p class="kosong">Belum ada supplement.</p>'}
@@ -231,11 +231,12 @@ function kemajuan() {
   const s = pilih, sendiri = s === saya(), sorok = !sendiri && D.profil(s).sembunyiBerat;
   const otot = Object.entries(K.kiraanOtot(s)).filter(([o]) => o !== 'seluruh').sort((a, b) => a[1] - b[1]).slice(0, 3), beban = [0, 7].map(n => { const m = K.tambahHari(K.isnin(hari), -n); return K.bebanMinggu(s, m, K.tambahHari(m, 6)); });
   x += `${kalendar(s)}<div class="kad"><h3>Otot jarang dilatih</h3><p>${otot.map(([o, n]) => `${besar(o)} (${n})`).join(', ')}</p><p class="redup">Bilangan senaman dalam 14 hari lepas.</p></div>${beban.some(Boolean) ? `<div class="kad"><h3>Beban kettlebell</h3><p>${no(beban[0], 0)} kg minggu ini, ${no(beban[1], 0)} kg minggu lepas</p><p class="redup">Set × ulangan × berat.</p></div>` : ''}<h2>Badan</h2>`;
-  if (sendiri) x += '<div class="baris" style="margin-bottom:12px"><button class="btn biru penuh" data-a="beratBorang">Catat berat atau pinggang</button></div>';
+  if (sendiri) x += '<div class="baris" style="margin-bottom:12px"><button class="btn biru penuh" data-a="beratBorang">Catat berat, body fat atau pinggang</button></div>';
   if (sorok) x += `<div class="kad"><p class="redup">${h(nama(s))} memilih untuk menyembunyikan berat.</p></div>`;
-  else for (const [k, tajuk, unit] of [['kg', 'Berat', 'kg'], ['pinggang', 'Ukuran pinggang', 'cm']]) {
-    const titik = D.senarai('BERAT', s).filter(r => r.data[k] && r.tarikh >= dari).reverse().map(r => ({ x: K.bezaHari(dari, r.tarikh), y: r.data[k], label: tarikhPapar(r.tarikh) }));
-    if (k === 'kg' || titik.length) x += `<div class="kad"><h3>${tajuk}</h3>${G.garis({ tajuk, titik, unit, trend: K.trend(titik), kelas: s })}</div>`;
+  else for (const [k, tajuk, unit] of [['kg', 'Berat', 'kg'], ['bmi', 'BMI', ''], ['lemak', 'Body fat', '%'], ['pinggang', 'Ukuran pinggang', 'cm']]) {
+    const nilai = r => k === 'bmi' ? K.bmi(r.data.kg, D.profil(s).tinggi) : r.data[k];
+    const titik = D.senarai('BERAT', s).filter(r => nilai(r) && r.tarikh >= dari).reverse().map(r => ({ x: K.bezaHari(dari, r.tarikh), y: nilai(r), label: tarikhPapar(r.tarikh) }));
+    if (k === 'kg' || titik.length) x += `<div class="kad"><h3>${tajuk}</h3>${G.garis({ tajuk, titik, unit, trend: K.trend(titik), kelas: s })}${k === 'lemak' ? '<p class="redup">Bacaan penimbang boleh berubah ikut air dalam badan. Lihat arah aliran, bukan satu bacaan.</p>' : ''}</div>`;
   }
   const zon = [0, 0, 0, 0, 0, 0];
   D.senarai('KARDIO', s).filter(r => r.tarikh >= dari && r.data.hr && (!r.data.ukurSiapa || r.data.ukurSiapa === s)).forEach(r => { const z = K.zonHr(r.data.hr, s); if (z !== null) zon[z] += r.data.minit; });
@@ -567,8 +568,9 @@ const borang = {
     siapSimpan();
   },
   async berat(d, f) {
-    if (!d.kg && !d.pinggang) throw new Error('Isi berat atau ukuran pinggang.');
-    await D.simpan({ id: f.dataset.id || `berat-${saya()}-${d.tarikh}`, jenis: 'BERAT', pemilik: saya(), tarikh: d.tarikh, data: { kg: d.kg, pinggang: d.pinggang } });
+    if (!d.kg && !d.pinggang && !d.lemak) throw new Error('Isi sekurang-kurangnya satu bacaan.');
+    if (d.tinggi) await simpanProfil({ tinggi: d.tinggi });
+    await D.simpan({ id: f.dataset.id || `berat-${saya()}-${d.tarikh}`, jenis: 'BERAT', pemilik: saya(), tarikh: d.tarikh, data: { kg: d.kg, pinggang: d.pinggang, ...(d.lemak ? { lemak: d.lemak } : {}) } });
     siapSimpan();
   },
   async profil(d, f) {
@@ -766,9 +768,16 @@ const aksi = {
     kira();
   },
   beratBorang() {
-    const s = saya(), hari = D.rekod.get(`berat-${s}-${iso()}`), d = hari && !hari.padam ? hari.data : {};
-    helai('Catat berat', `<form data-f="berat">${medan('Tarikh', 'tarikh', iso(), `type="date" max="${iso()}" required`)}<div class="dua">${nombor('Berat (kg)', 'kg', d.kg, 'min="25" max="300" step="0.1"')}${nombor('Pinggang (cm)', 'pinggang', d.pinggang, 'min="40" max="200" step="0.1"')}</div><p class="ralat"></p><button class="btn utama penuh">Simpan</button></form>
-      <h2>Rekod lepas</h2><ul class="senarai">${D.senarai('BERAT', s).slice(0, 20).map(r => `<li><div class="isi"><b>${[r.data.kg && no(r.data.kg) + ' kg', r.data.pinggang && no(r.data.pinggang) + ' cm'].filter(Boolean).join(', ')}</b><small>${tarikhPapar(r.tarikh)}</small></div><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam">✕</button></li>`).join('') || '<li class="kosong">Belum ada rekod.</li>'}</ul>`);
+    const s = saya(), p = D.profil(s), rekod = t => { const r = D.rekod.get(`berat-${s}-${t}`); return r && !r.padam ? r.data : {}; }, d = rekod(iso());
+    const ringkas = r => [r.data.kg && no(r.data.kg) + ' kg', r.data.kg && p.tinggi && 'BMI ' + no(K.bmi(r.data.kg, p.tinggi)), r.data.lemak && no(r.data.lemak) + '% lemak', r.data.pinggang && 'pinggang ' + no(r.data.pinggang) + ' cm'].filter(Boolean).join(', ');
+    const b = helai('Berat, BMI dan body fat', `<form data-f="berat">${medan('Tarikh', 'tarikh', iso(), `type="date" max="${iso()}" required`)}<div class="dua">${nombor('Berat (kg)', 'kg', d.kg, 'min="25" max="300" step="0.1"')}${nombor('Body fat (%)', 'lemak', d.lemak, 'min="3" max="70" step="0.1"')}${nombor('Pinggang (cm)', 'pinggang', d.pinggang, 'min="40" max="200" step="0.1"')}${p.tinggi ? '' : nombor('Tinggi (cm)', 'tinggi', null, 'min="100" max="230" step="any"')}</div><div id="badanKira" aria-live="polite"></div><p class="ralat"></p><button class="btn utama penuh">Simpan</button></form>
+      <h2>Rekod lepas</h2><ul class="senarai">${D.senarai('BERAT', s).slice(0, 20).map(r => `<li><div class="isi"><b>${ringkas(r)}</b><small>${tarikhPapar(r.tarikh)}</small></div><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam">✕</button></li>`).join('') || '<li class="kosong">Belum ada rekod.</li>'}</ul>`);
+    const f = $('form', b), kira = () => {
+      const v = k => +f.elements[k]?.value || null, x = K.badan(v('kg'), v('lemak'), { ...p, tinggi: p.tinggi || v('tinggi') });
+      $('#badanKira', b).innerHTML = x.bmi || x.lemak ? `<div class="kad">${x.bmi ? `<p>BMI <b>${no(x.bmi)}</b>, ${x.tahapBmi.toLowerCase()}</p>` : ''}${x.lemak ? `<p>Body fat <b>${no(x.lemak)}%</b>${x.tahapLemak ? `, ${x.tahapLemak.toLowerCase()}` : ''}${x.kgLemak ? `. Lemak ${no(x.kgLemak)} kg, selain lemak ${no(v('kg') - x.kgLemak)} kg` : ''}</p>${p.jantina ? '' : '<p class="redup">Isi jantina di Tetapan, Profil, untuk tahap body fat.</p>'}` : ''}<p class="redup">Rujukan sahaja, bukan diagnosis. Timbang pada waktu yang sama supaya bacaan boleh dibanding.</p></div>` : '';
+    };
+    f.addEventListener('input', e => { if (e.target.name === 'tarikh') { const r = rekod(e.target.value); ['kg', 'lemak', 'pinggang'].forEach(k => { f.elements[k].value = r[k] ?? ''; }); } kira(); });
+    kira();
   },
   profilBorang() {
     const s = saya(), p = D.profil(s);
