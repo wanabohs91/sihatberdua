@@ -20,6 +20,7 @@ import * as N from './badan.js';
 import { pasang as pasangDapur } from './dapurui.js';
 import { pasang as pasangIbadah } from './ibadahui.js';
 import { pasang as pasangSihat } from './sihatui.js';
+import { pasang as pasangEkstra } from './ekstraui.js';
 import { pasang as pasangFoto } from './foto.js';
 import { pasang as pasangAI } from './menuai.js';
 import { mod as modPuasa } from './ramadan.js';
@@ -105,6 +106,7 @@ function temaGuna() {
   const gelap = t.mod === 'gelap' || ((!t.mod || t.mod === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches);
   r.toggleAttribute('data-gelap', gelap);
   if (t.tema) r.dataset.tema = t.tema; else delete r.dataset.tema;
+  r.toggleAttribute('data-ringkas', !!t.ringkas);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaGuna);
 
@@ -115,6 +117,7 @@ function papar() {
   $('#atas').innerHTML = `<img src="ikon/logo.svg" alt=""><h1>${ui.hal === 'utama' ? 'SihatBerdua' : besar(ui.hal)}</h1><button data-a="syncKini">${statusSync()}</button><button class="gear" data-a="sub" data-v="tetapan" aria-label="Tetapan">${ikon('gear')}</button>`;
   $('#bawah').innerHTML = Object.keys(IKON).map(k => `<button data-a="hal" data-v="${k}" ${ui.hal === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[k]}</svg>${besar(k)}</button>`).join('');
   $('#isi').innerHTML = HAL[ui.hal]();
+  eks.segar();
   document.querySelectorAll('[data-sub]').forEach(e => { const l = e.closest('.helai'), y = l.scrollTop; e.innerHTML = SUB[e.dataset.sub][1](); l.scrollTop = y; });
 }
 function statusSync() {
@@ -181,14 +184,14 @@ const HAL = {
     const app = D.senarai('APPOINTMENT').filter(r => r.tarikh >= hari).sort((a, b) => (a.tarikh + a.data.masa).localeCompare(b.tarikh + b.data.masa))[0];
     const supp = supplementHari(s).filter(x => !x.sudah).slice(0, 2);
     return `<div class="baris jarak" style="margin-bottom:12px"><h1>Selamat ${jam < 12 ? 'pagi' : jam < 14 ? 'tengah hari' : jam < 19 ? 'petang' : 'malam'}, ${h(nama(s))}</h1></div>
-    ${bds.mesej()}${kadMuka({ h, jam: jamSolat, baki, namaZon })}${rmd.utama()}${sht.utama()}${ktr.utama()}${bdn.utama()}<section class="${modPuasa() === 'ramadan' ? 'kad senamanpuasa' : 'hero'}"><h2>${siap ? 'Senaman hari ini siap' : cuti ? 'Rehat dahulu' : adaPelan ? h(p.data.nama) : 'Senaman hari ini'}</h2>
+    ${bds.mesej()}${kadMuka({ h, jam: jamSolat, baki, namaZon })}${rmd.utama()}${sht.utama()}${ktr.utama()}${T().ringkas ? '' : bdn.utama()}${eks.utama()}<section class="${modPuasa() === 'ramadan' ? 'kad senamanpuasa' : 'hero'}"><h2>${siap ? 'Senaman hari ini siap' : cuti ? 'Rehat dahulu' : adaPelan ? h(p.data.nama) : 'Senaman hari ini'}</h2>
       <p>${siap ? 'Bagus. Boleh tambah satu lagi jika badan masih segar.' : cuti ? 'Mod sakit atau cuti sedang hidup. Streak anda selamat.' : adaPelan ? h(item.map(i => PETA[i.id]?.nama).filter(Boolean).join(', ')) : 'Belum dipilih. Tekan Auto untuk cadangan terus.'}</p>
       <div class="baris"><button class="btn utama" data-a="mulaHari">Mula</button><button class="btn kuning" data-a="auto">Auto</button></div></section>
-    <div class="angka"><div><b>${kg ? no(kg) : '–'}</b><span>berat kg</span></div><div><b>${mg(s)}</b><span>minit minggu ini</span></div><div><b>${sesiMg}</b><span>sesi siap</span></div><div><b>${K.streak(s)}</b><span>hari streak</span></div></div>
-    ${ubin([{ a: 'sub', v: 'kemajuan', i: 'graf', t: 'Kemajuan' }, { a: 'ktBuka', i: 'titis', t: 'Period' }, { a: 'tbBuka', i: 'cawan', t: 'Tabiat' }, { a: 'bdBuka', i: 'berdua', t: 'Berdua' }], 4)}
+    ${T().ringkas ? '' : `<div class="angka"><div><b>${kg ? no(kg) : '–'}</b><span>berat kg</span></div><div><b>${mg(s)}</b><span>minit minggu ini</span></div><div><b>${sesiMg}</b><span>sesi siap</span></div><div><b>${K.streak(s)}</b><span>hari streak</span></div></div>`}
+    ${ubin([{ a: 'ekHariIni', i: 'cek', t: 'Hari ini' }, { a: 'ekKal', i: 'kalendar', t: 'Kalendar' }, { a: 'ibBuka', i: 'bulan', t: 'Ibadah' }, { a: 'bdBuka', i: 'berdua', t: 'Berdua' }, { a: 'sub', v: 'kemajuan', i: 'graf', t: 'Kemajuan' }, { a: 'sub', v: 'badan', i: 'ukur', t: 'Badan' }, { a: 'tbBuka', i: 'cawan', t: 'Tabiat' }, { a: 'ktBuka', i: 'titis', t: 'Period' }], 4)}
     ${turut >= 3 && !cuti ? `<div class="kad amaran"><b>${turut} hari berturut-turut bersenam.</b><p class="redup">Pertimbangkan rehat aktif: jalan santai atau regangan.</p></div>` : ''}
-    <div class="kad"><div class="baris jarak"><b>Kita minggu ini</b><span class="redup">sasaran 150 minit seorang</span></div>${barBerdua(mg)}</div>
-    ${bds.utama()}
+    ${T().ringkas ? '' : `<div class="kad"><div class="baris jarak"><b>Kita minggu ini</b><span class="redup">sasaran 150 minit seorang</span></div>${barBerdua(mg)}</div>
+    ${bds.utama()}`}
     ${app || supp.length ? '<h2>Terdekat</h2>' : ''}
     ${app ? `<div class="kad baris"><button class="isi" style="text-align:left" data-a="appBorang" data-v="${app.id}"><b>${h(app.data.nama)}</b><br><span class="redup">${h(nama(app.pemilik))}, ${tarikhPapar(app.tarikh, { weekday: 'short', day: 'numeric', month: 'short' })} ${h(app.data.masa)}${app.data.tempat ? ', ' + h(app.data.tempat) : ''}</span></button></div>` : ''}
     ${supp.map(x => `<div class="kad baris"><button class="tik" role="checkbox" aria-checked="false" aria-label="Sudah ambil ${h(x.nama)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><div class="isi"><b>${h(x.nama)}</b><br><span class="redup">${h(x.w)}, ${h(x.dos)}</span></div></div>`).join('')}`;
@@ -196,9 +199,9 @@ const HAL = {
 
   senaman() {
     const s = saya(), bil = D.senarai('SENAMAN', s).length, fav = D.senarai('KEGEMARAN', s), b = (v, i, t, n) => ({ a: 'sub', v, i, t, n });
-    return `${rmd.senaman()}<section class="hero" style="margin-bottom:16px"><h2>Mula cepat</h2><p>Pilih masa. Apps susun senaman untuk anda.</p><div class="masa5">${[5, 10, 20, 30, 45].map(m => `<button data-a="auto" data-v="${m}"><b>${m}</b>minit</button>`).join('')}</div></section>
+    return `${rmd.senaman()}${eks.hujan()}<section class="hero" style="margin-bottom:16px"><h2>Mula cepat</h2><p>Pilih masa. Apps susun senaman untuk anda.</p><div class="masa5">${[5, 10, 20, 30, 45].map(m => `<button data-a="auto" data-v="${m}"><b>${m}</b>minit</button>`).join('')}</div></section>
       ${fav.length ? `<h2>Kegemaran</h2><ul class="senarai kumptik">${fav.map(r => `<li><button class="isi" data-a="bukaFav" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${r.data.item.length} senaman</small></button><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam ${h(r.data.nama)}">✕</button></li>`).join('')}</ul>` : ''}
-      ${kump('Bersenam', [b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }])}
+      ${kump('Bersenam', [b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }, { a: 'ekBelakang', i: 'denyut', t: 'Sakit belakang', n: 'Regangan dan penguat pinggang' }, { a: 'ekHujan', i: 'cuaca', t: 'Senaman hari hujan', n: 'Di dalam rumah, ada pilihan senyap' }, { a: 'ekRumah', i: 'cek', t: 'Kerja rumah', n: 'Mop, berkebun dan lain-lain dikira juga' }])}
       ${kump('Semak', [b('rekod', 'rekod', 'Rekod senaman', bil ? `${bil} sesi disimpan` : 'Belum ada sesi'), { a: 'ujianBuka', i: 'ukur', t: 'Ujian bulanan', n: 'Banding dengan diri sendiri' }])}`;
   },
 
@@ -267,7 +270,7 @@ function tetapan() {
     + kump('Senaman', [x('hadBorang', 'lari', 'Had pace dan sasaran jarak', 'Brisk walk, joging, basikal'), x('cuBandar', 'cuaca', 'Bandar untuk cuaca', bandar() || 'Belum dipilih'), x('skBuka', 'sekolah', 'Jadual sekolah', 'Senaman pendek dan bekal pada hari sekolah')])
     + kump('Makan dan minum', [x('rcTetapan', 'pinggan', 'Bilangan orang dan alahan', 'Untuk Rancang Minggu dan belanja'), x('tbTetapan', 'cawan', 'Sasaran air'), !lokal && x('mkSheets', 'simpan', 'Resepi dari Google Sheets')])
     + kump('Puasa', [x('rTetapan', 'bulan', 'Puasa dan waktu solat', 'Zon, tarikh Ramadan, baki puasa ganti')])
-    + kump('Telefon ini', [x('paparanBorang', 'palet', 'Tema dan paparan', 'Warna, mod gelap'), x('suaraBorang', 'suara', 'Suara dan bunyi', 'Suara, bip dan rentak gerakan')])
+    + kump('Telefon ini', [x('paparanBorang', 'palet', 'Tema dan paparan', 'Warna, mod gelap, mod ringkas'), x('suaraBorang', 'suara', 'Suara dan bunyi', 'Suara, bip dan rentak gerakan')])
     + kump('Data', [x('sambungan', 'awan', 'Sambungan', lokal ? 'Belum sambung ke Google' : 'Tersambung ke Google Sheets'), x('backup', 'simpan', 'Backup', 'Muat turun atau pulihkan data'), { ...x('keluar', 'keluar', 'Keluar'), bahaya: true }]);
 }
 /* Halaman kecil yang dibuka sebagai helaian, dan dilukis semula bersama halaman utama. */
@@ -372,7 +375,7 @@ function lukisBina() {
   const tetap = ['tabata', 'emom', 'amrap', 'lima'].includes(b.mod), t = K.tertumpu(b.item.map(i => i.id));
   const minit = b.item.length ? Math.round(jumlahSaat(binaLangkah(b)) / 60) : 0;
   el.innerHTML = `${b.auto ? `<p class="label">Berapa minit?</p>${cip('autoMinit', [5, 10, 20, 30, 45].map(m => [String(m), m + ' minit']), String(b.auto.minit))}
-      <p class="label">Alat yang ada</p>${cip('autoAlat', Object.entries(ALAT), alatPilih(), 'balut')}<p class="label">Tahap paling tinggi</p>${cip('autoTahap', [['1', 'Mudah'], ['2', 'Sederhana'], ['3', 'Mahir']], String(T().autoTahap || 2))}` : ''}
+      <p class="label">Alat yang ada</p>${cip('autoAlat', Object.entries(ALAT), alatPilih(), 'balut')}<p class="label">Tahap paling tinggi</p>${cip('autoTahap', [['1', 'Mudah'], ['2', 'Sederhana'], ['3', 'Mahir']], String(T().autoTahap || 2))}${eks.nota()}` : ''}
     ${['emom', 'amrap'].includes(b.mod) ? `<div class="dua" data-c="bina">${nombor('Minit', 'minit', b.minit, 'min="1" max="60"')}${nombor('Ulangan', 'ulang', b.ulang, 'min="1" max="100"')}</div>` : ''}
     ${tetap ? '' : `<p class="label">Intensiti</p>${cip('intensiti', Object.entries(INTENSITI).map(([k, v]) => [k, v.nama]), b.intensiti)}
       <div class="tiga">${nombor('Buat (saat)', 'kerja', b.kerja, 'min="5" max="600" data-c="bina"')}${nombor('Rehat (saat)', 'rehat', b.rehat, 'min="0" max="600" data-c="bina"')}${nombor('Cycle', 'cycle', b.cycle, 'min="1" max="20" data-c="bina"')}</div>`}
@@ -441,7 +444,7 @@ function paparPemasa(s, detik) {
     <div class="tengah">${t}</div>
     <div class="kawal"><button data-a="pUlang">Ulang</button><button class="jeda" data-a="pJeda">${s.jeda_ ? 'Sambung' : 'Jeda'}</button><button data-a="pLangkau">Langkau</button><button data-a="pSenyap">${T().senyap ? 'Bunyikan' : 'Senyap'}</button></div>
     ${s.r ? `<div class="kawal dua"><button data-a="pRentak">Rentak: ${LAJU[T().rentak || '']?.[0] || 'Biasa'}</button>${l.s.id ? '<button data-a="pCara">Lihat cara semula</button>' : '<span></span>'}</div>` : ''}`;
-  if (gambar) hentiAnim = mainAnim($('.bayang', el), l.s.anim, l.jenis === 'kerja' ? ms => s.masaAnim(ms) : undefined);
+  if (gambar) hentiAnim = mainAnim($('.bayang', el), l.s.anim, l.jenis === 'kerja' ? ms => s.masaAnim(ms) : undefined, l.s.otot);
 }
 
 async function tamatSesi(p, s, siap) {
@@ -613,7 +616,7 @@ const borang = {
     siapSimpan();
   },
   async paparan(d) { Object.assign(T(), d); await D.simpanMeta(); siapSimpan(); },
-  async suara(d) { Object.assign(T(), d); await D.simpanMeta(); siapSimpan(); },
+  async suara({ kiraSuara, ...d }) { Object.assign(T(), d, { tanpaKira: !kiraSuara }); await D.simpanMeta(); siapSimpan(); },
   async privasi(d) {
     T().tanpaKunci = !d.kunciBuka;
     await D.simpanMeta();
@@ -672,16 +675,16 @@ const aksi = {
     let henti = () => {};
     const el = helai(s.nama, `${s.anim ? '<svg class="bayang" role="img" aria-label="Animasi cara"></svg>' : ''}<p style="font-size:1.1rem">${h(s.arahan)}</p>
       <div class="kad amaran" style="margin-top:14px"><b>Kesilapan biasa</b><p>${h(s.silap)}</p></div>
-      <p class="redup">${ALAT[s.alat]}, ${s.otot}, ${TAHAP[s.tahap].toLowerCase()}${s.sebelah ? '. Tukar sebelah pada separuh masa' : ''}. Kali terakhir: ${lepasTeks(K.kaliTerakhir(saya())[s.id])}.</p>
+      <p class="redup">${s.anim ? 'Bahagian merah ialah otot yang bekerja. ' : ''}${ALAT[s.alat]}, ${s.otot}, ${TAHAP[s.tahap].toLowerCase()}${s.sebelah ? '. Tukar sebelah pada separuh masa' : ''}. Kali terakhir: ${lepasTeks(K.kaliTerakhir(saya())[s.id])}.</p>
       <button class="btn" style="margin-top:14px" data-a="dengar" data-v="${s.id}">Dengar arahan</button>`, { bilaTutup: () => henti() });
-    henti = mainAnim($('.bayang', el), s.anim);
+    henti = mainAnim($('.bayang', el), s.anim, undefined, s.otot);
   },
   dengar: v => { hidupkanBunyi(); sebut(`${PETA[v].nama}. ${PETA[v].arahan}`); },
 
-  auto(v) { bukaBina({ nama: 'Auto senaman', item: [], ...(modPuasa() === 'ramadan' ? { intensiti: 'ringan' } : {}), auto: { minit: +v || ktr.minitSekolah() || T().autoMinit || 10 } }); janaAuto(); paparBina(); },
+  auto(v) { bukaBina({ nama: 'Auto senaman', item: [], ...(eks.tangga() || {}), ...(modPuasa() === 'ramadan' ? { intensiti: 'ringan' } : {}), auto: { minit: +v || ktr.minitSekolah() || T().autoMinit || 10 } }); janaAuto(); paparBina(); },
   autoMinit: v => { bina.auto.minit = +v; ubahT('autoMinit', +v); janaAuto(bina.item.filter(i => i.kunci)); paparBina(); },
   autoAlat: v => { const a = alatPilih(), b = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; if (!b.length) return toast('Pilih sekurang-kurangnya satu alat'); ubahT('alat', b); janaAuto(bina.item.filter(i => i.kunci)); paparBina(); },
-  autoTahap: v => { ubahT('autoTahap', +v); janaAuto(bina.item.filter(i => i.kunci)); paparBina(); },
+  autoTahap: v => { ubahT('autoTahap', +v); eks.setTahap(+v); janaAuto(bina.item.filter(i => i.kunci)); paparBina(); },
   kocok: () => { janaAuto(bina.item.filter(i => i.kunci)); paparBina(); },
   kunciItem: (_, d) => { bina.item[d.i].kunci = !bina.item[d.i].kunci; paparBina(); },
   tukarItem(_, d) {
@@ -719,7 +722,7 @@ const aksi = {
     bukaBina({ nama: MOD[v][0], mod: v, item: itemBaru(ids), ...x });
   },
   cabMula: v => D.simpan({ id: `cabaran-${saya()}-${v}`, jenis: 'CABARAN', pemilik: saya(), tarikh: iso(), data: { nama: CABARAN[v].nama, siap: [] } }).then(papar),
-  cabTik(v, d) { const r = D.rekod.get(`cabaran-${saya()}-${v}`), i = +d.i, a = r.data.siap; D.simpan({ ...r, data: { ...r.data, siap: a.includes(i) ? a.filter(x => x !== i) : [...a, i] } }).then(pilihHasil); },
+  cabTik(v, d) { if (v === 'jalan' && !D.rekod.get(`cabaran-${saya()}-${v}`).data.siap.includes(+d.i)) toast('Rekod juga dalam Kardio supaya minit dikira'); const r = D.rekod.get(`cabaran-${saya()}-${v}`), i = +d.i, a = r.data.siap; D.simpan({ ...r, data: { ...r.data, siap: a.includes(i) ? a.filter(x => x !== i) : [...a, i] } }).then(pilihHasil); },
   sesiBuka: v => sesiBorang(D.rekod.get(v)),
   async padam(v) {
     if (!confirm('Padam rekod ini?')) return;
@@ -832,9 +835,9 @@ const aksi = {
       ${medan('Alahan', 'alahan', k.alahan ?? p.alahan, 'maxlength="200"')}${medan('Penyakit', 'penyakit', k.penyakit, 'maxlength="200"')}${medan('Ubat', 'ubat', k.ubat, 'maxlength="200"')}${medan('Nama untuk dihubungi', 'waris', k.waris ?? nama(dia()), 'maxlength="60"')}${medan('Nombor telefon', 'telefon', k.telefon, 'type="tel" maxlength="20"')}
       ${suis('Paparkan juga pada telefon pasangan', 'kadKongsi', p.kadKongsi)}<button class="btn utama penuh">Simpan</button></form>`);
   },
-  paparanBorang: () => helai('Tema dan paparan', `<form data-f="paparan">${pilihan('Warna', 'tema', [['', 'Asal: biru dan merah jambu'], ['hutan', 'Hutan: hijau'], ['senja', 'Senja: ungu']], T().tema || '')}${pilihan('Mod', 'mod', [['auto', 'Ikut telefon'], ['cerah', 'Cerah'], ['gelap', 'Gelap']], T().mod || 'auto')}<button class="btn utama penuh">Simpan</button></form>`),
+  paparanBorang: () => helai('Tema dan paparan', `<form data-f="paparan">${pilihan('Warna', 'tema', [['', 'Asal: biru dan merah jambu'], ['hutan', 'Hutan: hijau'], ['senja', 'Senja: ungu'], ['laut', 'Laut: biru kehijauan'], ['kopi', 'Kopi: perang'], ['mawar', 'Mawar: merah jambu'], ['zaitun', 'Zaitun: hijau pudar'], ['kelabu', 'Kelabu: tenang']], T().tema || '')}${pilihan('Mod', 'mod', [['auto', 'Ikut telefon'], ['cerah', 'Cerah'], ['gelap', 'Gelap']], T().mod || 'auto')}${suis('Mod ringkas: tulisan lebih besar, halaman Utama lebih pendek', 'ringkas', T().ringkas)}<button class="btn utama penuh">Simpan</button></form>`),
   suaraBorang: () => helai('Suara dan bunyi', `<form data-f="suara">${pilihan('Suara', 'suara', [['', 'Automatik (Bahasa Melayu jika ada)'], ...suaraAda().map(v => [v.voiceURI, `${v.name} (${v.lang})`])], T().suara || '')}${pilihan('Bunyi bip', 'bunyi', [['bip', 'Bip'], ['digital', 'Digital'], ['loceng', 'Loceng']], T().bunyi || 'bip')}${pilihan('Bip ikut gerakan senaman', 'rentak', [['', 'Biasa'], ['perlahan', 'Perlahan'], ['laju', 'Laju'], ['tutup', 'Tutup']], T().rentak || '')}
-      ${suis('Bip sahaja, tanpa suara', 'tanpaSuara', T().tanpaSuara)}${suis('Senyap sepenuhnya', 'senyap', T().senyap)}<button type="button" class="btn penuh" style="margin:8px 0" data-a="cubaSuara">Cuba bunyi</button><button class="btn utama penuh">Simpan</button></form>`),
+      ${suis('Sebut bilangan ulangan', 'kiraSuara', !T().tanpaKira)}${suis('Bip sahaja, tanpa suara', 'tanpaSuara', T().tanpaSuara)}${suis('Senyap sepenuhnya', 'senyap', T().senyap)}<button type="button" class="btn penuh" style="margin:8px 0" data-a="cubaSuara">Cuba bunyi</button><button class="btn utama penuh">Simpan</button></form>`),
   cubaSuara(_, __, el) {
     const lama = { ...T() };
     Object.assign(T(), nilaiBorang(el.form));
@@ -889,6 +892,7 @@ pasangDapur(alatPapar, mkn);
 pasangFoto(alatPapar);
 const ibd = pasangIbadah(alatPapar, mkn);
 const sht = pasangSihat(alatPapar, mkn);
+const eks = pasangEkstra(alatPapar, mkn, { bina: x => bukaBina(x), semula: () => { if (bina?.auto) paparBina(); } });
 rmd.sambung({ ...ibd, qada: mkn.qada });
 const bdn = pasangBadan(alatPapar);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };

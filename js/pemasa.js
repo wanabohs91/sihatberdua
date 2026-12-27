@@ -197,7 +197,7 @@ export class Sesi {
     this.jadualRentak();
     if (this.cukup && !this.rehatEmom) { this.rehatEmom = true; sebut('Cukup. Rehat hingga minit tamat'); } else if (!this.cukup) this.rehatEmom = false;
     const saat = Math.ceil(this.baki / 1000), bil = this.bil;
-    if (bil !== this.bil_) { this.bil_ = bil; if (saat === this.papar_) this.papar(this, true); }
+    if (bil !== this.bil_) { this.bil_ = bil; this.sebutBil(bil); if (saat === this.papar_) this.papar(this, true); }
     if (saat !== this.papar_) {
       this.papar_ = saat;
       const { jenis } = this.l;
@@ -212,6 +212,12 @@ export class Sesi {
       this.kira();
       this.pergi(this.i + 1);
     }
+  }
+  /** Sebut bilangan ulangan. Gerakan laju disebut setiap lima, dan tidak memotong arahan lain. */
+  sebutBil(n) {
+    const { r } = this;
+    if (!n || !r || r.jenis === 'tahan' || meta.tetapan.tanpaKira || this.baki < 3500 || window.speechSynthesis?.speaking) return;
+    if (r.ms / r.titik.filter(t => t[2]).length >= 1400 || n % 5 === 0) sebut(String(n), false);
   }
   kira() { const { jenis, s } = this.l; if (jenis === 'kerja' && s.id) this.selesai[s.id] = (this.selesai[s.id] || 0) + 1; }
   jeda(ya = !this.jeda_) {

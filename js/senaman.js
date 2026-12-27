@@ -250,6 +250,7 @@ export const KARDIO = {
 const naik = (mula, tambah, bulat = 1) => Array.from({ length: 30 }, (_, i) =>
   (i + 1) % 5 === 0 ? 0 : Math.round((mula + tambah * (i - Math.floor(i / 5))) / bulat) * bulat);
 export const CABARAN = {
+  jalan: { nama: 'Jalan kaki 30 hari', unit: 'minit jalan pantas', hari: [10, 10, 12, 12, 15, 15, 10, 15, 15, 18, 18, 20, 20, 12, 20, 22, 22, 25, 25, 28, 15, 28, 30, 30, 30, 32, 35, 20, 35, 40] },
   plank: { nama: 'Plank 30 hari', unit: 'saat', senaman: 'b-plank', hari: naik(20, 5, 5) },
   pushup: { nama: 'Push-up 30 hari', unit: 'kali', senaman: 'b-push-up', hari: naik(5, 1.5) },
   squat: { nama: 'Squat 30 hari', unit: 'kali', senaman: 'b-squat', hari: naik(20, 5, 5) },

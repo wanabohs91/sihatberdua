@@ -75,19 +75,26 @@ const lembut = t => t * t * (3 - 2 * t);
 const n1 = x => x.toFixed(1);
 const garis = (...p) => 'M' + p.map(q => n1(q[0]) + ' ' + n1(q[1])).join('L');
 
-export function lukis(id, masa) {
+/** Kawasan otot yang bekerja, dilukis di atas bayang. */
+function terang(otot, s, sd, depan) {
+  const tengah = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], p = (l, ...q) => `<path class="otot" stroke-width="${l}" d="${garis(...q)}"/>`, W = depan ? 12 : 9;
+  const kaki = () => sd.map(x => p(7, x.pinggul, x.lutut)).join(''), lengan = () => sd.map(x => p(5, x.bahu, x.siku, x.tangan)).join('');
+  const X = { kaki, punggung: () => sd.map(x => p(11, x.pinggul, tengah(x.pinggul, x.lutut, .18))).join(''), lengan, bahu: () => sd.map(x => p(9, x.bahu, tengah(x.bahu, x.siku, .3))).join(''), dada: () => p(W, tengah(s.n, s.h, .1), tengah(s.n, s.h, .35)), belakang: () => p(W, tengah(s.n, s.h, .08), tengah(s.n, s.h, .7)), core: () => p(W, tengah(s.n, s.h, .45), tengah(s.n, s.h, .85)), postur: () => p(W, tengah(s.n, s.h, 0), tengah(s.n, s.h, .55)), seluruh: () => p(W, tengah(s.n, s.h, .1), tengah(s.n, s.h, .85)) + kaki() + lengan(), kardio: () => kaki() + p(W, tengah(s.n, s.h, .1), tengah(s.n, s.h, .4)) };
+  return X[otot] ? X[otot]() : '';
+}
+export function lukis(id, masa, otot) {
   const A = ANIM[id], n = A.pose.length;
   const x = (masa % A.ms) / A.ms * n, i = Math.floor(x) % n;
   const p = A.pose[i], q = A.pose[(i + 1) % n], t = lembut(x - Math.floor(x));
   const s = {}; for (const c of ['k', 'n', 'h', 't', 'f', 'j']) s[c] = campur(p[c], q[c], t);
-  const hujung = { t: [], f: [], l: [] };
+  const hujung = { t: [], f: [], l: [] }, sendiAda = [];
   const anggota = [0, 1].map(m => {
     const sisi = m ? 1 : -1;
     const bahu = A.depan ? [s.n[0] + 9 * sisi, s.n[1] + 3] : s.n;
     const pinggul = A.depan ? [s.h[0] + 6 * sisi, s.h[1]] : s.h;
     const [siku, tangan] = sendi(bahu, s.t[m], LENGAN, (A.depan ? sisi : 1) * (A.siku || 1));
     const [lutut, kaki] = sendi(pinggul, s.f[m], KAKI, A.depan ? -sisi : -1);
-    hujung.t[m] = tangan; hujung.f[m] = kaki; hujung.l[m] = lutut;
+    hujung.t[m] = tangan; hujung.f[m] = kaki; hujung.l[m] = lutut; sendiAda[m] = { bahu, siku, tangan, pinggul, lutut };
     const jari = [kaki[0] + s.j[m][0], kaki[1] + s.j[m][1]];
     return `<path class="${m || A.depan ? 'dekat' : 'jauh'}" stroke-width="12" d="${garis(pinggul, lutut, kaki)}"/>
       <path class="${m || A.depan ? 'dekat' : 'jauh'}" stroke-width="8" d="${garis(kaki, jari)}"/>
@@ -105,21 +112,21 @@ export function lukis(id, masa) {
   }).join('');
   const { t: tg, f: kk, l: lt } = hujung, tali = !A.tali ? '' : `<path class="tali" d="${A.tali === 'tangan' ? garis(tg[0], tg[1]) : A.tali === 'lutut' ? garis(lt[0], lt[1]) : A.tali === 'badan' ? garis(tg[1], [s.n[0] - 9, s.n[1] + 14]) : garis(tg[1], kk[1])}"/>`;
   const tuala = A.tuala ? `<path class="tali" d="M${n1(Math.min(kk[0][0], kk[1][0]) - 8)} 175H${n1(Math.min(kk[0][0], kk[1][0]) + 14)}"/>` : '';
-  return `<path class="lantai" d="M14 177H226"/>${dinding}${kotak}${kerusi}${tuala}${anggota[0]}${badan}${anggota[1]}${tali}${berat}`;
+  return `<path class="lantai" d="M14 177H226"/>${dinding}${kotak}${kerusi}${tuala}${anggota[0]}${badan}${anggota[1]}${otot ? terang(otot, s, sendiAda, A.depan) : ''}${tali}${berat}`;
 }
 
 /** Mainkan animasi dalam elemen <svg>. masa(ms) pilihan memberi masa sendiri, contohnya daripada pemasa. Pulangkan fungsi untuk berhenti. */
-export function main(svg, id, masa) {
+export function main(svg, id, masa, otot) {
   if (!svg || !ANIM[id]) return () => {};
   svg.setAttribute('viewBox', '0 0 240 190');
   let hidup = true;
   const mula = performance.now();
   const f = t => {
     if (!hidup || !svg.isConnected) return;
-    svg.innerHTML = lukis(id, masa ? masa(ANIM[id].ms) : Math.max(0, t - mula));
+    svg.innerHTML = lukis(id, masa ? masa(ANIM[id].ms) : Math.max(0, t - mula), otot);
     requestAnimationFrame(f);
   };
-  svg.innerHTML = lukis(id, 0);
+  svg.innerHTML = lukis(id, 0, otot);
   requestAnimationFrame(f);
   return () => { hidup = false; };
 }
