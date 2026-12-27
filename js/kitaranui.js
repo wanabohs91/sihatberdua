@@ -34,9 +34,10 @@ export function pasang(alat, mkn) {
     isi('ktr', `<div class="kad"><h3>${ringkas(s)}</h3>${j && j.awal !== j.akhir ? `<p class="redup">Period seterusnya mungkin antara ${julat(j.awal, j.akhir)}.</p>` : ''}${j?.subur ? `<p>Anggaran hari subur ${julat(j.subur.mula, j.subur.tamat)}</p>` : ''}
         <div class="baris balut" style="margin-top:12px">${kiniP ? '<button class="btn utama penuh" data-a="ktTamat">Period tamat hari ini</button>' : C.dalamPeriod(s, kini) ? '' : '<button class="btn utama penuh" data-a="ktMula">Period bermula hari ini</button>'}<button class="btn penuh" data-a="ktHari" data-v="${kini}">Catat hari ini</button></div></div>
       ${j ? `<div class="kad amaran"><b>${AMARAN}</b><p class="redup">${k.bil < 3 ? `Jangkaan daripada ${k.bil ? `${k.bil} kitaran sahaja` : `kitaran ${k.kitar} hari yang ditetapkan`}. Lebih tepat selepas tiga kitaran.` : 'Kitaran boleh berubah kerana stres, sakit, perjalanan atau ubat.'}</p></div>` : ''}
-      ${C.perhatian(s).map(x => `<div class="kad amaran"><p>${x}</p><p class="redup">Jika berterusan atau anda risau, bincang dengan doktor.</p></div>`).join('')}
+      ${(mkn.periodTanda || C.perhatian)(s).map(x => `<div class="kad amaran"><p>${x}</p><p class="redup">Jika berterusan atau anda risau, bincang dengan doktor.</p></div>`).join('')}
       <div class="kad"><div class="baris jarak"><button class="btn kecil" data-a="ktBulan" data-v="-1" aria-label="Bulan sebelum">‹</button><b>${besar(tarikhPapar(bulan, { month: 'long', year: 'numeric' }))}</b><button class="btn kecil" data-a="ktBulan" data-v="1" aria-label="Bulan seterusnya">›</button></div>
         <div class="kalendar kitar">${['Is', 'Se', 'Ra', 'Kh', 'Ju', 'Sa', 'Ah'].map(x => `<b>${x}</b>`).join('')}${'<em></em>'.repeat(K.bezaHari(K.isnin(bulan), bulan))}${sel}</div><p class="petunjuk"><span class="pd"></span>Period <span class="jk"></span>Jangkaan <span class="sb"></span>Anggaran subur</p></div>
+      ${mkn.periodTambahan?.() || ''}
       <h2>Rekod period</h2><ul class="senarai">${ps.slice(0, 12).map(r => `<li><button class="isi" data-a="ktPeriod" data-v="${r.id}"><b>${tarikhPapar(r.data.mula, { day: 'numeric', month: 'short', year: 'numeric' })}</b><small>${r.data.tamat ? `${K.bezaHari(r.data.mula, r.data.tamat) + 1} hari, tamat ${tarikhPapar(r.data.tamat)}` : 'Tarikh tamat belum diisi'}</small></button></li>`).join('') || '<li class="kosong">Tambah tarikh period terakhir untuk mula.</li>'}</ul>
       ${k.bil ? `<p class="redup" style="margin-top:8px">Purata kitaran ${k.kitar} hari, period ${k.tempoh} hari.</p>` : ''}
       <button class="btn penuh" style="margin:12px 0" data-a="ktPeriod">Tambah tarikh lepas</button>
@@ -45,7 +46,7 @@ export function pasang(alat, mkn) {
   function lukisHari() {
     if (!$('#kth') || !hariK) return;
     const s = saya(), d = C.hari(s, hariK);
-    isi('kth', `<p class="label">Aliran</p>${cip('ktAliran', C.ALIRAN.map((x, i) => [i, x || 'Tiada']), d.aliran || 0, 'balut')}<p class="label">Simptom</p>${cip('ktSimptom', C.SIMPTOM.map(x => [x, x]), d.simptom || [], 'balut')}<p class="label">Mood</p>${cip('ktMood', C.MOOD.map(x => [x, x]), d.mood || [], 'balut')}
+    isi('kth', `<p class="label">Aliran</p>${cip('ktAliran', C.ALIRAN.map((x, i) => [i, x || 'Tiada']), d.aliran || 0, 'balut')}<p class="label">Simptom</p>${cip('ktSimptom', C.SIMPTOM.map(x => [x, x]), d.simptom || [], 'balut')}<p class="label">Mood</p>${cip('ktMood', C.MOOD.map(x => [x, x]), d.mood || [], 'balut')}${mkn.periodHari?.(s, hariK) || ''}
       <form data-f="ktNota"><label>Nota<textarea name="nota" maxlength="500">${h(d.nota)}</textarea></label><button class="btn utama penuh">Siap</button></form>${d.aliran > 1 && !C.dalamPeriod(s, hariK) ? '<div class="kad amaran" style="margin-top:12px"><p>Hari ini belum masuk dalam mana-mana period.</p><button class="btn kecil" data-a="ktMulaPada">Period bermula pada hari ini</button></div>' : ''}`);
   }
   async function mulaPada(t) {
@@ -96,6 +97,7 @@ export function pasang(alat, mkn) {
 
   mkn.BUKA.bekal = () => mkn.bukaSenarai({ tag: ['bekal'] }, 'Bekal sekolah');
   Object.assign(aksi, {
+    ktSegar: () => { lukisKitaran(); lukisHari(); },
     ktBuka: () => { bulan = iso().slice(0, 7) + '-01'; helai('Period', `<div id="ktr">${isteri() ? '' : bukanSaya()}</div>${isteri() ? kadPasangan() : ''}`); lukisKitaran(); },
     async ktJantina(v) { await simpanProfil({ jantina: v }); $('#ktr').innerHTML = isteri() ? '' : bukanSaya(); lukisKitaran(); lukis(); },
     ktBulan: v => { const d = K.dariIso(bulan); d.setMonth(d.getMonth() + +v); bulan = iso(d); lukisKitaran(); },
@@ -105,7 +107,7 @@ export function pasang(alat, mkn) {
     ktAliran: v => catat({ aliran: +v }), ktSimptom: v => catat({ simptom: togol('simptom', v) }), ktMood: v => catat({ mood: togol('mood', v) }),
     ktPeriod(v) { const d = v ? D.rekod.get(v).data : {}; helai(v ? 'Ubah period' : 'Tambah period', `<form data-f="ktPeriod" data-id="${v || ''}">${medan('Tarikh mula', 'mula', d.mula, `type="date" max="${iso()}" required`)}${medan('Tarikh tamat', 'tamat', d.tamat, `type="date" max="${iso()}"`)}<p class="redup" style="margin-bottom:12px">Biarkan tarikh tamat kosong jika masih period.</p><p class="ralat"></p><button class="btn utama penuh">Simpan</button></form>${v ? `<button class="teksbtn bahaya" data-a="ktBuang" data-v="${v}">Padam</button>` : ''}`); },
     async ktBuang(v) { if (!confirm('Padam rekod period ini?')) return; await C.buangPeriod(saya(), v); aksi.tutup(); semua(); },
-    ktTetapan() { const s = saya(), t = C.tetapan(s), g = t.kongsi || {}; helai('Perkongsian period', `<form data-f="ktTetapan"><h3>Apa yang ${h(nama(dia()))} boleh nampak</h3><p class="redup">Semua ditutup pada mulanya. Nota tidak pernah dikongsi.</p>${C.PILIHAN_KONGSI.map(([k, n]) => suis(n, 'k_' + k, g[k])).join('')}<h2>Paparan</h2>${suis('Tunjuk di halaman Utama saya', 'utama', t.utama)}${suis('Jeda jangkaan', 'jeda', t.jeda)}<p class="redup" style="margin-bottom:12px">Jeda jika hamil, menyusu, selepas keguguran, menopaus atau menggunakan perancang keluarga berhormon.</p><div class="dua">${nombor('Panjang kitaran biasa (hari)', 'kitar', t.kitar || 28, 'min="15" max="60" step="1" required')}${nombor('Lama period biasa (hari)', 'tempoh', t.tempoh || 5, 'min="1" max="15" step="1" required')}</div><p class="redup" style="margin-bottom:12px">Digunakan sehingga ada rekod anda sendiri.</p><button class="btn utama penuh">Simpan</button></form>`); },
+    ktTetapan() { const s = saya(), t = C.tetapan(s), g = t.kongsi || {}; helai('Perkongsian period', `<form data-f="ktTetapan"><h3>Apa yang ${h(nama(dia()))} boleh nampak</h3><p class="redup">Semua ditutup pada mulanya. Nota tidak pernah dikongsi.</p>${C.PILIHAN_KONGSI.map(([k, n]) => suis(n, 'k_' + k, g[k])).join('')}<h2>Paparan</h2>${suis('Tunjuk di halaman Utama saya', 'utama', t.utama)}${pilihan('Ingatkan di halaman Utama sebelum period', 'ingat', [[0, 'Tidak'], [1, '1 hari sebelum'], [2, '2 hari sebelum'], [3, '3 hari sebelum'], [5, '5 hari sebelum'], [7, '7 hari sebelum']], t.ingat || 0)}${suis('Jeda jangkaan', 'jeda', t.jeda)}<p class="redup" style="margin-bottom:12px">Jeda jika hamil, menyusu, selepas keguguran, menopaus atau menggunakan perancang keluarga berhormon.</p><div class="dua">${nombor('Panjang kitaran biasa (hari)', 'kitar', t.kitar || 28, 'min="15" max="60" step="1" required')}${nombor('Lama period biasa (hari)', 'tempoh', t.tempoh || 5, 'min="1" max="15" step="1" required')}</div><p class="redup" style="margin-bottom:12px">Digunakan sehingga ada rekod anda sendiri.</p><button class="btn utama penuh">Simpan</button></form>`); },
     skBuka: () => { helai('Jadual sekolah', '<div id="skl"></div>'); lukisSekolah(); },
     async skAmbil(_, __, b) { b.disabled = true; try { toast(await mkn.rujukan(true) ? `${D.meta.rujukan.cuti.length} baris diterima` : 'Tiada internet'); } catch (e) { toast(e.message); } semua(); }
   });
@@ -114,7 +116,7 @@ export function pasang(alat, mkn) {
   Object.assign(borang, {
     async ktNota(d) { if ((C.hari(saya(), hariK).nota || '') !== d.nota.trim()) await C.simpanHari(saya(), hariK, { nota: d.nota.trim() }); aksi.tutup(); semua(); toast('Disimpan'); },
     async ktPeriod(d, f) { await C.simpanPeriod(saya(), d.mula, d.tamat, f.dataset.id || undefined); aksi.tutup(); semua(); toast('Disimpan'); },
-    async ktTetapan(d) { await C.simpanTetapan(saya(), { kongsi: Object.fromEntries(C.PILIHAN_KONGSI.map(([k]) => [k, !!d['k_' + k]])), utama: !!d.utama, jeda: !!d.jeda, kitar: d.kitar, tempoh: d.tempoh }); await C.kemas(saya()); siapSimpan(); lukisKitaran(); },
+    async ktTetapan(d) { await C.simpanTetapan(saya(), { kongsi: Object.fromEntries(C.PILIHAN_KONGSI.map(([k]) => [k, !!d['k_' + k]])), utama: !!d.utama, ingat: +d.ingat || 0, jeda: !!d.jeda, kitar: d.kitar, tempoh: d.tempoh }); await C.kemas(saya()); siapSimpan(); lukisKitaran(); },
     async sekolah(d) { await S.simpanTetapan({ hidup: !!d.hidup, siapa: d.siapa, weekend: d.weekend, minit: d.minit }); semua(); toast('Disimpan'); }
   });
   return { utama, isteri, segar: async () => { if (D.meta.sesi && isteri()) await C.kemas(saya()); }, minitSekolah: () => S.hariSekolah(iso()) && S.untuk(saya()) ? S.tetapan().minit : 0 };

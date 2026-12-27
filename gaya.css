@@ -332,3 +332,10 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
 .kompas i { position: absolute; inset: 0; font-style: normal; } .kompas i::before { content: ''; position: absolute; left: calc(50% - 3px); top: 34px; height: calc(50% - 34px); width: 6px; border-radius: 3px; background: var(--merah); }
 .kompas i b { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-size: .82rem; color: var(--merah); } .kompas.tepat { border-color: #2e9e5b; }
 .tik:disabled { opacity: .35; }
+.skala10 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-bottom: 14px; }
+.skala10 button { min-height: 44px; border-radius: 10px; border: 1px solid var(--garis); background: var(--kad); font-weight: 700; } .skala10 [aria-pressed=true] { background: var(--merah); color: #fff; border-color: var(--merah); }
+.duarajah { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; margin: 12px 0; } .duarajah span { font-size: .85rem; color: var(--redup); }
+.rajah { width: 100%; max-height: 62vh; } .rajah .bdn { fill: var(--kad); stroke: var(--garis); stroke-width: 1; }
+.rajah rect { fill: transparent; stroke: var(--redup); stroke-opacity: .28; stroke-width: .6; cursor: pointer; } .rajah rect:focus-visible { stroke: var(--biru); stroke-opacity: 1; stroke-width: 2; outline: none; }
+.rajah .s1, .sakitpt .s1 { fill: #f8c9a8; background: #f8c9a8; } .rajah .s2, .sakitpt .s2 { fill: #ec8a55; background: #ec8a55; } .rajah .s3, .sakitpt .s3 { fill: #b8322a; background: #b8322a; }
+.pelvis { display: grid; place-content: center; justify-items: center; width: min(62vw, 230px); aspect-ratio: 1; margin: 20px auto; border-radius: 50%; border: 6px solid var(--garis); transition: background .3s, color .3s; } .pelvis b { font-size: 1.4rem; } .pelvis span { font-size: 3.4rem; font-weight: 800; line-height: 1.1; } .pelvis.kemut { background: var(--biru); border-color: var(--biru); color: #fff; }

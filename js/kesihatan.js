@@ -3,6 +3,7 @@ import * as D from './data.js';
 import * as K from './kira.js';
 import * as P from './rancang.js';
 import * as B from './tabiat.js';
+import * as S from './sihat.js';
 
 export const BILA = { puasa: 'Puasa (belum makan)', sebelum: 'Sebelum makan', selepas: '2 jam selepas makan', tidur: 'Sebelum tidur', lain: 'Masa lain' };
 const masa = r => r.tarikh + (r.data.masa || '');
@@ -32,7 +33,7 @@ const purata = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 
 /* ---------- Ringkasan untuk PDF ---------- */
 
-export const BAHAGIAN = [['tekanan', 'Tekanan darah'], ['gula', 'Gula dalam darah'], ['berat', 'Berat, BMI dan body fat'], ['senaman', 'Senaman'], ['supplement', 'Supplement'], ['saringan', 'Saringan kesihatan'],
+export const BAHAGIAN = [['tekanan', 'Tekanan darah'], ['gula', 'Gula dalam darah'], ['darah', 'Ujian darah'], ['sakit', 'Sakit badan'], ['berat', 'Berat, BMI dan body fat'], ['senaman', 'Senaman'], ['supplement', 'Supplement'], ['saringan', 'Saringan kesihatan'],
   ['appointment', 'Appointment'], ['makan', 'Makan'], ['tabiat', 'Air, tidur dan mood'], ['profil', 'Umur, tinggi, alahan dan penyakit']];
 export const LALAI = ['tekanan', 'gula', 'berat', 'senaman', 'supplement', 'saringan'];
 
@@ -47,6 +48,8 @@ export function bahagian(k, s, dari, hingga) {
     const r = bacaan(s, k).filter(dalam), ada = Object.keys(BILA).map(b => [b, r.filter(x => x.data.bila === b).map(x => x.data.mmol)]).filter(x => x[1].length);
     return { rekod: r, ayat: ada.map(([b, v]) => `${BILA[b]}: purata ${no(purata(v))} mmol/L (${v.length} bacaan).`), kepala: ['Tarikh', 'Masa', 'Bila', 'mmol/L', 'Nota'], baris: r.map(x => [tp(x.tarikh), tb(x.data.masa), BILA[x.data.bila], no(x.data.mmol), tb(x.data.nota)]) };
   }
+  if (k === 'darah') return { ayat: [], kepala: ['Tarikh', 'Ujian', 'Nilai', 'Julat makmal', 'Nota'], baris: S.ujian(s).filter(dalam).map(r => [tp(r.tarikh), S.DARAH[r.data.ujian][0], `${no(r.data.nilai, 2)} ${S.DARAH[r.data.ujian][1]}`, tb(r.data.julat), tb(r.data.nota)]) };
+  if (k === 'sakit') return { ayat: [], kepala: ['Tarikh', 'Bahagian', 'Skala', 'Rasa', 'Nota'], baris: S.sakit(s).filter(dalam).map(r => [tp(r.tarikh), S.BADAN[r.data.bahagian][0], `${r.data.skala}/10`, tb((r.data.rasa || []).join(', ')), tb(r.data.nota)]) };
   if (k === 'berat') {
     const r = D.senarai('BERAT', s).filter(x => dalam(x) && (x.data.kg || x.data.lemak || x.data.pinggang)), kg = r.filter(x => x.data.kg), t = D.profil(s).tinggi, n1 = v => v ? no(v) : '–', a = kg.at(-1)?.data.kg, b = kg[0]?.data.kg;
     return { rekod: kg, ayat: kg.length > 1 ? [`Daripada ${no(a)} kg kepada ${no(b)} kg (${b > a ? '+' : ''}${no(b - a)} kg).`] : [], kepala: ['Tarikh', 'Berat (kg)', 'BMI', 'Body fat (%)', 'Pinggang (cm)'], baris: r.map(x => [tp(x.tarikh), n1(x.data.kg), n1(K.bmi(x.data.kg, t)), n1(x.data.lemak), n1(x.data.pinggang)]) };

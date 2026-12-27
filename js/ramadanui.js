@@ -83,7 +83,7 @@ export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilih
     return `<div class="kad"><p style="font-size:2.2rem;font-weight:800;line-height:1.1">${g.baki}</p><p>hari lagi perlu diganti</p>${g.baki && akan ? `<p class="redup">Ramadan seterusnya ${K.bezaHari(hari, akan.mula)} hari lagi.</p>` : ''}
         <button class="btn ${sudah ? '' : 'biru'} penuh" style="margin-top:12px" data-a="rTogol" data-v="ganti" ${!sudah && (sebab || !g.baki) ? 'disabled' : ''}>${sudah ? 'Batal tanda hari ini' : 'Saya puasa ganti hari ini'}</button>${sebab ? `<p class="redup" style="margin-top:8px">${sebab}</p>` : ''}</div>
       <div class="angka" style="grid-template-columns:repeat(3,1fr)"><div><b>${g.lama}</b><span>baki lama</span></div><div><b>${g.tak}</b><span>tak puasa direkod</span></div><div><b>${g.siap}</b><span>sudah ganti</span></div></div>
-      <p class="redup">Isi baki lama di Tetapan, Puasa dan waktu solat.</p>`;
+      ${tambah?.qada?.(s) || ''}<p class="redup">Isi baki lama di Tetapan, Puasa dan waktu solat.</p>`;
   }
   function sunat() {
     const s = saya(), hari = iso(), sebab = R.halangan(hari), sudah = R.ada('sunat', s, hari), g = R.ganti(s).baki, akan = cadangSunat(s).slice(0, 6), j = R.julat(hari); let x = '';

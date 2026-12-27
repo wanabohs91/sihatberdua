@@ -19,6 +19,7 @@ import { pasang as pasangBadan } from './badanui.js';
 import * as N from './badan.js';
 import { pasang as pasangDapur } from './dapurui.js';
 import { pasang as pasangIbadah } from './ibadahui.js';
+import { pasang as pasangSihat } from './sihatui.js';
 import { pasang as pasangFoto } from './foto.js';
 import { pasang as pasangAI } from './menuai.js';
 import { mod as modPuasa } from './ramadan.js';
@@ -180,7 +181,7 @@ const HAL = {
     const app = D.senarai('APPOINTMENT').filter(r => r.tarikh >= hari).sort((a, b) => (a.tarikh + a.data.masa).localeCompare(b.tarikh + b.data.masa))[0];
     const supp = supplementHari(s).filter(x => !x.sudah).slice(0, 2);
     return `<div class="baris jarak" style="margin-bottom:12px"><h1>Selamat ${jam < 12 ? 'pagi' : jam < 14 ? 'tengah hari' : jam < 19 ? 'petang' : 'malam'}, ${h(nama(s))}</h1></div>
-    ${bds.mesej()}${kadMuka({ h, jam: jamSolat, baki, namaZon })}${rmd.utama()}${ktr.utama()}${bdn.utama()}<section class="${modPuasa() === 'ramadan' ? 'kad senamanpuasa' : 'hero'}"><h2>${siap ? 'Senaman hari ini siap' : cuti ? 'Rehat dahulu' : adaPelan ? h(p.data.nama) : 'Senaman hari ini'}</h2>
+    ${bds.mesej()}${kadMuka({ h, jam: jamSolat, baki, namaZon })}${rmd.utama()}${sht.utama()}${ktr.utama()}${bdn.utama()}<section class="${modPuasa() === 'ramadan' ? 'kad senamanpuasa' : 'hero'}"><h2>${siap ? 'Senaman hari ini siap' : cuti ? 'Rehat dahulu' : adaPelan ? h(p.data.nama) : 'Senaman hari ini'}</h2>
       <p>${siap ? 'Bagus. Boleh tambah satu lagi jika badan masih segar.' : cuti ? 'Mod sakit atau cuti sedang hidup. Streak anda selamat.' : adaPelan ? h(item.map(i => PETA[i.id]?.nama).filter(Boolean).join(', ')) : 'Belum dipilih. Tekan Auto untuk cadangan terus.'}</p>
       <div class="baris"><button class="btn utama" data-a="mulaHari">Mula</button><button class="btn kuning" data-a="auto">Auto</button></div></section>
     <div class="angka"><div><b>${kg ? no(kg) : '–'}</b><span>berat kg</span></div><div><b>${mg(s)}</b><span>minit minggu ini</span></div><div><b>${sesiMg}</b><span>sesi siap</span></div><div><b>${K.streak(s)}</b><span>hari streak</span></div></div>
@@ -218,6 +219,7 @@ const HAL = {
       <div class="baris jarak tajuk"><h2>Appointment</h2><button class="teksbtn" data-a="appBorang">Tambah</button></div>
       ${akan.length ? `<ul class="senarai kumptik">${akan.map(barisApp).join('')}</ul>` : '<p class="kosong">Tiada appointment akan datang.</p>'}
       ${lepas.length ? `<details class="jadual"><summary>Yang lepas</summary><ul class="senarai">${lepas.map(barisApp).join('')}</ul></details>` : ''}
+      ${sht.kump()}
       ${kump('Lain-lain', [{ a: 'srSenarai', i: 'cek', t: 'Saringan kesihatan', n: 'Tarikh pemeriksaan berkala' }, { a: 'cuti', i: 'rehat', t: 'Mod sakit atau cuti', n: cuti ? 'Sedang hidup. Tekan untuk tamatkan' : 'Streak tidak putus semasa hidup', l: cuti ? 'Hidup' : '' }, { a: 'kad', i: 'kad', t: 'Kad kecemasan', n: 'Boleh dibuka tanpa PIN' }, { a: 'pdfBuka', i: 'pdf', t: 'Ringkasan PDF', n: 'Untuk dibawa kepada doktor' }])}`;
   }
 };
@@ -886,7 +888,8 @@ pasangAI(alatPapar, mkn);
 pasangDapur(alatPapar, mkn);
 pasangFoto(alatPapar);
 const ibd = pasangIbadah(alatPapar, mkn);
-rmd.sambung(ibd);
+const sht = pasangSihat(alatPapar, mkn);
+rmd.sambung({ ...ibd, qada: mkn.qada });
 const bdn = pasangBadan(alatPapar);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };
 
