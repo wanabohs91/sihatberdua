@@ -2,6 +2,8 @@
 // Siku dan lutut dikira sendiri (two-bone IK) supaya panjang anggota sentiasa sama.
 // Kanvas 240 x 190, lantai pada y = 174.
 
+import { GERAK } from './gerak.js';
+
 const LENGAN = 22, KAKI = 30;
 
 // k kepala, n leher, h pinggul, t [tangan jauh, tangan dekat], f [kaki jauh, kaki dekat], j arah jari kaki
@@ -12,6 +14,7 @@ const depan = (tk, tn, fk, fn, y = 0) => P([120, 47 + y], [120, 66 + y], [120, 1
 const rangkak = (t, f, j) => P([155, 122], [138, 130], [96, 136], [[142, 168], t], [f, [66, 168]], [j || [-8, 3], [-8, 3]]);
 
 export const ANIM = {
+  ...GERAK,
   squat: { ms: 2600, pose: [berdiri, P([124, 82], [116, 99], [96, 137], [[158, 103], [156, 101]], [[122, 168], [118, 168]])] },
   lunge: { ms: 2800, pose: [P([116, 48], [114, 66], [114, 109], [[116, 108], [112, 108]], [[112, 168], [116, 168]]),
     P([137, 70], [135, 88], [135, 131], [[137, 130], [133, 130]], [[103, 164], [166, 168]], [[8, 7], [10, 3]])] },
@@ -77,12 +80,14 @@ export function lukis(id, masa) {
   const x = (masa % A.ms) / A.ms * n, i = Math.floor(x) % n;
   const p = A.pose[i], q = A.pose[(i + 1) % n], t = lembut(x - Math.floor(x));
   const s = {}; for (const c of ['k', 'n', 'h', 't', 'f', 'j']) s[c] = campur(p[c], q[c], t);
+  const hujung = { t: [], f: [], l: [] };
   const anggota = [0, 1].map(m => {
     const sisi = m ? 1 : -1;
     const bahu = A.depan ? [s.n[0] + 9 * sisi, s.n[1] + 3] : s.n;
     const pinggul = A.depan ? [s.h[0] + 6 * sisi, s.h[1]] : s.h;
-    const [siku, tangan] = sendi(bahu, s.t[m], LENGAN, A.depan ? sisi : 1);
+    const [siku, tangan] = sendi(bahu, s.t[m], LENGAN, (A.depan ? sisi : 1) * (A.siku || 1));
     const [lutut, kaki] = sendi(pinggul, s.f[m], KAKI, A.depan ? -sisi : -1);
+    hujung.t[m] = tangan; hujung.f[m] = kaki; hujung.l[m] = lutut;
     const jari = [kaki[0] + s.j[m][0], kaki[1] + s.j[m][1]];
     return `<path class="${m || A.depan ? 'dekat' : 'jauh'}" stroke-width="12" d="${garis(pinggul, lutut, kaki)}"/>
       <path class="${m || A.depan ? 'dekat' : 'jauh'}" stroke-width="8" d="${garis(kaki, jari)}"/>
@@ -91,7 +96,16 @@ export function lukis(id, masa) {
   const badan = `<path class="dekat" stroke-width="${A.depan ? 24 : 18}" d="${garis([s.n[0], s.n[1] + (A.depan ? 7 : 0)], s.h)}"/>
     <circle cx="${n1(s.k[0])}" cy="${n1(s.k[1])}" r="11" class="kepala"/>`;
   const kerusi = A.kerusi ? '<path class="kerusi" d="M38 134H84V174M42 134V174M42 134V96"/>' : '';
-  return `<path class="lantai" d="M14 177H226"/>${kerusi}${anggota[0]}${badan}${anggota[1]}`;
+  const kotak = A.kotak ? `<path class="kerusi" d="M${A.kotak[0]} ${A.kotak[2]}H${A.kotak[1]}V174H${A.kotak[0]}Z"/>` : '';
+  const dinding = A.dinding ? `<path class="kerusi" d="M${A.dinding} 14V174"/>` : '';
+  // kb: 1 tangan dekat, 2 satu kettlebell dua tangan, 3 satu setiap tangan
+  const berat = !A.kb ? '' : (A.kb === 3 ? hujung.t : [hujung.t[1]]).map(q => {
+    const [x, y] = A.kb === 2 ? [(hujung.t[0][0] + q[0]) / 2, (hujung.t[0][1] + q[1]) / 2] : q, a = A.atas || y < s.k[1] ? -1 : 1;
+    return `<g class="kb"><path d="M${n1(x - 5)} ${n1(y + 7 * a)}V${n1(y)}H${n1(x + 5)}V${n1(y + 7 * a)}"/><circle cx="${n1(x)}" cy="${n1(y + 13 * a)}" r="8.5"/></g>`;
+  }).join('');
+  const { t: tg, f: kk, l: lt } = hujung, tali = !A.tali ? '' : `<path class="tali" d="${A.tali === 'tangan' ? garis(tg[0], tg[1]) : A.tali === 'lutut' ? garis(lt[0], lt[1]) : A.tali === 'badan' ? garis(tg[1], [s.n[0] - 9, s.n[1] + 14]) : garis(tg[1], kk[1])}"/>`;
+  const tuala = A.tuala ? `<path class="tali" d="M${n1(Math.min(kk[0][0], kk[1][0]) - 8)} 175H${n1(Math.min(kk[0][0], kk[1][0]) + 14)}"/>` : '';
+  return `<path class="lantai" d="M14 177H226"/>${dinding}${kotak}${kerusi}${tuala}${anggota[0]}${badan}${anggota[1]}${tali}${berat}`;
 }
 
 /** Mainkan animasi dalam elemen <svg>. Pulangkan fungsi untuk berhenti. */

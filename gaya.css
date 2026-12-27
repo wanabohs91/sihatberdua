@@ -139,6 +139,7 @@ legend { font-size: .87rem; font-weight: 600; margin-bottom: 6px; }
 .bayang path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .bayang .dekat { stroke: #111; } .bayang .jauh { stroke: #555; } .bayang .kepala { fill: #111; }
 .bayang .lantai { stroke: #ccc; stroke-width: 3; } .bayang .kerusi { stroke: #999; stroke-width: 6; }
+.bayang .kb path { stroke: #e11d48; stroke-width: 3; } .bayang .kb circle { fill: #e11d48; } .bayang .tali { stroke: #3b5fc9; stroke-width: 4; }
 .helai .bayang { border: 1px solid var(--garis); display: block; margin: 0 auto 14px; }
 .terup { font-size: 4.5rem; font-weight: 800; background: #fff; color: #131a2e; border-radius: 20px; width: 180px; height: 240px; display: grid; place-content: center; margin: 16px auto; border: 1px solid var(--garis); line-height: 1.05; text-align: center; }
 .terup.m { color: #c8102e; }
@@ -243,3 +244,33 @@ input[type=range] { padding: 0; accent-color: var(--merah); }
 .petanegeri span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--garis); font-size: .7rem; font-weight: 700; color: var(--redup); }
 .petanegeri .ada { background: var(--ga); color: #fff; border-color: transparent; }
 .pautan { color: var(--pautan); display: inline-block; padding: 10px 0; }
+
+/* Kesihatan, AI dan ringkasan PDF */
+.graf .putus { stroke-dasharray: 5 4; }
+.petunjuk .grs { width: 24px; height: 2px; border-radius: 0; background: var(--ga); }
+.petunjuk .grs.b { background: var(--gb); }
+.petunjuk .grs.putus { background: linear-gradient(90deg, var(--ga) 60%, transparent 0) 0 0 / 8px 2px; }
+.petunjuk .grs.b.putus { background-image: linear-gradient(90deg, var(--gb) 60%, transparent 0); }
+p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
+#cetak { display: none; }
+.laporan h1 { margin-bottom: 6px; }
+.laporan section { margin-top: 20px; }
+.laporan h2 { margin: 0 0 6px; }
+.laporan table { margin-top: 8px; }
+.laporan .jadual { display: none; }
+.laporan .kaki { margin-top: 20px; font-size: .8rem; color: var(--redup); }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  :root, :root[data-gelap] { --latar: #fff; --kad: #fff; --teks: #000; --redup: #444; --garis: #bbb; --ga: #3b5fc9; color-scheme: light; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  body:has(#cetak) > *:not(#cetak) { display: none !important; }
+  #cetak { display: block; }
+  #cetak .grs { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #cetak section { margin-top: 14pt; }
+  #cetak h2 { font-size: 13pt; margin: 0 0 4pt; break-after: avoid; }
+  #cetak table { font-size: 9.5pt; margin-top: 4pt; }
+  #cetak tr, #cetak .graf { break-inside: avoid; }
+  #cetak .graf { max-width: 120mm; }
+  #cetak .jadual, #cetak .tip, #cetak .sentuh { display: none; }
+  #cetak .kaki { margin-top: 16pt; font-size: 9pt; }
+}

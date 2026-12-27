@@ -48,7 +48,7 @@ export function pasang(alat) {
       ${cip('mkFavT', [['', 'Semua'], ['saya', 'Favourite saya'], ['berdua', 'Favourite berdua'], ['sorok', 'Disembunyi'], ...(alahan() ? [['elak', 'Elak alahan saya']] : [])], [f.sorok ? 'sorok' : f.fav || '', ...(f.elak ? ['elak'] : [])])}
       ${bil || f.cari || f.kat ? '<button class="teksbtn" data-a="mkKosong">Kosongkan penapis</button>' : ''}<div id="mkh">${hasil()}</div>`);
   }
-  function bukaSenarai(x = {}, tajuk = 'Resepi') { f = { ...x }; had = 30; helai(tajuk, '<div id="mkr"></div><button class="btn penuh" style="margin-top:14px" data-a="mkBorang">Tambah resepi sendiri</button>'); lukisResepi(); }
+  function bukaSenarai(x = {}, tajuk = 'Resepi') { f = { ...x }; had = 30; helai(tajuk, '<div id="mkr"></div><button class="btn penuh" style="margin-top:14px" data-a="mkBorang">Tambah resepi sendiri</button><button class="btn penuh" style="margin-top:10px" data-a="aiBuka">Cadangan AI</button>'); lukisResepi(); }
 
   /* ---------- Satu resepi ---------- */
   function lukisSatu() {

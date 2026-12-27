@@ -20,6 +20,7 @@ export function pasang(alat, mkn) {
     const h7 = P.hariMinggu(minggu), hari = iso(), kos = h7.reduce((a, t) => a + P.jumlahHari(t).kos, 0), sasar = K.sasaranKalori(saya())?.sasaran;
     isi('rcm', `<div class="baris jarak"><button class="btn kecil" data-a="rcMinggu" data-v="-7" aria-label="Minggu sebelum">‹</button><b>${tarikhPapar(minggu)} hingga ${tarikhPapar(h7[6])}</b><button class="btn kecil" data-a="rcMinggu" data-v="7" aria-label="Minggu seterusnya">›</button></div>
       <div class="baris" style="margin:12px 0"><button class="btn kuning penuh" data-a="rcAuto">Auto isi yang kosong</button><button class="btn biru penuh" data-a="rcBelanja">Senarai belanja</button></div>
+      <button class="btn penuh" style="margin-bottom:12px" data-a="aiBuka">Cadangan AI</button>
       <p class="redup" style="margin-bottom:10px">Anggaran kos minggu ini RM${no(kos, 0)} untuk ${P.orang()} orang.${sasar ? ` Sasaran anda ${no(sasar)} kcal sehari.` : ''}</p>
       ${h7.map(t => { const m = P.menu(t), j = P.jumlahHari(t); return `<div class="kad hari ${t === hari ? 'hariini' : ''}"><div class="baris jarak"><h3>${namaHari(t)}</h3>${j.kal ? `<span class="redup">${no(j.kal)} kcal</span>` : ''}</div>
         ${P.slotHari(t).map(([k, n]) => `<div class="slot"><span class="redup">${n}</span><div class="isi">${P.isiSlot(t, k).map(id => `<div class="baris"><button class="isi" style="text-align:left" data-a="mkResepi" data-v="${id}">${h(M.dapat(id).nama)}</button><button class="ikonbtn" data-a="rcBuang" data-t="${t}" data-k="${k}" data-v="${id}" aria-label="Buang ${h(M.dapat(id).nama)}">✕</button></div>`).join('')}<button class="teksbtn" data-a="rcPilih" data-t="${t}" data-k="${k}">${P.isiSlot(t, k).length ? 'Tambah' : 'Pilih menu'}</button></div></div>`).join('')}
@@ -88,6 +89,7 @@ export function pasang(alat, mkn) {
   const resepi = r => `<div class="baris" style="margin-top:10px"><button class="btn penuh" data-a="rcTambah" data-v="${r.id}">Tambah ke menu</button><button class="btn penuh" data-a="mnResepi" data-v="${r.id}">Rekod makan</button></div>`;
 
   mkn.tambahan.push({ butang: [['rancang', 'Rancang Minggu'], ['belanja', 'Senarai Belanja'], ['rekodmakan', 'Rekod makan']], halaman, resepi });
+  aksi.rcSegar = semua;
   Object.assign(mkn.BUKA, {
     rancang: () => { minggu = K.isnin(iso()); helai('Rancang Minggu', '<div id="rcm"></div>'); lukisMinggu(); },
     belanja: () => { mingguB = K.isnin(iso()); helai('Senarai Belanja', '<div id="blj"></div>'); lukisBelanja(); },

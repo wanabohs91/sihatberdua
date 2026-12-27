@@ -26,9 +26,11 @@ export function nilai(bahan, orang = 2) {
 }
 const tanda = bahan => new Set(bahan.flatMap(([n]) => BAHAN[n]?.tanda || []));
 
+/** Bahan yang apps tidak kenal tetapi biasanya perlu logo halal. */
+const RISIKO = /gelatin|keju|cheese|sosej|nugget|bebola|burger|daging proses|salami|pepperoni|miso|gochujang|balsamic|worcestershire|marshmallow|\bsos\b|kiub|stok|perisa/i;
 export function lengkap(r) {
   const n = nilai(r.bahan, r.orang), t = tanda(r.bahan), tag = new Set(r.tag);
-  const x = { ...r, kal: r.kal || n.kal, prot: r.prot || n.prot, kos: r.kos || n.kos, semak: r.bahan.filter(([b]) => BAHAN[b]?.tanda.includes('!')).map(([b]) => b),
+  const x = { ...r, kal: r.kal || n.kal, prot: r.prot || n.prot, kos: r.kos || n.kos, semak: r.bahan.filter(([b]) => BAHAN[b] ? BAHAN[b].tanda.includes('!') : RISIKO.test(b)).map(([b]) => b),
     alahan: ['telur', 'susu', 'kacang', 'gluten', 'soya', 'udang', 'ikan', 'bijan'].filter(a => t.has(a)), baik: [['Ca', 'kalsium'], ['Fe', 'zat besi'], ['Om', 'omega-3']].filter(([k]) => t.has(k)).map(a => a[1]) };
   if (x.kos * 2 / x.orang < 10) tag.add('rm10');
   if (x.minit <= 15) tag.add('cepat');
@@ -94,10 +96,13 @@ export const simpanSuka = (s, id, d) => D.simpan({ id: `suka-${s}-${id}`, jenis:
 /* ---------- Alahan dan penapis ---------- */
 
 const KATA = { telur: /telur|egg/, susu: /susu|laktosa|dairy|keju|milk/, kacang: /kacang|peanut|nut/, gluten: /gluten|gandum|tepung|wheat/, soya: /soya|soy|tauhu/, udang: /udang|seafood|sotong|ketam|kerang|makanan laut|shellfish/, ikan: /\bikan\b|fish|makanan laut/, bijan: /bijan|sesame/ };
+// Bahan bebas (resepi sendiri, Sheets atau AI) yang mengandungi alahan walaupun namanya tidak menyebutnya.
+const SOROK = { telur: /telur|mayonis|mayonnaise|meringue/, susu: /susu|keju|mentega|krim|yogurt|ghee|minyak sapi|whey|butter|cream|cheese/, kacang: /kacang|badam|gajus|walnut|pistachio|hazelnut|satay/, gluten: /roti|\bmi\b|mee|pasta|spageti|makaroni|tepung|gandum|oat|kicap|biskut|capati|tortilla|barli|wrap/, soya: /soya|kicap|tauhu|taufu|tempe|miso|edamame|fucuk/, udang: /udang|belacan|cincalok|hebi|sotong|ketam|kerang|lala|kupang|kepah|tiram|seafood|makanan laut/, ikan: /ikan|bilis|budu|tuna|salmon|sardin|siakap|kembung|tenggiri|makanan laut/, bijan: /bijan|tahini|hummus/ };
 export function kenaAlahan(r, teks) {
   const t = String(teks || '').toLowerCase();
   if (!t.trim() || /^(tiada|tidak|none|-)/.test(t.trim())) return false;
   if (r.alahan.some(a => KATA[a].test(t))) return true;
+  if (Object.keys(KATA).some(a => KATA[a].test(t) && r.bahan.some(([b]) => !BAHAN[b] && SOROK[a].test(b)))) return true;
   return t.split(/[,;/]+|\bdan\b/).map(x => x.trim()).filter(x => x.length > 2).some(x => r.bahan.some(([b]) => b.includes(x)));
 }
 const UJI = { kat: (r, v) => r.kat === v, waktu: (r, v) => r.waktu.includes(v), protein: (r, v) => r.protein === v, negara: (r, v) => r.negara === v, negeri: (r, v) => r.negeri === v, cara: (r, v) => r.cara.includes(v) };

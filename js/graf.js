@@ -33,6 +33,17 @@ export function garis({ tajuk, titik, unit, fmt = v => no(v), trend, kelas = 'a'
     + jadual(['Tarikh', unit], [...titik].reverse().map(t => [t.label, fmt(t.y)]));
 }
 
+/** Dua siri pada satu paksi, contohnya bacaan atas dan bawah. siri: [{nama, titik}]; siri kedua dilukis putus-putus. */
+export function garisDua({ tajuk, siri, unit, fmt = v => no(v), kelas = 'a' }) {
+  const semua = siri.flatMap(q => q.titik), ys = semua.map(t => t.y), s = skala(Math.min(...ys), Math.max(...ys)), T = siri[0].titik, x0 = T[0].x, x1 = T.at(-1).x;
+  const x = v => KI + 8 + (v - x0) / (x1 - x0 || 1) * (W - KI - KA - 40), y = v => AT + (s.b - v) / (s.b - s.a) * (H - AT - BA);
+  const isi = paksi(s, y, fmt) + siri.map((q, i) => { const a = q.titik.at(-1); return `<path class="garis ${kelas}${i ? ' putus' : ''}" d="M${q.titik.map(t => `${x(t.x).toFixed(1)} ${y(t.y).toFixed(1)}`).join('L')}"/><circle class="titik ${kelas}" cx="${x(a.x)}" cy="${y(a.y)}" r="4.5"/><text class="kuat" x="${x(a.x) + 8}" y="${y(a.y) + 4}">${fmt(a.y)}</text>`; }).join('')
+    + `<text x="${x(x0)}" y="${H - 6}">${h(T[0].label)}</text><text x="${x(x1)}" y="${H - 6}" text-anchor="end">${h(T.at(-1).label)}</text>`
+    + T.map((t, i) => `<rect class="sentuh" x="${x(t.x) - 12}" y="${AT}" width="24" height="${H - AT - BA}" data-tip="${h(`${t.label}: ${siri.map(q => `${q.nama} ${fmt(q.titik[i].y)}`).join(', ')} ${unit}`)}"/>`).join('');
+  return bingkai(tajuk, isi) + `<p class="petunjuk">${siri.map((q, i) => `<i class="grs ${kelas}${i ? ' putus' : ''}"></i>${h(q.nama)}`).join('')}</p>`
+    + jadual(['Tarikh', ...siri.map(q => q.nama)], T.map((t, i) => [t.label, ...siri.map(q => fmt(q.titik[i].y))]).reverse());
+}
+
 /** lajur: [{label, nilai:[..]}], siri: [{nama, kelas}] disusun bertindan. */
 export function bar({ tajuk, lajur, siri, sasaran, unit }) {
   const jum = l => l.nilai.reduce((a, b) => a + b, 0);

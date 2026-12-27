@@ -183,7 +183,7 @@ function urai(teks, alat, awal) {
   return teks.trim().split('\n').map(b => {
     const [nama, otot, tahap, tanda, arahan, silap, anim] = b.split('|');
     return {
-      id: awal + slug(nama), nama, otot, alat, tahap: +tahap, arahan, silap, anim: anim || null,
+      id: awal + slug(nama), nama, otot, alat, tahap: +tahap, arahan, silap, anim: anim || awal + slug(nama),
       sebelah: tanda.includes('S'), lompat: tanda.includes('L'), tahan: tanda.includes('T')
     };
   });

@@ -10,6 +10,8 @@ import { pasang as pasangRancang } from './rancangui.js';
 import { pasang as pasangKitaran } from './kitaranui.js';
 import { pasang as pasangLatihan } from './latihanui.js';
 import { pasang as pasangBerdua } from './berduaui.js';
+import { pasang as pasangKesihatan } from './kesihatanui.js';
+import { pasang as pasangAI } from './menuai.js';
 import { mod as modPuasa } from './ramadan.js';
 
 const { meta } = D, { iso, no, tarikhPapar } = K;
@@ -192,7 +194,7 @@ const HAL = {
     const pilih = ui.siapa || saya(), hari = iso(), julat = { minggu: 7, bulan: 30, '3bulan': 90 }[ui.julat], dari = K.tambahHari(hari, 1 - julat);
     const orang = pilih === 'berdua' ? ['a', 'b'] : [pilih], bil = { minggu: 4, bulan: 6, '3bulan': 13 }[ui.julat];
     const lajur = Array.from({ length: bil }, (_, i) => { const m = K.tambahHari(K.isnin(hari), -7 * (bil - 1 - i)); return { label: tarikhPapar(m), nilai: orang.map(o => K.jumlahMinit(o, m, K.tambahHari(m, 6))) }; });
-    let x = bds.kemajuan() + seg('julat', [['minggu', 'Minggu'], ['bulan', 'Bulan'], ['3bulan', '3 bulan']], ui.julat)
+    let x = bds.kemajuan() + ksh.kemajuan() + seg('julat', [['minggu', 'Minggu'], ['bulan', 'Bulan'], ['3bulan', '3 bulan']], ui.julat)
       + cip('siapaLihat', [[saya(), nama(saya())], [dia(), nama(dia())], ['berdua', 'Berdua']], pilih)
       + `<div class="kad"><h3>Minit aktif seminggu</h3>${G.bar({ tajuk: 'Minit aktif seminggu', lajur, unit: 'minit', sasaran: 150 * orang.length, siri: orang.map(o => ({ nama: nama(o), kelas: o })) })}</div>`;
     if (pilih === 'berdua') {
@@ -840,6 +842,8 @@ pasangRancang(alatPapar, mkn);
 const ktr = pasangKitaran(alatPapar, mkn);
 const ltn = pasangLatihan(alatPapar, mkn, { bina: x => bukaBina(x), mula: p => mulaSesiSenaman(p) });
 const bds = pasangBerdua(alatPapar, mkn);
+const ksh = pasangKesihatan(alatPapar, mkn);
+pasangAI(alatPapar, mkn);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };
 
 /* ---------- Peristiwa ---------- */
