@@ -6,6 +6,7 @@ import { Sesi, binaLangkah, jumlahSaat, hidupkanBunyi, sebut, bip, suaraAda } fr
 import * as G from './graf.js';
 import { pasang as pasangRamadan } from './ramadanui.js';
 import { pasang as pasangMakan } from './makanui.js';
+import { pasang as pasangRancang } from './rancangui.js';
 import { mod as modPuasa } from './ramadan.js';
 
 const { meta } = D, { iso, no, tarikhPapar } = K;
@@ -829,6 +830,7 @@ const aksi = {
 const alatPapar = { aksi, borang, helai, h, saya, dia, nama, cip, medan, nombor, pilihan, suis, siapSimpan, toast, ubahT, $, besar,
   lukis: () => { if (!ui.terkunci && !sesi) kekalSkrol(papar); } };
 const rmd = pasangRamadan(alatPapar), mkn = pasangMakan(alatPapar);
+pasangRancang(alatPapar, mkn);
 const segarLuar = () => { rmd.segar(); mkn.rujukan().catch(() => {}); };
 
 /* ---------- Peristiwa ---------- */
