@@ -118,14 +118,14 @@ export const togolSertai = (s, x) => D.simpan({ id: `acara-${s}-${x.id}`, jenis:
 export const BANDAR = { 'Kuala Lumpur': [3.14, 101.69], 'Shah Alam': [3.07, 101.52], 'Klang': [3.04, 101.45], 'Kajang': [2.99, 101.79], 'Putrajaya': [2.93, 101.69], 'Seremban': [2.73, 101.94], 'Melaka': [2.19, 102.25], 'Muar': [2.04, 102.57], 'Batu Pahat': [1.85, 102.93], 'Johor Bahru': [1.49, 103.74], 'Kluang': [2.03, 103.32], 'Kuantan': [3.81, 103.33], 'Temerloh': [3.45, 102.42], 'Kuala Terengganu': [5.33, 103.14], 'Kemaman': [4.23, 103.42], 'Kota Bharu': [6.13, 102.24], 'Gua Musang': [4.88, 101.97], 'Ipoh': [4.6, 101.08], 'Taiping': [4.85, 100.74], 'Teluk Intan': [4.02, 101.02], 'George Town': [5.41, 100.33], 'Butterworth': [5.4, 100.37], 'Sungai Petani': [5.65, 100.49], 'Alor Setar': [6.12, 100.37], 'Langkawi': [6.33, 99.84], 'Kangar': [6.44, 100.2], 'Kota Kinabalu': [5.98, 116.07], 'Sandakan': [5.84, 118.12], 'Tawau': [4.25, 117.89], 'Labuan': [5.28, 115.24], 'Kuching': [1.55, 110.36], 'Sibu': [2.29, 111.83], 'Bintulu': [3.17, 113.03], 'Miri': [4.4, 113.99] };
 export function gabungCuaca(c, u) {
   const q = Object.fromEntries((u?.hourly?.time || []).map((t, i) => [t, u.hourly.us_aqi[i]]));
-  return c.hourly.time.map((t, i) => ({ t, rasa: c.hourly.apparent_temperature[i], hujan: c.hourly.precipitation_probability[i], uv: c.hourly.uv_index[i], aqi: q[t] ?? null }));
+  return c.hourly.time.map((t, i) => ({ t, suhu: c.hourly.temperature_2m?.[i] ?? null, kod: c.hourly.weather_code?.[i] ?? null, rasa: c.hourly.apparent_temperature[i], hujan: c.hourly.precipitation_probability[i], uv: c.hourly.uv_index[i], aqi: q[t] ?? null }));
 }
 export async function muatCuaca(bandar) {
   const w = D.meta.cuaca;
-  if (!BANDAR[bandar] || !navigator.onLine || (w?.bandar === bandar && Date.now() - w.masa < 36e5)) return false;
+  if (!BANDAR[bandar] || !navigator.onLine || (w?.bandar === bandar && w.jam[0]?.suhu !== undefined && Date.now() - w.masa < 36e5)) return false;
   const [la, lo] = BANDAR[bandar], q = `latitude=${la}&longitude=${lo}&timezone=Asia%2FKuala_Lumpur&forecast_days=2`;
   const ambil = async u => { const x = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(12000) }); if (!x.ok) throw new Error('Cuaca tidak dapat diambil.'); return x.json(); };
-  const [c, u] = await Promise.all([ambil(`https://api.open-meteo.com/v1/forecast?${q}&hourly=apparent_temperature,precipitation_probability,uv_index`), ambil(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&hourly=us_aqi`).catch(() => null)]);
+  const [c, u] = await Promise.all([ambil(`https://api.open-meteo.com/v1/forecast?${q}&hourly=temperature_2m,weather_code,apparent_temperature,precipitation_probability,uv_index`), ambil(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&hourly=us_aqi`).catch(() => null)]);
   D.meta.cuaca = { bandar, masa: Date.now(), jam: gabungCuaca(c, u) };
   await D.simpanMeta();
   return true;

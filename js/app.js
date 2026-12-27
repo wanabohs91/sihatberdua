@@ -3,6 +3,8 @@ import * as K from './kira.js';
 import { SENAMAN, PETA, OTOT, ALAT, TAHAP, INTENSITI, CEDERA, KARDIO, CABARAN, perluElak } from './senaman.js';
 import { main as mainAnim, ANIM } from './animasi.js';
 import { LAJU, TERANG } from './rentak.js';
+import { kad as kadMuka, bandar } from './muka.js';
+import { jam as jamSolat, baki, namaZon } from './ramadanui.js';
 import { Sesi, binaLangkah, jumlahSaat, hidupkanBunyi, sebut, bip, suaraAda } from './pemasa.js';
 import * as G from './graf.js';
 import { pasang as pasangRamadan } from './ramadanui.js';
@@ -173,7 +175,7 @@ const HAL = {
     const app = D.senarai('APPOINTMENT').filter(r => r.tarikh >= hari).sort((a, b) => (a.tarikh + a.data.masa).localeCompare(b.tarikh + b.data.masa))[0];
     const supp = supplementHari(s).filter(x => !x.sudah).slice(0, 2);
     return `<div class="baris jarak" style="margin-bottom:12px"><h1>Selamat ${jam < 12 ? 'pagi' : jam < 14 ? 'tengah hari' : jam < 19 ? 'petang' : 'malam'}, ${h(nama(s))}</h1></div>
-    ${bds.mesej()}${rmd.utama()}${ktr.utama()}<section class="${modPuasa() === 'ramadan' ? 'kad senamanpuasa' : 'hero'}"><h2>${siap ? 'Senaman hari ini siap' : cuti ? 'Rehat dahulu' : adaPelan ? h(p.data.nama) : 'Senaman hari ini'}</h2>
+    ${bds.mesej()}${kadMuka({ h, jam: jamSolat, baki, namaZon })}${rmd.utama()}${ktr.utama()}<section class="${modPuasa() === 'ramadan' ? 'kad senamanpuasa' : 'hero'}"><h2>${siap ? 'Senaman hari ini siap' : cuti ? 'Rehat dahulu' : adaPelan ? h(p.data.nama) : 'Senaman hari ini'}</h2>
       <p>${siap ? 'Bagus. Boleh tambah satu lagi jika badan masih segar.' : cuti ? 'Mod sakit atau cuti sedang hidup. Streak anda selamat.' : adaPelan ? h(item.map(i => PETA[i.id]?.nama).filter(Boolean).join(', ')) : 'Belum dipilih. Tekan Auto untuk cadangan terus.'}</p>
       <div class="baris"><button class="btn utama" data-a="mulaHari">Mula</button><button class="btn kuning" data-a="auto">Auto</button></div></section>
     <div class="angka"><div><b>${kg ? no(kg) : '–'}</b><span>berat kg</span></div><div><b>${mg(s)}</b><span>minit minggu ini</span></div><div><b>${sesiMg}</b><span>sesi siap</span></div><div><b>${K.streak(s)}</b><span>hari streak</span></div></div>
@@ -254,7 +256,7 @@ function kemajuan() {
 function tetapan() {
   const s = saya(), lokal = meta.sesi.lokal, x = (a, i, t, n) => ({ a, i, t, n });
   return kump('Saya', [x('profilBorang', 'orang', 'Profil', `${h(nama(s))}. Badan, matlamat, alahan, kecederaan`), x('privasiBorang', 'kunci', 'Privasi dan PIN', 'Sembunyikan berat, tukar PIN'), x('kadBorang', 'kad', 'Kad kecemasan', 'Jenis darah, alahan, nombor waris'), ktr.isteri() && x('ktTetapan', 'titis', 'Perkongsian period', `Pilih apa yang ${h(nama(dia()))} boleh nampak`)])
-    + kump('Senaman', [x('hadBorang', 'lari', 'Had pace dan sasaran jarak', 'Brisk walk, joging, basikal'), x('cuBandar', 'cuaca', 'Bandar untuk cuaca', T().bandar || 'Belum dipilih'), x('skBuka', 'sekolah', 'Jadual sekolah', 'Senaman pendek dan bekal pada hari sekolah')])
+    + kump('Senaman', [x('hadBorang', 'lari', 'Had pace dan sasaran jarak', 'Brisk walk, joging, basikal'), x('cuBandar', 'cuaca', 'Bandar untuk cuaca', bandar() || 'Belum dipilih'), x('skBuka', 'sekolah', 'Jadual sekolah', 'Senaman pendek dan bekal pada hari sekolah')])
     + kump('Makan dan minum', [x('rcTetapan', 'pinggan', 'Bilangan orang dan alahan', 'Untuk Rancang Minggu dan belanja'), x('tbTetapan', 'cawan', 'Sasaran air'), !lokal && x('mkSheets', 'simpan', 'Resepi dari Google Sheets')])
     + kump('Puasa', [x('rTetapan', 'bulan', 'Puasa dan waktu solat', 'Zon, tarikh Ramadan, baki puasa ganti')])
     + kump('Telefon ini', [x('paparanBorang', 'palet', 'Tema dan paparan', 'Warna, mod gelap'), x('suaraBorang', 'suara', 'Suara dan bunyi', 'Suara, bip dan rentak gerakan')])

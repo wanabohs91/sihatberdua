@@ -6,10 +6,10 @@ import { ZON } from './zon.js';
 import { cadangSunat, bilSunat } from './tabiat.js';
 
 const { iso, no, tarikhPapar } = K;
-const jam = t => new Date(t * 1000).toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kuala_Lumpur' }).toUpperCase();
-const baki = t => { const s = Math.max(0, Math.round(t - Date.now() / 1000)); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+export const jam = t => new Date(t * 1000).toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kuala_Lumpur' }).toUpperCase();
+export const baki = t => { const s = Math.max(0, Math.round(t - Date.now() / 1000)); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const BULAN = '<svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#fde68a"/></svg>';
-const namaZon = k => { const z = ZON.find(x => x[0] === k); return z ? `${z[2].split(',')[0]}, ${z[1]}` : ''; };
+export const namaZon = k => { const z = ZON.find(x => x[0] === k); return z ? `${z[2].split(',')[0]}, ${z[1]}` : ''; };
 
 export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilihan, suis, lukis, siapSimpan, toast, ubahT, $ }) {
   let anjak = 0, tab = '';
@@ -122,6 +122,7 @@ export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilih
       helai(`Hari ke-${K.bezaHari(j.mula, v) + 1}`, `<p class="redup" style="margin-bottom:12px">${tarikhPapar(v, { weekday: 'long', day: 'numeric', month: 'long' })}</p><form data-f="rHari" data-t="${v}">${pilihan('Puasa', 'status', [['', 'Belum diisi'], ['puasa', 'Puasa'], ['tak', 'Tak puasa']], d.status || '')}
         ${pilihan('Terawih', 'terawih', [[0, 'Tidak'], [8, '8 rakaat'], [20, '20 rakaat']], d.terawih || 0)}${nombor('Tadarus (muka surat)', 'tadarus', d.tadarus || 0, 'min="0" max="604" step="1"')}${suis('Sahur', 'sahur', d.sahur)}<button class="btn utama penuh">Simpan</button></form>`);
     },
+    mkSolat: () => helai('Waktu solat', waktu() + '<button class="btn penuh" data-a="rTetapan">Tukar zon</button>'),
     rTetapan() {
       const t = R.tetapan(), j = R.julat();
       helai('Puasa dan waktu solat', `<form data-f="rTetapan">${pilihan('Zon waktu solat', 'zon', [['', 'Pilih zon'], ...ZON.map(([k, n, d]) => [k, `${n}: ${d}`])], t.zon || '')}
@@ -142,6 +143,7 @@ export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilih
       await R.simpanTetapan(x);
       if ((d.baki || 0) !== R.ganti(saya()).lama) await R.simpanBaki(saya(), d.baki || 0);
       siapSimpan();
+      aksi.segarCuaca?.();
       if (await R.muatWaktu()) lukis(); else if (!R.waktu(iso())) toast('Waktu solat belum dapat dimuat turun. Cuba lagi bila ada internet.');
     },
     async rHari(d, f) {

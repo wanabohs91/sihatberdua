@@ -6,6 +6,8 @@ import * as L from './latihan.js';
 const { iso, no, tarikhPapar, minSaat } = K;
 
 import { kump } from './susun.js';
+import { bandar, ZON_BANDAR } from './muka.js';
+import * as R from './ramadan.js';
 
 export function pasang(alat, mkn, senam) {
   const { aksi, borang, helai, h, saya, cip, nombor, pilihan, lukis, toast, ubahT, $ } = alat, { isi } = mkn, T = () => D.meta.tetapan;
@@ -33,12 +35,12 @@ export function pasang(alat, mkn, senam) {
   /* ---------- Cuaca ---------- */
   function cuaca() {
     // Bandar ditukar dalam Tetapan.
-    const b = T().bandar, w = D.meta.cuaca, kini = `${iso()}T${String(new Date().getHours()).padStart(2, '0')}:00`;
+    const b = bandar(), w = D.meta.cuaca, kini = `${iso()}T${String(new Date().getHours()).padStart(2, '0')}:00`;
     if (!b) return '<div class="kad baris"><div class="isi"><b>Bila sesuai keluar?</b><p class="redup">Pilih bandar untuk cuaca dan kualiti udara.</p></div><button class="btn kecil" data-a="cuBandar">Pilih</button></div>';
     const x = w?.bandar === b ? w.jam.find(j => j.t === kini) : null;
     if (!x) return `<div class="kad baris"><div class="isi"><b>${b}</b><p class="redup">${navigator.onLine ? 'Mengambil cuaca.' : 'Cuaca perlu internet.'}</p></div></div>`;
     const baik = L.waktuBaik(w.jam, kini), jam = t => { const j = +t.slice(11, 13); return `${t.slice(0, 10) === iso() ? 'hari ini' : 'esok'} ${j % 12 || 12} ${j < 12 ? 'pagi' : j < 14 ? 'tengah hari' : j < 19 ? 'petang' : 'malam'}`; };
-    return `<div class="kad"><h3>${b} sekarang</h3><p>Rasa ${no(x.rasa, 0)}°C, hujan ${x.hujan ?? '–'}%, UV ${no(x.uv, 0)}${x.aqi != null ? `, AQI ${no(x.aqi, 0)}` : ''}</p><p><b>${L.nasihat(x)}</b></p>${baik.length ? `<p class="redup">Waktu lebih selesa: ${baik.map(y => jam(y.t)).join(' dan ')}.</p>` : ''}<p class="redup">Ramalan Open-Meteo. AQI ikut skala AS, bukan bacaan rasmi IPU.</p></div>`;
+    return `<div class="kad"><h3>${b} sekarang</h3><p>${x.suhu != null ? `${no(x.suhu, 0)}°C, rasa` : 'Rasa'} ${no(x.rasa, 0)}°C, hujan ${x.hujan ?? '–'}%, UV ${no(x.uv, 0)}${x.aqi != null ? `, AQI ${no(x.aqi, 0)}` : ''}</p><p><b>${L.nasihat(x)}</b></p>${baik.length ? `<p class="redup">Waktu lebih selesa: ${baik.map(y => jam(y.t)).join(' dan ')}.</p>` : ''}<p class="redup">Ramalan Open-Meteo. AQI ikut skala AS, bukan bacaan rasmi IPU.</p></div>`;
   }
 
   /* ---------- Acara dan medal ---------- */
@@ -78,12 +80,16 @@ export function pasang(alat, mkn, senam) {
     acSertai: v => { const x = L.acara().baik.find(y => y.id === v); if (x) L.togolSertai(saya(), x).then(semua); },
     async acAmbil(_, __, b) { b.disabled = true; try { toast(await mkn.rujukan(true) ? `${D.meta.rujukan.acara.length} baris diterima` : 'Tiada internet'); } catch (e) { toast(e.message); } semua(); },
     medalBuka() { const j = L.jelajah(), m = L.medal(saya()); helai('Medal maya', `<div class="kad"><h3>Jelajah Semenanjung berdua</h3><p>${j.dari} ke ${j.ke}, <b>${no(j.lagi, 0)} km lagi</b></p><div class="berdua" style="grid-template-columns:1fr"><div style="border-radius:7px"><i class="a" style="width:${j.bahagi * 100}%"></i></div></div><p class="redup">${no(j.km)} km terkumpul berdua${j.pusingan ? `, ${j.pusingan} pusingan penuh` : ''}. Jarak antara bandar ialah anggaran.</p></div><h2>Medal saya</h2><ul class="senarai">${m.map(barMedal).join('')}</ul><p class="redup" style="margin-top:10px">Joging, treadmill, brisk walk dan hiking yang ada jarak dikira.</p>`); },
-    cuBandar: () => helai('Bandar', `<form data-f="bandar">${pilihan('Bandar terdekat', 'bandar', Object.keys(L.BANDAR).sort().map(b => [b, b]), T().bandar || 'Kuala Lumpur')}<p class="redup" style="margin-bottom:12px">Lokasi telefon tidak digunakan. Hanya kedudukan bandar ini dihantar kepada Open-Meteo.</p><button class="btn utama penuh">Simpan</button></form>`)
+    cuBandar: () => helai('Bandar', `<form data-f="bandar">${pilihan('Bandar terdekat', 'bandar', Object.keys(L.BANDAR).sort().map(b => [b, b]), bandar() || 'Kuala Lumpur')}${R.tetapan().zon ? '' : '<p>Waktu solat akan ikut zon JAKIM bandar ini.</p>'}<p class="redup" style="margin-bottom:12px">Lokasi telefon tidak digunakan. Hanya kedudukan bandar ini dihantar kepada Open-Meteo.</p><button class="btn utama penuh">Simpan</button></form>`),
+    mkCuaca: () => helai('Cuaca', cuaca() + '<button class="btn penuh" data-a="cuBandar">Tukar bandar</button>'),
+    segarCuaca: () => segar(),
+    async mkZon() { await Promise.all([zonIkut(bandar()), segar()]); }
   });
+  async function zonIkut(b) { if (R.tetapan().zon || !ZON_BANDAR[b]) return; await R.simpanTetapan({ zon: ZON_BANDAR[b] }); lukis(); if (await R.muatWaktu()) lukis(); }
   Object.assign(borang, {
     async ujian(d) { const x = Object.fromEntries(L.UJIAN.map(([k]) => [k, d[k] || 0])); if (!Object.values(x).some(Boolean)) throw new Error('Isi sekurang-kurangnya satu.'); await L.simpanUjian(saya(), x); aksi.tutup(); semua(); toast('Ujian disimpan'); },
-    async bandar(d) { ubahT('bandar', d.bandar); aksi.tutup(); lukis(); await segar(); }
+    async bandar(d) { ubahT('bandar', d.bandar); aksi.tutup(); lukis(); await Promise.all([segar(), zonIkut(d.bandar)]); }
   });
-  const segar = async () => { if (T().bandar && await L.muatCuaca(T().bandar).catch(() => false)) lukis(); };
+  const segar = async () => { if (bandar() && await L.muatCuaca(bandar()).catch(() => false)) lukis(); };
   return { program, larian, segar, siapProgram: p => { const [k, q] = String(p || '').split(':'); if (q) L.tandaProgram(saya(), k, q, true); } };
 }

@@ -308,3 +308,10 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
 .pemasa .ulangan { font-size: 1.05rem; } .pemasa .ulangan b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .pemasa .kawal.dua { grid-template-columns: 1fr 1fr; margin-top: 8px; } .pemasa .kawal.dua button { min-height: 46px; }
 @media (orientation: landscape) and (max-height: 500px) { .pemasa.kerja .besar:not(.panjang) { font-size: 20vh; } .pemasa.kerja .bayang { max-height: 26vh; } }
+/* Kad waktu solat dan cuaca */
+.muka { padding: 10px 14px 12px; } .muka button:not(.btn) { display: block; width: 100%; text-align: left; color: inherit; min-height: 44px; }
+.muka button.mk-cuaca:not(.btn) { display: flex; align-items: center; gap: 10px; } .muka .mk-cuaca svg { width: 40px; height: 40px; flex: none; } .muka .mk-cuaca small { display: block; color: var(--redup); } .muka .suhu { font-size: 1.7rem; line-height: 1; }
+.muka .mk-solat { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--garis); } .muka .kira { font-variant-numeric: tabular-nums; }
+.muka .lima { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; text-align: center; }
+.muka .lima > span { padding: 6px 0; border-radius: 10px; } .muka .lima small { display: block; font-size: .72rem; color: var(--redup); } .muka .lima b { font-size: .95rem; }
+.muka .lima .kini { background: var(--biru); color: #fff; } .muka .lima .kini small { color: #fff; }
