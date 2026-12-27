@@ -10,6 +10,15 @@ export function hidupkanBunyi() { // mesti dipanggil daripada sentuhan pengguna
   ac ||= new (window.AudioContext || window.webkitAudioContext)();
   if (ac.state === 'suspended') ac.resume();
 }
+/** Main fail audio melalui saluran bunyi yang sudah dibuka oleh sentuhan. Pulangkan fungsi henti. */
+export async function mainFail(blob) {
+  if (!ac || ac.state !== 'running') throw new Error('Bunyi belum dibuka');
+  const s = ac.createBufferSource();
+  s.buffer = await ac.decodeAudioData(await blob.arrayBuffer());
+  s.connect(ac.destination);
+  s.start();
+  return () => { try { s.stop(); } catch { /* sudah tamat */ } };
+}
 const NADA = { bip: 'sine', digital: 'square', loceng: 'triangle' };
 export function bip(tinggi = false, lama = 0.12) {
   if (!ac || meta.tetapan.senyap) return;

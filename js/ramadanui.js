@@ -12,7 +12,7 @@ const BULAN = '<svg class="bulan" viewBox="0 0 24 24" aria-hidden="true"><path d
 export const namaZon = k => { const z = ZON.find(x => x[0] === k); return z ? `${z[2].split(',')[0]}, ${z[1]}` : ''; };
 
 export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilihan, suis, lukis, siapSimpan, toast, ubahT, $ }) {
-  let anjak = 0, tab = '';
+  let anjak = 0, tab = '', tambah = null;
   const detik = x => `<b class="detik" data-detik="${x.masa}">${baki(x.masa)}</b>`;
   const tajukHari = hari => { const j = R.julat(hari); return j && hari >= j.mula && hari <= j.tamat ? `Ramadan hari ke-${K.bezaHari(j.mula, hari) + 1}` : 'Percubaan Mod Ramadan'; };
   const status = (t, v) => cip('rStatus', [['puasa', 'Puasa'], ['tak', 'Tak puasa hari ini']], v).replaceAll('data-a="rStatus"', `data-a="rStatus" data-t="${t}"`);
@@ -99,8 +99,8 @@ export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilih
     return `<div class="kad"><h3>Waktu solat hari ini</h3>${zon ? `<p class="redup">${h(namaZon(zon))}</p>` : ''}${w ? `<table style="margin-top:6px">${R.SOLAT.map(([k, n]) => `<tr><th>${n}</th><td style="text-align:right">${jam(w[k])}</td></tr>`).join('')}</table><p class="redup" style="margin-top:8px">Sumber: e-Solat JAKIM. Ikut azan tempat anda jika berbeza.</p>` : zon ? '<p class="kosong">Waktu solat belum ada. Apps akan cuba lagi sendiri bila ada internet.</p>' : '<p class="kosong">Pilih zon tempat tinggal dahulu.</p><button class="btn biru penuh" data-a="rTetapan">Pilih zon</button>'}</div>`;
   }
   function halaman() {
-    const kini = tab || tabLalai();
-    return `<div class="seg">${[['ramadan', 'Ramadan'], ['ganti', 'Ganti'], ['sunat', 'Sunat'], ['waktu', 'Waktu']].map(([v, t]) => `<button data-a="rTab" data-v="${v}" aria-pressed="${v === kini}">${t}</button>`).join('')}</div>${{ ramadan, ganti, sunat, waktu }[kini]()}`;
+    const kini = tab || tabLalai(), lagi = kini === 'ramadan' ? tambah?.persediaan() || '' : kini === 'waktu' ? '<button class="btn penuh" data-a="ibBuka">Buka Ibadah: solat, al-Quran, zikir, doa</button>' : '';
+    return `<div class="seg">${[['ramadan', 'Ramadan'], ['ganti', 'Ganti'], ['sunat', 'Sunat'], ['waktu', 'Waktu']].map(([v, t]) => `<button data-a="rTab" data-v="${v}" aria-pressed="${v === kini}">${t}</button>`).join('')}</div>${{ ramadan, ganti, sunat, waktu }[kini]()}${lagi}`;
   }
 
   const kekal = () => lukis(), hariMalam = fn => { const s = saya(), t = R.tarikhMalam(); return R.simpanJejak(s, t, fn(R.jejak(s, t))).then(kekal); };
@@ -122,7 +122,6 @@ export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilih
       helai(`Hari ke-${K.bezaHari(j.mula, v) + 1}`, `<p class="redup" style="margin-bottom:12px">${tarikhPapar(v, { weekday: 'long', day: 'numeric', month: 'long' })}</p><form data-f="rHari" data-t="${v}">${pilihan('Puasa', 'status', [['', 'Belum diisi'], ['puasa', 'Puasa'], ['tak', 'Tak puasa']], d.status || '')}
         ${pilihan('Terawih', 'terawih', [[0, 'Tidak'], [8, '8 rakaat'], [20, '20 rakaat']], d.terawih || 0)}${nombor('Tadarus (muka surat)', 'tadarus', d.tadarus || 0, 'min="0" max="604" step="1"')}${suis('Sahur', 'sahur', d.sahur)}<button class="btn utama penuh">Simpan</button></form>`);
     },
-    mkSolat: () => helai('Waktu solat', waktu() + '<button class="btn penuh" data-a="rTetapan">Tukar zon</button>'),
     rTetapan() {
       const t = R.tetapan(), j = R.julat();
       helai('Puasa dan waktu solat', `<form data-f="rTetapan">${pilihan('Zon waktu solat', 'zon', [['', 'Pilih zon'], ...ZON.map(([k, n, d]) => [k, `${n}: ${d}`])], t.zon || '')}
@@ -156,5 +155,5 @@ export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilih
   setInterval(() => document.querySelectorAll('[data-detik]').forEach(el => {
     if (+el.dataset.detik * 1000 <= Date.now()) lukis(); else el.textContent = baki(+el.dataset.detik);
   }), 1000);
-  return { utama, halaman, senaman, segar: () => R.muatWaktu().then(a => { if (a) lukis(); }) };
+  return { utama, halaman, senaman, sambung: x => { tambah = x; }, segar: () => R.muatWaktu().then(a => { if (a) lukis(); }) };
 }

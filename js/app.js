@@ -18,6 +18,7 @@ import { pasang as pasangKesihatan } from './kesihatanui.js';
 import { pasang as pasangBadan } from './badanui.js';
 import * as N from './badan.js';
 import { pasang as pasangDapur } from './dapurui.js';
+import { pasang as pasangIbadah } from './ibadahui.js';
 import { pasang as pasangFoto } from './foto.js';
 import { pasang as pasangAI } from './menuai.js';
 import { mod as modPuasa } from './ramadan.js';
@@ -399,13 +400,15 @@ const pelanData = () => { const { auto, ...b } = bina; return { ...b, item: b.it
 let sesi = null, hentiAnim = () => {}, paparL = null;
 function mulaSesiSenaman(p) {
   if (sesi) return;
+  const langkah = binaLangkah(p);
+  if (!ibd.bolehMula(jumlahSaat(langkah))) return;
   hidupkanBunyi();
   const el = document.createElement('div');
   el.id = 'pemasa';
   document.body.append(el);
   document.body.classList.add('beku');
   history.pushState({}, '');
-  sesi = new Sesi(binaLangkah(p), paparPemasa, (s, siap) => tamatSesi(p, s, siap));
+  sesi = new Sesi(langkah, paparPemasa, (s, siap) => tamatSesi(p, s, siap));
   sesi.pusingan = 0;
   paparL = null;
   sesi.mula();
@@ -882,6 +885,8 @@ pasangKesihatan(alatPapar, mkn);
 pasangAI(alatPapar, mkn);
 pasangDapur(alatPapar, mkn);
 pasangFoto(alatPapar);
+const ibd = pasangIbadah(alatPapar, mkn);
+rmd.sambung(ibd);
 const bdn = pasangBadan(alatPapar);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };
 

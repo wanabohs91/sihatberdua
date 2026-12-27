@@ -321,3 +321,14 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
 .takat { height: 10px; border-radius: 6px; background: var(--garis, #dde2ee); overflow: hidden; margin: 10px 0; }
 .takat i { display: block; height: 100%; background: var(--biru, #1e3a8a); border-radius: 6px; }
 .takat i.lebih { background: var(--merah, #e11d48); }
+.hijrah { text-align: right; }
+.arab { font: 1.6rem/2.1 "Traditional Arabic", "Noto Naskh Arabic", "Geeza Pro", "Amiri", serif; text-align: right; margin: 8px 0; }
+.tasbih { display: grid; place-content: center; justify-items: center; width: min(72vw, 280px); aspect-ratio: 1; margin: 22px auto; border-radius: 50%; background: var(--biru); color: #fff; box-shadow: inset 0 0 0 8px rgb(255 255 255 / .14); }
+.tasbih:active { filter: brightness(1.15); }
+.tasbih b { font-size: 4rem; line-height: 1; font-variant-numeric: tabular-nums; } .tasbih span { font-weight: 700; margin-top: 8px; } .tasbih small { opacity: .85; }
+.kompas { position: relative; width: min(70vw, 260px); aspect-ratio: 1; margin: 26px auto 16px; border-radius: 50%; border: 6px solid var(--garis); }
+.kompas::before { content: ''; position: absolute; left: 50%; top: -20px; margin-left: -8px; border: 8px solid transparent; border-top: 12px solid var(--teks); }
+.kompas #ibkMuka { position: absolute; inset: 0; } .kompas .u { position: absolute; top: 6px; left: 0; right: 0; text-align: center; font-weight: 800; color: var(--redup); }
+.kompas i { position: absolute; inset: 0; font-style: normal; } .kompas i::before { content: ''; position: absolute; left: calc(50% - 3px); top: 34px; height: calc(50% - 34px); width: 6px; border-radius: 3px; background: var(--merah); }
+.kompas i b { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-size: .82rem; color: var(--merah); } .kompas.tepat { border-color: #2e9e5b; }
+.tik:disabled { opacity: .35; }

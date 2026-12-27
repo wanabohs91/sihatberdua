@@ -13,6 +13,7 @@ export async function simpan(id, fail) {
   const b = await new Promise(ya => c.toBlob(ya, 'image/jpeg', .8));
   try { await buat('readwrite', s => s.put(b, id)); } catch { throw new Error('Gambar tidak dapat disimpan. Semak ruang telefon.'); }
 }
+export const simpanFail = (id, b) => buat('readwrite', s => s.put(b, id));
 /** Kotak gambar. Isinya dimuat sendiri oleh pasang() selepas masuk ke halaman. */
 export const kotak = (id, teks = 'Tambah gambar') => `<div class="foto" data-foto="${id}" data-teks="${teks}"></div>`;
 async function isi(e) {

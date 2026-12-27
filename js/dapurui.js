@@ -11,7 +11,7 @@ const { iso, no, tarikhPapar, tambahHari } = K;
 
 export function pasang(alat, mkn) {
   const { aksi, borang, helai, h, saya, cip, medan, nombor, pilihan, toast, ubahT, lukis, $, besar } = alat, { isi } = mkn;
-  const T = () => D.meta.tetapan, rm = x => `RM${(+x).toFixed(2)}`, kal = k => `<span class="kal">${no(k, 0)} kcal</span>`;
+  const T = () => D.meta.tetapan, rm = x => `RM${(+x).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, kal = k => `<span class="kal">${no(k, 0)} kcal</span>`;
   const segar = () => { aksi.rcSegar?.(); lukis(); };
   const barisR = (r, nota) => `<li><button class="isi" data-a="mkResepi" data-v="${r.id}"><b>${h(r.nama)}</b><small>${kal(r.kal)} ${r.minit} minit${nota ? `. ${nota}` : `, protein ${r.prot} g`}</small></button></li>`;
 
