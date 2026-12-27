@@ -163,3 +163,27 @@ export const tandaAsas = (id, habis) => { const r = D.rekod.get(id); return D.si
 
 export const SUHU = [['Ayam dan itik, semua bahagian', '74°C'], ['Daging atau ayam cincang, burger', '71°C (ayam 74°C)'], ['Steak dan daging berketul', '63°C, kemudian rehat 3 minit'], ['Ikan', '63°C, isi pejal dan mudah dileraikan'], ['Udang, ketam dan sotong', 'Isi putih legap dan pejal'], ['Kerang, lala dan kupang', 'Kulit terbuka. Buang yang tidak terbuka'], ['Hidangan telur', '71°C, kuning dan putih pejal'], ['Lebihan makanan dipanaskan', '74°C, berwap seluruhnya']];
 export { papar };
+
+/* ---------- Belanja dapur manual ---------- */
+// Senarai sendiri yang kekal sehingga ditick atau dipadam, tidak terikat dengan menu mingguan.
+export const beli = () => D.senarai('BELANJA').filter(r => r.data.jenis === 'beli').sort((a, b) => a.data.nama.localeCompare(b.data.nama));
+export const notaBeli = () => { const n = beli().filter(r => !r.data.siap).length; return n ? `${n} barang perlu dibeli` : 'Tulis sendiri apa yang perlu dibeli'; };
+const samaNama = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+/** Boleh tulis beberapa barang sekali, dipisahkan koma. Barang yang sudah ada tidak berganda; jika sudah dibeli, ia kembali ke senarai. */
+export async function tambahBeli(teks, banyak = '') {
+  const nama = [...new Map(teks.split(/,(?!\d)|\n/).map(x => x.trim().replace(/\s+/g, ' ').slice(0, 60)).filter(Boolean).map(x => [x.toLowerCase(), x])).values()].slice(0, 40), q = nama.length === 1 ? banyak.trim().slice(0, 30) : '';
+  for (const n of nama) {
+    const r = beli().find(x => samaNama(x.data.nama, n));
+    if (r) { await D.simpan({ ...r, data: { ...r.data, siap: false, banyak: q || (r.data.siap ? '' : r.data.banyak) } }); continue; }
+    const s = M.slug(n), id = `beli-${s}`, guna = D.rekod.get(id);
+    await D.simpan({ id: s && (!guna || guna.padam) ? id : D.idBaru(), jenis: 'BELANJA', pemilik: 'berdua', data: { jenis: 'beli', nama: n, banyak: q, siap: false } });
+  }
+  return nama.length;
+}
+export const tikBeli = id => { const r = D.rekod.get(id); return D.simpan({ ...r, data: { ...r.data, siap: !r.data.siap } }); };
+export function ubahBeli(id, nama, banyak) {
+  const n = nama.trim().slice(0, 60), r = D.rekod.get(id); if (!n) throw new Error('Tulis nama barang.');
+  if (beli().some(x => x.id !== id && samaNama(x.data.nama, n))) throw new Error('Barang ini sudah ada dalam senarai.');
+  return D.simpan({ ...r, data: { ...r.data, nama: n, banyak: banyak.trim().slice(0, 30) } });
+}
+export async function kosongkanBeli() { const s = beli().filter(r => r.data.siap); for (const r of s) await D.padam(r.id); return s.length; }

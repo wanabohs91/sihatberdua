@@ -4,7 +4,7 @@ import * as K from './kira.js';
 import * as M from './makan.js';
 import { PERAPAN, RASA } from './perapan.js';
 import { kump, ubin } from './susun.js';
-import { SUHU } from './dapur.js';
+import { SUHU, notaBeli } from './dapur.js';
 import { bip, sebut, hidupkanBunyi } from './pemasa.js';
 
 const { iso, no, tarikhPapar } = K;
@@ -143,7 +143,7 @@ export function pasang(alat) {
       ${kump('Rancang dan rekod', [b('rancang', 'kalendar', 'Rancang Minggu', 'Menu tujuh hari'), b('belanja', 'troli', 'Senarai Belanja', 'Ikut menu minggu ini'), b('rekodmakan', 'rekod', 'Rekod makan', 'Kalori, protein dan sayur')])}
       <h2>Resepi</h2>${ubin([b('resepi', 'senarai', 'Semua'), b('lauk', 'pinggan', 'Lauk'), b('nasi', 'mangkuk', 'Nasi, mi'), b('pasta', 'garfu', 'Pasta'), b('tk', 'tkk', 'Tanpa karbo'), b('sayur', 'daun', 'Sayur'), b('salad', 'periuk', 'Salad'), b('sarapan', 'matahari', 'Sarapan'), b('snek', 'epal', 'Snek'), b('minuman', 'cawan', 'Minuman'), b('perapan', 'botol', 'Perapan'), b('fav', 'hati', 'Favourite')], 4)}
       ${kump('Cari idea', [{ a: 'dpBahan', i: 'periuk', t: 'Masak ikut bahan', n: 'Tick bahan yang ada di rumah' }, { a: 'dpDiet', i: 'kalendar', t: 'Menu diet 7 hari', n: 'Siap ikut sasaran kalori' }, { a: 'dpBekal', i: 'simpan', t: 'Bekal pejabat', n: 'Lima set untuk hari bekerja' }, { a: 'dpTukar', i: 'epal', t: 'Tukar lebih sihat', n: 'Pilihan lebih ringan' }, { a: 'aiBuka', i: 'bintang', t: 'Cadangan AI' }])}
-      ${kump('Dapur', [{ a: 'dpBajet', i: 'kad', t: 'Bajet dan resit', n: 'Perbelanjaan makanan sebulan' }, { a: 'dpAsas', i: 'troli', t: 'Barang asas', n: 'Tekan bila habis, terus masuk senarai belanja' }, { a: 'dpHarga', i: 'ukur', t: 'Harga barang sendiri', n: 'Supaya kos menu lebih tepat' }, b('alat', 'jam', 'Alat dapur', 'Suhu selamat, sukatan, oven, air fryer')])}`;
+      ${kump('Dapur', [{ a: 'dpBeli', i: 'senarai', t: 'Belanja dapur', n: notaBeli() }, { a: 'dpBajet', i: 'kad', t: 'Bajet dan resit', n: 'Perbelanjaan makanan sebulan' }, { a: 'dpAsas', i: 'troli', t: 'Barang asas', n: 'Tekan bila habis, terus masuk senarai belanja' }, { a: 'dpHarga', i: 'ukur', t: 'Harga barang sendiri', n: 'Supaya kos menu lebih tepat' }, b('alat', 'jam', 'Alat dapur', 'Suhu selamat, sukatan, oven, air fryer')])}`;
   }
   const BUKA = {
     resepi: () => bukaSenarai(), nasi: () => bukaSenarai({ kat: 'nasi' }, 'Nasi dan mi'), pasta: () => bukaSenarai({ kat: 'pasta' }, 'Pasta dan burger'), tk: () => bukaSenarai({ tag: ['tk'] }, 'Tanpa karbo'), sarapan: () => bukaSenarai({ kat: 'sarapan' }, 'Sarapan'), lauk: () => bukaSenarai({ kat: 'lauk' }, 'Lauk'), sayur: () => bukaSenarai({ kat: 'sayur' }, 'Sayur'), snek: () => bukaSenarai({ kat: 'snek' }, 'Snek'), minuman: () => bukaSenarai({ kat: 'minuman' }, 'Minuman'), fav: () => bukaSenarai({ fav: 'saya' }, 'Favourite'), saladsiap: () => bukaSenarai({ kat: 'salad' }, 'Salad'), alat: alatDapur,

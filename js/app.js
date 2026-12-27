@@ -117,7 +117,7 @@ function papar() {
   $('#atas').innerHTML = `<img src="ikon/logo.svg" alt=""><h1>${ui.hal === 'utama' ? 'SihatBerdua' : besar(ui.hal)}</h1><button data-a="syncKini">${statusSync()}</button><button class="gear" data-a="sub" data-v="tetapan" aria-label="Tetapan">${ikon('gear')}</button>`;
   $('#bawah').innerHTML = Object.keys(IKON).map(k => `<button data-a="hal" data-v="${k}" ${ui.hal === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[k]}</svg>${besar(k)}</button>`).join('');
   $('#isi').innerHTML = HAL[ui.hal]();
-  eks.segar();
+  eks.segar(); mkn.segarBeli();
   document.querySelectorAll('[data-sub]').forEach(e => { const l = e.closest('.helai'), y = l.scrollTop; e.innerHTML = SUB[e.dataset.sub][1](); l.scrollTop = y; });
 }
 function statusSync() {

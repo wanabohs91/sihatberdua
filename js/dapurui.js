@@ -93,8 +93,22 @@ export function pasang(alat, mkn) {
       ${cadang.length ? `<p class="label">Cadangan</p>${cip('dpAsasCadang', cadang.map(x => [x, besar(x)]), '', 'balut')}` : ''}`);
   }
 
+  /* ---------- Belanja dapur manual ---------- */
+  function lukisBeli() {
+    if (!$('#dpl')) return;
+    const s = R.beli(), perlu = s.filter(r => !r.data.siap), siap = s.filter(r => r.data.siap);
+    const baris = r => `<li><button class="tik" role="checkbox" aria-checked="${!!r.data.siap}" data-a="dpBeliTik" data-v="${r.id}" aria-label="${h(r.data.nama)} sudah dibeli"></button><button class="isi ${r.data.siap ? 'redup' : ''}" data-a="dpBeliUbah" data-v="${r.id}"><b>${h(r.data.nama)}</b>${r.data.banyak ? `<small>${h(r.data.banyak)}</small>` : ''}</button><button class="ikonbtn" data-a="dpBeliBuang" data-v="${r.id}" aria-label="Buang ${h(r.data.nama)}">✕</button></li>`;
+    isi('dpl', `<h2>Perlu beli${perlu.length ? ` (${perlu.length})` : ''}</h2><ul class="senarai">${perlu.map(baris).join('') || `<li class="kosong">${siap.length ? 'Semua sudah dibeli.' : 'Senarai masih kosong.'}</li>`}</ul>${siap.length ? `<h2>Sudah dibeli (${siap.length})</h2><ul class="senarai">${siap.map(baris).join('')}</ul><button class="btn penuh" style="margin-top:12px" data-a="dpBeliKosong">Buang yang sudah dibeli</button>` : ''}`);
+  }
+  const lepasBeli = () => { lukisBeli(); lukis(); };
+  mkn.segarBeli = lukisBeli;
+
   mkn.tambahan.push({ resepi: r => F.kotak('resepi-' + r.id, 'Tambah gambar masakan') });
   Object.assign(aksi, {
+    dpBeli: () => { helai('Belanja dapur', `<p class="redup" style="margin-bottom:10px">Dikongsi berdua. Untuk beberapa barang sekali, asingkan dengan koma.</p><form data-f="dpBeli">${medan('Barang', 'nama', '', 'required maxlength="400" autocomplete="off" placeholder="Contoh: bawang, santan, telur"')}<div class="baris" style="align-items:end"><div class="isi">${medan('Kuantiti (jika perlu)', 'banyak', '', 'maxlength="30" autocomplete="off" placeholder="Contoh: 2 kg"')}</div><button class="btn utama" style="margin-bottom:12px">Tambah</button></div></form><div id="dpl"></div>`); lukisBeli(); },
+    dpBeliTik: v => R.tikBeli(v).then(lepasBeli), dpBeliBuang: v => D.padam(v).then(lepasBeli),
+    dpBeliUbah(v) { const d = D.rekod.get(v).data; helai('Ubah barang', `<form data-f="dpBeliUbah" data-id="${v}">${medan('Barang', 'nama', d.nama, 'required maxlength="60"')}${medan('Kuantiti (jika perlu)', 'banyak', d.banyak, 'maxlength="30"')}<p class="ralat"></p><button class="btn utama penuh">Simpan</button></form>`); },
+    async dpBeliKosong() { if (!confirm('Buang semua barang yang sudah dibeli? Senarai pasangan turut berubah.')) return; const n = await R.kosongkanBeli(); lepasBeli(); toast(`${n} barang dibuang`); },
     dpBahan() { bh.had = 20; helai('Masak ikut bahan', '<div id="dpb"></div>'); if (!bh.set.length) bh.set = R.satuBahan(bh.satu, saya()); lukisBahan(); },
     dpMod: v => { bh.mod = v; lukisBahan(); }, dpSatu: v => { bh.satu = v; bh.set = R.satuBahan(v, saya()); lukisBahan(); }, dpLain: () => { bh.set = R.satuBahan(bh.satu, saya()); lukisBahan(); $('#dpb').closest('.helai').scrollTop = 0; },
     dpAda: v => { const a = T().adaBahan || []; ubahT('adaBahan', a.includes(v) ? a.filter(x => x !== v) : [...a, v]); bh.had = 20; lukisBahan(); }, dpKosong: () => { ubahT('adaBahan', []); lukisBahan(); }, dpLagi: () => { bh.had += 30; lukisBahan(); },
@@ -115,6 +129,8 @@ export function pasang(alat, mkn) {
     dpHabis: v => R.tandaAsas(v, !D.rekod.get(v).data.habis).then(() => { lukisAsas(); segar(); }), dpAsasBuang: v => D.padam(v).then(() => { lukisAsas(); segar(); })
   });
   Object.assign(borang, {
+    async dpBeli(d, f) { const n = await R.tambahBeli(d.nama, d.banyak); if (!n) return; f.reset(); f.elements.nama.focus(); lepasBeli(); toast(n > 1 ? `${n} barang ditambah` : 'Ditambah'); },
+    async dpBeliUbah(d, f) { await R.ubahBeli(f.dataset.id, d.nama, d.banyak); aksi.tutup(); lepasBeli(); toast('Disimpan'); },
     async dpHad(d) { await P.simpanTetapan({ bajet: d.bajet || 0 }); aksi.tutup(); lukisBajet(); toast('Disimpan'); },
     async dpResit(d, f) { if (d.tarikh > iso()) throw new Error('Tarikh belum sampai.'); await D.simpan({ id: f.dataset.id, jenis: 'BELANJA', pemilik: 'berdua', tarikh: d.tarikh, data: { jenis: 'resit', nama: 'Resit', kedai: d.kedai.trim(), rm: Math.round(d.rm * 100) / 100, guna: d.guna, nota: d.nota.trim() } }); bulan = d.tarikh.slice(0, 7); aksi.tutup(); lukisBajet(); toast('Disimpan'); },
     async dpHarga(d, f) { const b = BAHAN[f.dataset.n]; await R.simpanHarga(f.dataset.n, d.rm ? d.rm / R.satuan(b)[1] : 0); M.semua(); aksi.tutup(); lukisHarga(); segar(); toast('Kos menu dikira semula'); },
