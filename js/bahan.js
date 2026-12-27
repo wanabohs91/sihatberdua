@@ -3,6 +3,9 @@
 // Tanda: alahan (telur susu kacang gluten soya udang ikan bijan), ! = semak logo halal, Ca kalsium, Fe zat besi, Om omega-3, Sr serat.
 // Nilai pemakanan dan harga ialah anggaran umum.
 const TEKS = `
+ubi bit|g|1|43|1.6|10|S|Sr
+sawi putih|g|1|16|1.2|6|S|
+rumpai laut kering|keping|2.5|300|35|400|S|
 dada ayam|g|1|120|23|18|A|
 ayam potong|g|1|130|14|11|A|
 paha ayam|g|1|160|19|14|A|

@@ -8,6 +8,10 @@ import m4 from './menu4.js';
 import m5 from './menu5.js';
 import m6 from './menu6.js';
 import m7 from './menu7.js';
+import m8 from './menu8.js';
+import m9 from './menu9.js';
+import m10 from './menu10.js';
+import m11 from './menu11.js';
 
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 export const WAKTU = { S: 'Sarapan', T: 'Tengah hari', P: 'Petang', M: 'Malam', W: 'Weekend' };
@@ -55,7 +59,7 @@ export function lengkap(r) {
 
 export const pecahBahan = x => { const i = x.lastIndexOf(' '); return [x.slice(0, i), +x.slice(i + 1)]; };
 let kat = '';
-export const ASAS = [m1, m2, m3, m4, m5, m6, m7].flatMap(t => t.trim().split('\n')).flatMap(b => {
+export const ASAS = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11].flatMap(t => t.trim().split('\n')).flatMap(b => {
   if (b[0] === '#') { kat = b.slice(1); return []; }
   const [nama, p, n, w, cara, minit, sukar, tag, bahan, langkah] = b.split(';'), [negara, negeri = ''] = n.split('/');
   const prot = p || (kat === 'sayur' ? 'tanpa' : kat);

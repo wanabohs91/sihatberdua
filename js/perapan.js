@@ -1,4 +1,4 @@
-// 100 perapan untuk 500 g. nama;rasa;cara masak;bahan
+// 150 perapan untuk 500 g. nama;rasa;cara masak;bahan
 // Masa: ayam dan daging 2 hingga 24 jam, ikan dan seafood 15 hingga 30 minit, dan 30 minit sahaja jika ada nanas.
 const TEKS = `
 #ayam
@@ -27,6 +27,19 @@ Rosemary bawang putih;herba;oven grill;rosemary 2,bawang putih 5,minyak zaitun 1
 Sambal hijau;pedas;bakar airfryer;cili hijau 6,bawang merah 4,bawang putih 2,limau nipis 0.5,minyak 1,garam 0.75
 Kurma;berempah;kuah oven;serbuk kurma 2,yogurt 80,halia 2,bawang putih 3,garam 0.5
 Asam madu;masam manis;oven airfryer;asam jawa 1.5,madu 1.5,cili boh 0.5,bawang putih 2,garam 0.5
+Limau purut serai;herba;grill airfryer;daun limau purut 5,serai 2,bawang putih 3,garam 0.75,minyak 0.5
+Yogurt pudina;herba;oven grill;yogurt 100,daun pudina 8,bawang putih 2,serbuk jintan 0.5,garam 0.75
+Kicap bawang putih;manis;airfryer tumis;kicap masin 1.5,bawang putih 5,madu 0.5,lada putih 0.25
+Oren rosemary;masam herba;oven;oren 0.5,rosemary 1,bawang putih 3,minyak zaitun 0.5,garam 0.75
+Harissa;pedas berempah;oven grill;cili boh 1.5,serbuk jintan 0.5,serbuk ketumbar 0.5,bawang putih 3,minyak zaitun 0.5,garam 0.5
+Tikka;berempah;oven airfryer;yogurt 90,serbuk paprika 1,garam masala 1,halia 1,bawang putih 3,garam 0.75
+Kari daun kari;berempah;airfryer oven;serbuk kari 1.5,daun kari 3,yogurt 60,garam 0.5
+Hariyali;herba pedas;grill oven;daun ketumbar 15,daun pudina 8,cili hijau 3,yogurt 70,halia 1,garam 0.75
+Ketumbar lada putih Thai;herba;grill;daun ketumbar 12,bawang putih 5,lada putih 0.75,sos ikan 1,minyak 0.5
+Sambal kicap;pedas manis;grill airfryer;cili boh 1,kicap manis 1,bawang putih 3,limau kasturi 2
+Cuka epal paprika;masam;oven grill;cuka epal 1.5,serbuk paprika 1,bawang putih 3,herba kering 0.5,garam 0.75
+Selasih lemon;herba masam;grill oven;daun selasih 12,lemon 0.5,bawang putih 3,minyak zaitun 0.5,garam 0.75
+Bunga kantan asam;masam;kuah grill;bunga kantan 0.5,asam jawa 0.75,cili merah 3,bawang merah 4,garam 0.75
 #ikan
 Kunyit garam;berempah;airfryer tumis;serbuk kunyit 1.5,garam 1,limau kasturi 1
 Asam jawa;masam;bakar grill;asam jawa 1.5,serbuk kunyit 0.5,garam 0.75,cili boh 0.5
@@ -53,6 +66,18 @@ Lada hitam;pedas;grill airfryer;lada hitam 1.5,kicap masin 1,bawang putih 2,miny
 Chermoula;herba berempah;grill oven;daun ketumbar 15,daun sup 10,serbuk jintan 1,serbuk paprika 1,lemon 0.75,minyak zaitun 1.5,bawang putih 3,garam 0.5
 Pepes;herba pedas;steam bakar;cili merah 3,bawang merah 4,kunyit hidup 2,daun selasih 10,tomato 40,garam 0.5
 Oren halia;manis masam;oven steam;oren 0.5,halia 2,kicap masin 1,madu 0.5
+Serai kunyit daun pisang;herba;grill oven;serai 2,kunyit hidup 2,bawang merah 4,garam 0.75
+Cili boh asam;pedas masam;grill airfryer;cili boh 1.25,asam jawa 0.5,bawang putih 2,garam 0.5
+Yogurt jintan;berempah;oven grill;yogurt 70,serbuk jintan 0.5,serbuk paprika 0.5,bawang putih 2,garam 0.5
+Halia daun bawang;herba;steam;halia 3,daun bawang 3,kicap masin 0.75,minyak bijan 0.5
+Pudina limau;herba masam;grill;daun pudina 8,limau nipis 1,bawang putih 2,minyak zaitun 0.5,garam 0.5
+Ketumbar jintan;berempah;airfryer grill;serbuk ketumbar 1,serbuk jintan 0.5,serbuk kunyit 0.25,garam 0.5,minyak 0.5
+Rosemary lemon;herba masam;oven;rosemary 1,lemon 0.5,bawang putih 2,minyak zaitun 0.5,garam 0.5
+Selasih tomato;herba;oven;puri tomato 1.5,daun selasih 8,bawang putih 2,minyak zaitun 0.5,garam 0.5
+Madu kicap bijan;manis;oven airfryer;madu 1,kicap masin 1,bijan 1,halia 1
+Masala daun kari;berempah pedas;airfryer goreng;serbuk cili 1,serbuk kunyit 0.5,daun kari 3,limau nipis 0.5,garam 0.5
+Tahini lemon;masam;oven;tahini 1,lemon 0.5,bawang putih 2,yogurt 40,garam 0.5
+Bunga kantan kesum;herba masam;grill steam;bunga kantan 0.5,daun kesum 4,asam jawa 0.5,cili merah 2,garam 0.5
 #seafood
 Bawang putih;herba;tumis grill;bawang putih 6,minyak zaitun 1.5,lada hitam 0.5,garam 0.5
 Madu cili;manis pedas;grill airfryer;madu 1.5,cili boh 1,kicap masin 0.5,bawang putih 2
@@ -79,6 +104,18 @@ Asam pedas;masam pedas;tumis bakar;cili boh 1.5,asam jawa 1,bawang merah 3,daun 
 Mediterranean;herba masam;grill oven;minyak zaitun 1.5,lemon 0.5,herba kering 1,bawang putih 3,garam 0.5
 Kam heong;berempah pedas;tumis;udang kering 8,daun kari 2,cili padi 3,serbuk kari 0.5,sos tiram 1
 Nanas cili;manis pedas;grill bakar;nanas 60,cili merah 2,bawang putih 2,garam 0.5,minyak 0.5
+Halia limau;masam;grill tumis;halia 2,limau nipis 0.5,bawang putih 2,garam 0.5
+Paprika lemon;masam;grill airfryer;serbuk paprika 1,lemon 0.5,bawang putih 3,minyak zaitun 0.5,garam 0.5
+Harissa yogurt;pedas berempah;grill;cili boh 1,yogurt 50,serbuk jintan 0.5,bawang putih 2,garam 0.5
+Selasih cili;herba pedas;tumis grill;daun selasih 10,cili padi 3,bawang putih 3,sos ikan 0.75
+Daun kari lada;pedas berempah;tumis airfryer;daun kari 3,lada hitam 0.75,bawang putih 2,garam 0.5,minyak 0.5
+Asam jawa madu;masam manis;grill;asam jawa 0.75,madu 0.75,cili merah 2,garam 0.5
+Pudina ketumbar;herba;grill;daun pudina 6,daun ketumbar 10,limau nipis 0.5,cili hijau 2,garam 0.5
+Rosemary oren;herba masam;oven grill;rosemary 0.75,oren 0.25,bawang putih 3,minyak zaitun 0.5,garam 0.5
+Miso bijan;manis;grill airfryer;miso 1,madu 0.5,minyak bijan 0.5,bijan 1
+Taucu cili;pedas;tumis;taucu 1,cili merah 3,bawang putih 3,halia 1
+Kunyit limau purut;herba;grill tumis;serbuk kunyit 0.5,daun limau purut 4,bawang putih 2,garam 0.5
+Tomato bawang putih;herba;oven;puri tomato 1.5,bawang putih 4,herba kering 0.5,minyak zaitun 0.5,garam 0.5
 #daging
 Lada hitam;pedas;grill tumis;lada hitam 2,kicap masin 1.5,bawang putih 3,minyak 1
 Bulgogi halal;manis;grill tumis;kicap masin 2.5,epal 0.25,madu 1,bawang putih 4,minyak bijan 1.5,daun bawang 2
@@ -105,6 +142,19 @@ Paprik;pedas;tumis;cili boh 2,sos tiram 1,sos ikan 0.5,daun limau purut 3,bawang
 Nanas;manis masam;grill tumis;nanas 80,kicap masin 1.5,bawang putih 2,lada hitam 0.5
 Balsamic halal;masam manis;grill oven;balsamic 2,minyak zaitun 1,bawang putih 3,herba kering 1,garam 0.5
 Kurma;berempah;kuah oven;serbuk kurma 2,yogurt 80,halia 2,bawang putih 3,garam 0.5
+Limau purut lada;herba pedas;grill;daun limau purut 5,lada hitam 1,sos ikan 1,bawang putih 3
+Yogurt garam masala;berempah;kuah oven;yogurt 100,garam masala 1,halia 2,bawang putih 3,garam 0.75
+Betik muda bawang;herba;grill tumis;betik muda 40,bawang besar 0.5,lada hitam 0.75,garam 0.75
+Harissa jintan;pedas berempah;grill oven;cili boh 1.5,serbuk jintan 1,lemon 0.5,minyak zaitun 0.5,garam 0.5
+Oren halia;masam manis;tumis grill;oren 0.5,halia 2,kicap masin 1,madu 0.5
+Bawang putih herba;herba;grill oven;bawang putih 5,herba kering 1.5,minyak zaitun 0.75,garam 0.75
+Ketumbar jintan bakar;berempah;grill;serbuk ketumbar 1.5,serbuk jintan 0.75,asam jawa 0.5,garam 0.75,minyak 0.5
+Miso halia;manis;grill tumis;miso 1.25,halia 2,madu 0.5,minyak bijan 0.5
+Cili padi kicap;pedas;tumis;cili padi 5,kicap masin 1.25,bawang putih 4,limau kasturi 2
+Pudina yogurt;herba;grill;daun pudina 8,yogurt 80,bawang putih 3,lemon 0.25,garam 0.75
+Kayu manis pelaga;berempah;kuah oven;kulit kayu manis 1,buah pelaga 3,yogurt 60,bawang putih 3,garam 0.75
+Tomato paprika;masam;kuah oven;puri tomato 2,serbuk paprika 1,cuka epal 0.5,bawang putih 3,garam 0.5
+Tiram lada putih;manis;tumis;sos tiram 1,lada putih 0.5,halia 1,minyak bijan 0.5
 `;
 let jenis = '';
 export const PERAPAN = TEKS.trim().split('\n').flatMap(b => {
