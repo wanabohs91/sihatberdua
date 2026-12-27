@@ -32,7 +32,7 @@ export function jumlahHari(t) {
   }
   return { kal, prot, kos };
 }
-const adaKarbo = r => M.UTAMA.indexOf(r.kat) > 0 || r.bahan.some(([b]) => /^(beras|bihun|mi kuning|soba|nasi|roti|tortilla|capati|quinoa|suun)/.test(b));
+export const adaKarbo = r => M.UTAMA.indexOf(r.kat) > 0 || r.bahan.some(([b]) => /^(beras|bihun|mi kuning|soba|nasi|roti|tortilla|capati|quinoa|suun)/.test(b));
 
 /* ---------- Auto menu ---------- */
 
@@ -110,9 +110,11 @@ export function belanja(minggu) {
     return { ...x, jumlah: cukup || !siap ? x.jumlah : x.jumlah - siap, tambahan: !!siap && !cukup, siap: cukup, stok: adaStok(x.nama), penuh: x.jumlah };
   });
   const sendiri = D.senarai('BELANJA').filter(r => r.data.jenis === 'manual' && r.data.minggu === minggu).map(r => ({ id: r.id, nama: r.data.nama, kump: 'L', siap: !!r.data.siap, manual: true, rm: 0 }));
-  return [...item, ...sendiri].sort((a, b) => a.nama.localeCompare(b.nama));
+  const sedia = new Set(item.filter(x => !x.siap && !x.stok).map(x => x.nama)), asas = D.senarai('BELANJA').filter(r => r.data.jenis === 'asas' && r.data.habis && !sedia.has(r.data.nama)).map(r => ({ id: r.id, nama: r.data.nama, kump: BAHAN[r.data.nama]?.kump || 'L', siap: false, asas: true, rm: 0 }));
+  return [...item, ...sendiri, ...asas].sort((a, b) => a.nama.localeCompare(b.nama));
 }
 export function tikBelanja(minggu, x) {
+  if (x.asas) { const r = D.rekod.get(x.id); return D.simpan({ ...r, data: { ...r.data, habis: false } }); }
   if (x.manual) { const r = D.rekod.get(x.id); return D.simpan({ ...r, data: { ...r.data, siap: !r.data.siap } }); }
   return D.simpan({ id: `bl-${minggu}-${x.key}`, jenis: 'BELANJA', pemilik: 'berdua', tarikh: minggu, data: { jenis: 'tik', nama: x.nama, jumlah: x.penuh }, padam: x.siap });
 }
@@ -153,7 +155,15 @@ export function purata(s, hingga = iso(), n = 7) {
   return h.length ? { hari: h.length, kal: Math.round(h.reduce((a, r) => a + r.kal, 0) / h.length), prot: Math.round(h.reduce((a, r) => a + r.prot, 0) / h.length) } : null;
 }
 // Makan luar: nama, kcal, protein (anggaran satu hidangan biasa)
-export const LUAR = [['Nasi lemak bungkus', 400, 10], ['Nasi lemak ayam goreng', 850, 35], ['Nasi campur, 1 lauk 1 sayur', 600, 25], ['Nasi ayam', 600, 30], ['Nasi goreng kampung', 650, 20], ['Nasi kandar biasa', 900, 35], ['Roti canai sekeping', 300, 7], ['Tosei biasa', 200, 5], ['Capati sekeping', 200, 6], ['Mi goreng mamak', 650, 20], ['Mi sup', 400, 18], ['Laksa', 450, 18], ['Char kuey teow', 750, 22], ['Bihun sup', 350, 15], ['Satay ayam 6 cucuk', 270, 20], ['Burger ayam', 450, 20], ['Ayam goreng seketul', 290, 22], ['Kentang goreng sederhana', 340, 4], ['Pizza 2 keping', 540, 22], ['Kuih goreng 2 biji', 250, 3], ['Kuih manis 2 biji', 220, 3], ['Teh tarik', 130, 3], ['Teh O ais', 80, 0], ['Air bergas setin', 140, 0], ['Milo ais', 200, 4], ['Air kosong', 0, 0]];
+export const LUAR = [['Nasi lemak bungkus', 400, 10], ['Nasi lemak ayam goreng', 850, 35], ['Nasi campur, 1 lauk 1 sayur', 600, 25], ['Nasi ayam', 600, 30], ['Nasi goreng kampung', 650, 20], ['Nasi kandar biasa', 900, 35], ['Roti canai sekeping', 300, 7], ['Tosei biasa', 200, 5], ['Capati sekeping', 200, 6], ['Mi goreng mamak', 650, 20], ['Mi sup', 400, 18], ['Laksa', 450, 18], ['Char kuey teow', 750, 22], ['Bihun sup', 350, 15], ['Satay ayam 6 cucuk', 270, 20], ['Burger ayam', 450, 20], ['Ayam goreng seketul', 290, 22], ['Kentang goreng sederhana', 340, 4], ['Pizza 2 keping', 540, 22], ['Kuih goreng 2 biji', 250, 3], ['Kuih manis 2 biji', 220, 3], ['Teh tarik', 130, 3], ['Teh O ais', 80, 0], ['Air bergas setin', 140, 0], ['Milo ais', 200, 4], ['Air kosong', 0, 0],
+  ['Nasi kerabu ayam', 650, 30], ['Nasi dagang ikan tongkol', 700, 28], ['Nasi berlauk ayam', 550, 25], ['Nasi tomato ayam', 750, 32], ['Nasi biryani ayam', 850, 38], ['Nasi minyak dengan lauk', 750, 30], ['Nasi goreng ayam', 720, 28], ['Nasi goreng pattaya', 820, 30], ['Nasi goreng cina', 630, 20], ['Nasi paprik ayam', 650, 30], ['Nasi ayam penyet', 750, 35], ['Nasi lemak telur mata', 550, 17], ['Nasi putih sepinggan', 260, 5], ['Bubur ayam', 300, 18], ['Lontong', 500, 14], ['Ketupat 2 biji dengan kuah kacang', 420, 10], ['Lemang 3 potong', 380, 6],
+  ['Roti canai telur', 400, 13], ['Roti canai pisang', 420, 9], ['Roti bakar kaya 2 keping', 280, 6], ['Roti john', 600, 26], ['Murtabak ayam sekeping', 650, 28], ['Tosei telur', 270, 11], ['Idli 2 biji', 140, 5], ['Vadai sebiji', 100, 4], ['Naan sekeping', 300, 9], ['Naan cheese', 420, 15], ['Ayam tandoori seketul', 260, 30], ['Telur separuh masak 2 biji', 145, 12],
+  ['Mi kari', 600, 22], ['Mi rebus', 520, 20], ['Mi bandung', 520, 24], ['Mi Hailam', 550, 24], ['Mi kolok', 520, 20], ['Mi wantan ayam', 450, 20], ['Mi segera sebungkus', 390, 9], ['Maggi goreng', 620, 16], ['Bihun goreng', 520, 14], ['Kuey teow goreng', 680, 20], ['Kuey teow sup', 380, 18], ['Kuey teow kungfu', 600, 24], ['Laksa asam', 430, 20], ['Laksam', 420, 14], ['Soto ayam', 400, 22], ['Pan mee sup', 450, 20], ['Tomyam ayam, sup sahaja', 180, 18], ['Yong tau foo sup, 8 ketul', 350, 24],
+  ['Satay daging 6 cucuk', 300, 22], ['Ayam gunting', 600, 32], ['Nugget 6 ketul', 290, 14], ['Burger daging', 480, 24], ['Burger daging berkeju', 550, 28], ['Burger ikan', 400, 16], ['Wrap ayam', 450, 24], ['Kebab ayam', 480, 28], ['Kentang putar kecil', 110, 2], ['Coleslaw kecil', 140, 1], ['Spageti bolognese', 580, 26], ['Spageti carbonara ayam', 780, 30], ['Chicken chop', 800, 42], ['Ikan dan kentang goreng', 780, 32], ['Steak 200 g dengan sayur', 550, 48], ['Sushi 6 keping', 280, 12], ['Set nasi teriyaki ayam', 680, 34], ['Ramen ayam', 600, 30], ['Bibimbap ayam', 600, 28], ['Sandwic telur', 330, 14], ['Sandwic tuna', 340, 18],
+  ['Karipap 2 biji', 260, 5], ['Popia basah', 150, 4], ['Popia goreng 2 biji', 280, 5], ['Pisang goreng 3 keping', 330, 3], ['Keropok lekor 5 keping', 280, 10], ['Rojak buah', 280, 4], ['Rojak pasembur', 550, 18], ['Pau ayam', 230, 9], ['Pau kacang merah', 210, 6], ['Dim sum 4 biji', 240, 12], ['Apam balik sepotong', 280, 7], ['Donat', 270, 4], ['Kek coklat sepotong', 380, 5], ['Aiskrim sekon', 220, 4], ['Cendol', 330, 4], ['Ais kacang', 350, 6], ['Jagung rebus', 120, 4], ['Buah potong', 70, 1],
+  ['Teh tarik kurang manis', 90, 3], ['Teh O kosong', 2, 0], ['Kopi O', 75, 0], ['Kopi susu', 120, 3], ['Latte tanpa gula', 130, 7], ['Sirap bandung', 180, 3], ['Jus oren', 120, 1], ['Air kelapa', 50, 1], ['Air tebu', 150, 0], ['Teh bubble', 350, 4]];
+/** Kumpulan makanan luar untuk memudahkan carian. */
+export const kumpLuar = n => /^(Nasi|Bubur|Lontong|Ketupat|Lemang)/.test(n) ? 'Nasi' : /^(Mi|Maggi|Bihun|Kuey|Char|Laks|Soto|Pan mee|Spageti|Ramen|Tomyam|Yong)/.test(n) ? 'Mi dan sup' : /^(Roti|Tosei|Capati|Murtabak|Idli|Vadai|Naan|Ayam tandoori|Telur sep)/.test(n) ? 'Mamak' : /^(Teh|Kopi|Air|Milo|Latte|Sirap|Jus)/.test(n) ? 'Minuman' : /^(Kuih|Karipap|Popia|Pisang|Keropok|Rojak|Pau|Dim|Apam|Donat|Kek|Aiskrim|Cendol|Ais|Jagung|Buah)/.test(n) ? 'Kudapan' : 'Barat dan lain';
 export const SAYUR = ['Hijau daun', 'Brokoli/kobis', 'Lobak', 'Tomato', 'Timun', 'Kacang', 'Terung', 'Cendawan', 'Labu', 'Taugeh', 'Lada benggala', 'Ulam'];
 export const PANDUAN = {
   'Pasar malam': ['Makan sedikit di rumah dahulu supaya tidak terlalu lapar.', 'Pusing sekali sebelum membeli, kemudian pilih dua sahaja.', 'Pilih satay, sup, jagung rebus, buah potong atau ikan bakar.', 'Kongsi makanan bergoreng dan kuih berdua.', 'Beli air kosong. Jika mahu air manis, minta kurang gula.'],

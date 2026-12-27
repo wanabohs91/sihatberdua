@@ -315,3 +315,9 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
 .muka .lima { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; text-align: center; }
 .muka .lima > span { padding: 6px 0; border-radius: 10px; } .muka .lima small { display: block; font-size: .72rem; color: var(--redup); } .muka .lima b { font-size: .95rem; }
 .muka .lima .kini { background: var(--biru); color: #fff; } .muka .lima .kini small { color: #fff; }
+.foto { margin: 12px 0; }
+.foto img { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: 14px; margin-bottom: 8px; }
+.foto label.btn { display: inline-flex; align-items: center; margin: 0; cursor: pointer; }
+.takat { height: 10px; border-radius: 6px; background: var(--garis, #dde2ee); overflow: hidden; margin: 10px 0; }
+.takat i { display: block; height: 100%; background: var(--biru, #1e3a8a); border-radius: 6px; }
+.takat i.lebih { background: var(--merah, #e11d48); }

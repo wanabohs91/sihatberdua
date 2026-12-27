@@ -92,8 +92,19 @@ export function resepiLuar(x, id) {
 }
 
 /** Semua resepi: asas, daripada Sheets, dan resepi sendiri. */
-let ingat = null;
+let ingat = null, hargaKunci = '';
+const RM = Object.fromEntries(Object.entries(BAHAN).map(([n, b]) => [n, b.rm]));
+/** Guna harga yang diisi sendiri (RM sekilo). Kos resepi dikira semula hanya apabila harga berubah. */
+function segarHarga() {
+  const s = D.senarai('BELANJA').filter(r => r.data.jenis === 'harga' && BAHAN[r.data.nama]), k = s.map(r => r.id + r.ubah).sort().join();
+  if (k === hargaKunci) return;
+  hargaKunci = k; ingat = null;
+  for (const n in RM) BAHAN[n].rm = RM[n];
+  s.forEach(r => { BAHAN[r.data.nama].rm = r.data.rm; });
+  for (const r of ASAS) { r.kos = nilai(r.bahan, r.orang).kos; r.tag = r.tag.filter(t => t !== 'rm10'); if (r.kos * 2 / r.orang < 10) r.tag.push('rm10'); }
+}
 export function semua() {
+  segarHarga();
   const sendiri = D.senarai('RESEPI').filter(r => r.data.jenis === 'resepi'), kunci = `${D.meta.rujukan?.masa || 0}:${sendiri.map(r => r.id + r.ubah).join()}`;
   if (ingat?.kunci === kunci) return ingat.senarai;
   const peta = new Map(ASAS.map(r => [r.id, r]));

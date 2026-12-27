@@ -17,6 +17,8 @@ import { pasang as pasangBerdua } from './berduaui.js';
 import { pasang as pasangKesihatan } from './kesihatanui.js';
 import { pasang as pasangBadan } from './badanui.js';
 import * as N from './badan.js';
+import { pasang as pasangDapur } from './dapurui.js';
+import { pasang as pasangFoto } from './foto.js';
 import { pasang as pasangAI } from './menuai.js';
 import { mod as modPuasa } from './ramadan.js';
 
@@ -878,6 +880,8 @@ const ltn = pasangLatihan(alatPapar, mkn, { bina: x => bukaBina(x), mula: p => m
 const bds = pasangBerdua(alatPapar, mkn);
 pasangKesihatan(alatPapar, mkn);
 pasangAI(alatPapar, mkn);
+pasangDapur(alatPapar, mkn);
+pasangFoto(alatPapar);
 const bdn = pasangBadan(alatPapar);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };
 

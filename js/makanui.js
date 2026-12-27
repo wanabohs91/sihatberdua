@@ -4,6 +4,7 @@ import * as K from './kira.js';
 import * as M from './makan.js';
 import { PERAPAN, RASA } from './perapan.js';
 import { kump, ubin } from './susun.js';
+import { SUHU } from './dapur.js';
 import { bip, sebut, hidupkanBunyi } from './pemasa.js';
 
 const { iso, no, tarikhPapar } = K;
@@ -128,7 +129,8 @@ export function pasang(alat) {
   /* ---------- Alat dapur ---------- */
   const oven = c => `${c}°C = ${Math.round((c * 9 / 5 + 32) / 5) * 5}°F. Oven kipas ${c - 20}°C. Air fryer ${c - 20}°C dan kurangkan masa kira-kira satu perlima.`;
   function alatDapur() {
-    helai('Alat dapur', `<div class="kad"><h3>Tukar sukatan</h3><form data-f="mkSukat" class="tiga" style="align-items:end">${nombor('Jumlah', 'n', 1, 'min="0" step="any" required')}${pilihan('Daripada', 'dari', Object.keys(M.SUKATAN).map(k => [k, k]), 'cawan')}${pilihan('Kepada', 'ke', Object.keys(M.SUKATAN).map(k => [k, k]), 'sudu besar')}<button class="btn" style="grid-column:1/-1">Kira</button></form><p id="mkSukatH" style="margin-top:8px"></p></div>
+    helai('Alat dapur', `<div class="kad"><h3>Suhu selamat memasak</h3><table>${SUHU.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table><p class="redup" style="margin-top:8px">Ukur di bahagian paling tebal dengan termometer dapur.</p></div>
+      <div class="kad"><h3>Tukar sukatan</h3><form data-f="mkSukat" class="tiga" style="align-items:end">${nombor('Jumlah', 'n', 1, 'min="0" step="any" required')}${pilihan('Daripada', 'dari', Object.keys(M.SUKATAN).map(k => [k, k]), 'cawan')}${pilihan('Kepada', 'ke', Object.keys(M.SUKATAN).map(k => [k, k]), 'sudu besar')}<button class="btn" style="grid-column:1/-1">Kira</button></form><p id="mkSukatH" style="margin-top:8px"></p></div>
       <div class="kad"><h3>Suhu oven</h3><input type="range" min="120" max="250" step="10" value="180" data-c="mkOven" aria-label="Suhu oven"><p id="mkOvenH">${oven(180)}</p></div>
       <div class="kad"><h3>Masa air fryer</h3><table>${M.AIRFRYER.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table><p class="redup" style="margin-top:8px">Balikkan separuh jalan. Pastikan bahagian tengah masak.</p></div>
       <div class="kad"><h3>Ganti bahan</h3><table>${M.GANTI.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table></div>`);
@@ -138,9 +140,10 @@ export function pasang(alat) {
   function halaman() {
     const ap = perapanAktif(), pm = pemasaKad(), b = (v, i, t, n) => ({ a: 'mkBuka', v, i, t, n });
     return `${tambahan.map(t => t.halaman?.() || '').join('')}${pm ? `<h2>Pemasa</h2>${pm}` : ''}${ap ? `<h2>Sedang diperap</h2><ul class="senarai kumptik">${ap}</ul>` : ''}
-      ${kump('Rancang dan rekod', [b('rancang', 'kalendar', 'Rancang Minggu', 'Menu tujuh hari'), b('belanja', 'troli', 'Senarai Belanja', 'Ikut menu minggu ini'), b('rekodmakan', 'rekod', 'Rekod makan', 'Kalori, protein dan sayur'), { a: 'aiBuka', i: 'bintang', t: 'Cadangan AI', n: 'Cari idea ikut bahan yang ada' }])}
+      ${kump('Rancang dan rekod', [b('rancang', 'kalendar', 'Rancang Minggu', 'Menu tujuh hari'), b('belanja', 'troli', 'Senarai Belanja', 'Ikut menu minggu ini'), b('rekodmakan', 'rekod', 'Rekod makan', 'Kalori, protein dan sayur')])}
       <h2>Resepi</h2>${ubin([b('resepi', 'senarai', 'Semua'), b('lauk', 'pinggan', 'Lauk'), b('nasi', 'mangkuk', 'Nasi, mi'), b('pasta', 'garfu', 'Pasta'), b('tk', 'tkk', 'Tanpa karbo'), b('sayur', 'daun', 'Sayur'), b('salad', 'periuk', 'Salad'), b('sarapan', 'matahari', 'Sarapan'), b('snek', 'epal', 'Snek'), b('minuman', 'cawan', 'Minuman'), b('perapan', 'botol', 'Perapan'), b('fav', 'hati', 'Favourite')], 4)}
-      ${kump('', [b('alat', 'periuk', 'Alat dapur', 'Sukatan, suhu oven, air fryer, ganti bahan')])}`;
+      ${kump('Cari idea', [{ a: 'dpBahan', i: 'periuk', t: 'Masak ikut bahan', n: 'Tick bahan yang ada di rumah' }, { a: 'dpDiet', i: 'kalendar', t: 'Menu diet 7 hari', n: 'Siap ikut sasaran kalori' }, { a: 'dpBekal', i: 'simpan', t: 'Bekal pejabat', n: 'Lima set untuk hari bekerja' }, { a: 'dpTukar', i: 'epal', t: 'Tukar lebih sihat', n: 'Pilihan lebih ringan' }, { a: 'aiBuka', i: 'bintang', t: 'Cadangan AI' }])}
+      ${kump('Dapur', [{ a: 'dpBajet', i: 'kad', t: 'Bajet dan resit', n: 'Perbelanjaan makanan sebulan' }, { a: 'dpAsas', i: 'troli', t: 'Barang asas', n: 'Tekan bila habis, terus masuk senarai belanja' }, { a: 'dpHarga', i: 'ukur', t: 'Harga barang sendiri', n: 'Supaya kos menu lebih tepat' }, b('alat', 'jam', 'Alat dapur', 'Suhu selamat, sukatan, oven, air fryer')])}`;
   }
   const BUKA = {
     resepi: () => bukaSenarai(), nasi: () => bukaSenarai({ kat: 'nasi' }, 'Nasi dan mi'), pasta: () => bukaSenarai({ kat: 'pasta' }, 'Pasta dan burger'), tk: () => bukaSenarai({ tag: ['tk'] }, 'Tanpa karbo'), sarapan: () => bukaSenarai({ kat: 'sarapan' }, 'Sarapan'), lauk: () => bukaSenarai({ kat: 'lauk' }, 'Lauk'), sayur: () => bukaSenarai({ kat: 'sayur' }, 'Sayur'), snek: () => bukaSenarai({ kat: 'snek' }, 'Snek'), minuman: () => bukaSenarai({ kat: 'minuman' }, 'Minuman'), fav: () => bukaSenarai({ fav: 'saya' }, 'Favourite'), saladsiap: () => bukaSenarai({ kat: 'salad' }, 'Salad'), alat: alatDapur,
