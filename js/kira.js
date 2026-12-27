@@ -34,7 +34,7 @@ export function sasaranKalori(s) {
   if (!kg || !p.tinggi || !p.umur || !p.jantina) return null;
   const kekal = (10 * kg + 6.25 * p.tinggi - 5 * p.umur + (p.jantina === 'L' ? 5 : -161)) * 1.4;
   const min = p.jantina === 'L' ? 1500 : 1200;
-  const turun = p.sasaranBerat && p.sasaranBerat < kg && bmi(kg, p.tinggi) >= 18.5;
+  const turun = !p.modKekal && p.sasaranBerat && p.sasaranBerat < kg && bmi(kg, p.tinggi) >= 18.5;
   return { kekal: Math.round(kekal / 10) * 10, sasaran: Math.max(min, Math.round((kekal - (turun ? 500 : 0)) / 10) * 10), min, turun };
 }
 

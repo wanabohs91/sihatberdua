@@ -6,7 +6,7 @@ const W = 340, H = 180, KI = 36, KA = 14, AT = 16, BA = 24;
 
 function skala(min, max) {
   const j = max - min || 1, kasar = j / 3, k = 10 ** Math.floor(Math.log10(kasar));
-  const langkah = [1, 2, 5, 10].map(x => x * k).find(x => x >= kasar);
+  const langkah = Math.max(0.1, [1, 2, 5, 10].map(x => x * k).find(x => x >= kasar)); // label satu tempat perpuluhan
   const a = Math.floor(min / langkah) * langkah, b = Math.ceil(max / langkah) * langkah, t = [];
   for (let v = a; v <= b + langkah / 2; v += langkah) t.push(+v.toFixed(6));
   return { a, b: b === a ? a + langkah : b, t };
