@@ -198,3 +198,20 @@ th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--gari
 .hari30 .puasa { background: var(--biru); color: #fff; }
 .hari30 .tak { background: var(--kuning); color: #3b2f05; }
 .hari30 button:disabled { opacity: .45; }
+
+/* Makan */
+.petak { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.petak button { background: var(--kad); border: 1px solid var(--garis); border-radius: 16px; min-height: 64px; font-weight: 700; padding: 10px; }
+.petak button:first-child { grid-column: 1 / -1; background: var(--biru); color: #fff; border-color: transparent; }
+.cip small { opacity: .7; }
+.tapis summary { font-size: 1rem; font-weight: 700; color: var(--teks); padding: 12px 0; }
+.tapis .label { margin: 8px 0 4px; }
+.hati { width: 24px; height: 24px; vertical-align: middle; fill: none; stroke: var(--redup); stroke-width: 2; }
+.hati.penuh { fill: var(--gb); stroke: var(--gb); }
+.bintang { display: flex; align-items: center; }
+.bintang button { width: 44px; height: 44px; font-size: 1.6rem; color: var(--garis); }
+.bintang [aria-pressed="true"] { color: #e0a800; }
+.langkah { padding-left: 24px; margin-bottom: 18px; }
+.langkah li { margin: 10px 0; }
+.langkahbesar { font-size: 1.5rem; line-height: 1.4; font-weight: 600; margin: 18px 0; min-height: 30vh; }
+input[type=range] { padding: 0; accent-color: var(--merah); }

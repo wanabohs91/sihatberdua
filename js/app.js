@@ -5,6 +5,7 @@ import { main as mainAnim, ANIM } from './animasi.js';
 import { Sesi, binaLangkah, jumlahSaat, hidupkanBunyi, sebut, bip, suaraAda } from './pemasa.js';
 import * as G from './graf.js';
 import { pasang as pasangRamadan } from './ramadanui.js';
+import { pasang as pasangMakan } from './makanui.js';
 import { mod as modPuasa } from './ramadan.js';
 
 const { meta } = D, { iso, no, tarikhPapar } = K;
@@ -141,7 +142,7 @@ async function mulaSesi(s) {
   await D.simpanMeta();
   papar();
   laluSync();
-  rmd.segar();
+  segarLuar();
 }
 const laluSync = (kuat) => D.sync().then(a => {
   if (a?.length) toast(a[0]);
@@ -180,7 +181,7 @@ const HAL = {
     return seg('tab', [['cycle', 'Cycle'], ['kardio', 'Kardio'], ['mod', 'Mod'], ['cabaran', 'Cabaran'], ['rekod', 'Rekod']], ui.tab) + (ui.tab === 'cycle' ? rmd.senaman() : '') + t[ui.tab]();
   },
 
-  makan: () => rmd.makan() + `<div class="kad"><h3>Akan datang</h3><p class="redup">Resepi, perapan, salad, snek, minuman, rancang minggu dan senarai belanja akan muncul di sini.</p></div>`,
+  makan: () => modPuasa() === 'ramadan' ? rmd.makan() + mkn.halaman() : mkn.halaman() + rmd.makan(),
 
   kemajuan() {
     const pilih = ui.siapa || saya(), hari = iso(), julat = { minggu: 7, bulan: 30, '3bulan': 90 }[ui.julat], dari = K.tambahHari(hari, 1 - julat);
@@ -522,7 +523,7 @@ const borang = {
     ui.terkunci = false;
     papar();
     laluSync();
-    rmd.segar();
+    segarLuar();
   },
   async sesi(d, f) {
     const r = D.rekod.get(f.dataset.id);
@@ -825,8 +826,10 @@ const aksi = {
   }
 };
 
-const rmd = pasangRamadan({ aksi, borang, helai, h, saya, cip, medan, nombor, pilihan, suis, siapSimpan, toast, ubahT, $,
-  lukis: () => { if (!ui.terkunci && !sesi) kekalSkrol(papar); } });
+const alatPapar = { aksi, borang, helai, h, saya, dia, nama, cip, medan, nombor, pilihan, suis, siapSimpan, toast, ubahT, $, besar,
+  lukis: () => { if (!ui.terkunci && !sesi) kekalSkrol(papar); } };
+const rmd = pasangRamadan(alatPapar), mkn = pasangMakan(alatPapar);
+const segarLuar = () => { rmd.segar(); mkn.rujukan().catch(() => {}); };
 
 /* ---------- Peristiwa ---------- */
 
@@ -864,12 +867,12 @@ function paparLembut() { // jangan ganggu bila pengguna sedang menaip atau berse
   kekalSkrol(papar);
 }
 D.bilaBerubah(async sebab => {
-  if (sebab === 'sync') { await salinKad(); paparLembut(); rmd.segar(); }
+  if (sebab === 'sync') { await salinKad(); paparLembut(); segarLuar(); }
   if (sebab === 'sesi') { if (!sesi) { tutup(timbunan.length); papar(); } }
 });
 addEventListener('online', () => laluSync());
 addEventListener('offline', paparLembut);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !ui.terkunci) { laluSync(); rmd.segar(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !ui.terkunci) { laluSync(); segarLuar(); } });
 setInterval(() => { if (document.visibilityState === 'visible' && !ui.terkunci && !sesi) laluSync(); }, 300000);
 
 /* ---------- Mula ---------- */
@@ -884,7 +887,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !ui.terkunci &
   }
   ui.terkunci = !meta.sesi || !T().tanpaKunci;
   papar();
-  if (!ui.terkunci) { laluSync(); rmd.segar(); }
+  if (!ui.terkunci) { laluSync(); segarLuar(); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.speechSynthesis?.getVoices();
 })();
