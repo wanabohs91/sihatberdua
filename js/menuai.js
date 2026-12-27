@@ -83,13 +83,14 @@ export function pasang(alat, mkn) {
       const slot = P.slotHari(d.tarikh), b = $('button:not([type=button])', f);
       if (!slot.some(x => x[0] === d.k)) throw new Error('Waktu ini tiada pada bulan Ramadan. Pilih waktu lain.');
       const puasa = slot.length === 3, alahan = P.alahanMenu(), kal = Math.round(P.sasaranSlot(d.tarikh, d.k, saya()) / 50) * 50, siapa = saya();
-      b.textContent = 'AI sedang berfikir…';
-      let j;
-      try { j = await D.panggil('ai', { token: D.meta.sesi.token, arahan: arahan({ k: d.k, kal, orang: P.orang(), alahan, bahan: d.bahan.trim(), nota: d.nota.trim(), minit: +d.minit, puasa }), skema: SKEMA }); }
+      const mula = Date.now(), tulis = () => { b.textContent = `AI sedang berfikir… ${Math.round((Date.now() - mula) / 1000)} saat`; }, detik = setInterval(tulis, 1000);
+      tulis();
+      let j, had;
+      try { j = await Promise.race([new Promise((_, gagal) => { had = setTimeout(() => gagal(new Error('AI terlalu lama menjawab. Cuba lagi sebentar.')), 80000); }), D.panggil('ai', { token: D.meta.sesi.token, arahan: arahan({ k: d.k, kal, orang: P.orang(), alahan, bahan: d.bahan.trim(), nota: d.nota.trim(), minit: +d.minit, puasa }), skema: SKEMA })]); }
       catch (e) {
         if (e.kod === 'AI' || /tidak dikenali/.test(e.message)) return void helai('Cadangan AI', belum);
         throw e;
-      } finally { b.textContent = 'Minta cadangan'; }
+      } finally { clearInterval(detik); clearTimeout(had); b.textContent = 'Minta cadangan'; }
       if (saya() !== siapa || !f.isConnected) return;
       hasil = { t: d.tarikh, k: d.k, ...baca(j.teks, d.k, alahan) };
       helai('Semak cadangan', '<div id="aih"></div>'); papar();
