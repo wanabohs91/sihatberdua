@@ -108,15 +108,15 @@ export function lukis(id, masa) {
   return `<path class="lantai" d="M14 177H226"/>${dinding}${kotak}${kerusi}${tuala}${anggota[0]}${badan}${anggota[1]}${tali}${berat}`;
 }
 
-/** Mainkan animasi dalam elemen <svg>. Pulangkan fungsi untuk berhenti. */
-export function main(svg, id) {
+/** Mainkan animasi dalam elemen <svg>. masa(ms) pilihan memberi masa sendiri, contohnya daripada pemasa. Pulangkan fungsi untuk berhenti. */
+export function main(svg, id, masa) {
   if (!svg || !ANIM[id]) return () => {};
   svg.setAttribute('viewBox', '0 0 240 190');
   let hidup = true;
   const mula = performance.now();
   const f = t => {
     if (!hidup || !svg.isConnected) return;
-    svg.innerHTML = lukis(id, Math.max(0, t - mula));
+    svg.innerHTML = lukis(id, masa ? masa(ANIM[id].ms) : Math.max(0, t - mula));
     requestAnimationFrame(f);
   };
   svg.innerHTML = lukis(id, 0);

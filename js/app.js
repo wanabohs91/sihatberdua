@@ -2,6 +2,7 @@ import * as D from './data.js';
 import * as K from './kira.js';
 import { SENAMAN, PETA, OTOT, ALAT, TAHAP, INTENSITI, CEDERA, KARDIO, CABARAN, perluElak } from './senaman.js';
 import { main as mainAnim, ANIM } from './animasi.js';
+import { LAJU, TERANG } from './rentak.js';
 import { Sesi, binaLangkah, jumlahSaat, hidupkanBunyi, sebut, bip, suaraAda } from './pemasa.js';
 import * as G from './graf.js';
 import { pasang as pasangRamadan } from './ramadanui.js';
@@ -256,7 +257,7 @@ function tetapan() {
     + kump('Senaman', [x('hadBorang', 'lari', 'Had pace dan sasaran jarak', 'Brisk walk, joging, basikal'), x('cuBandar', 'cuaca', 'Bandar untuk cuaca', T().bandar || 'Belum dipilih'), x('skBuka', 'sekolah', 'Jadual sekolah', 'Senaman pendek dan bekal pada hari sekolah')])
     + kump('Makan dan minum', [x('rcTetapan', 'pinggan', 'Bilangan orang dan alahan', 'Untuk Rancang Minggu dan belanja'), x('tbTetapan', 'cawan', 'Sasaran air'), !lokal && x('mkSheets', 'simpan', 'Resepi dari Google Sheets')])
     + kump('Puasa', [x('rTetapan', 'bulan', 'Puasa dan waktu solat', 'Zon, tarikh Ramadan, baki puasa ganti')])
-    + kump('Telefon ini', [x('paparanBorang', 'palet', 'Tema dan paparan', 'Warna, mod gelap'), x('suaraBorang', 'suara', 'Suara dan bunyi', 'Suara senaman, jenis bip')])
+    + kump('Telefon ini', [x('paparanBorang', 'palet', 'Tema dan paparan', 'Warna, mod gelap'), x('suaraBorang', 'suara', 'Suara dan bunyi', 'Suara, bip dan rentak gerakan')])
     + kump('Data', [x('sambungan', 'awan', 'Sambungan', lokal ? 'Belum sambung ke Google' : 'Tersambung ke Google Sheets'), x('backup', 'simpan', 'Backup', 'Muat turun atau pulihkan data'), { ...x('keluar', 'keluar', 'Keluar'), bahaya: true }]);
 }
 /* Halaman kecil yang dibuka sebagai helaian, dan dilukis semula bersama halaman utama. */
@@ -409,6 +410,7 @@ function paparPemasa(s, detik) {
   const saat = Math.max(0, Math.ceil(s.baki / 1000));
   if (detik && paparL === s.i) {
     $('.jam', el).textContent = masaPapar(saat);
+    if ($('.bil', el)) $('.bil', el).textContent = s.bil;
     $('.progres i', el).style.width = (s.i + 1 - s.baki / 1000 / l.saat) / s.L.length * 100 + '%';
     return;
   }
@@ -421,13 +423,13 @@ function paparPemasa(s, detik) {
   else if (l.jenis === 'rehat') t = `<div class="besar jam">${masaPapar(saat)}</div><p>Seterusnya</p><h2>${h(l.s.nama)}</h2>${gambar.replace('bayang', 'bayang" style="max-height:24vh')}`;
   else if (l.jenis === 'panas' || l.jenis === 'regang') t = `<h2>${h(l.s.nama)}</h2><p>${h(l.s.arahan)}</p><div class="besar jam">${masaPapar(saat)}</div>`;
   else if (l.amrap) t = `<div class="besar panjang jam">${masaPapar(saat)}</div><ul>${l.amrap.map(x => `<li>${h(x.nama)}${x.kg ? ` ${x.kg} kg` : ''}</li>`).join('')}</ul><button class="btn kuning" data-a="pusingan">Pusingan siap: <span id="pus">${s.pusingan}</span></button>`;
-  else t = `<div class="besar jam">${masaPapar(saat)}</div>${l.emom ? `<h2>${h(l.s.nama)}</h2><p>${h(l.nota)}</p>` : ''}`;
+  else t = `<div class="besar jam">${masaPapar(saat)}</div><h2>${h(l.s.nama)}</h2>${l.emom ? `<p>${h(l.nota)}</p>` : ''}${gambar}${s.r ? `<p class="ulangan">${s.r.jenis === 'tahan' ? '' : `Ulangan <b class="bil">${s.bil}</b>${l.had ? ` / ${l.had}` : ''}. `}${T().rentak === 'tutup' ? '' : TERANG[s.r.jenis]}</p>` : ''}`;
   el.className = `pemasa ${l.jenis}`;
   el.innerHTML = `<div class="progres"><i style="width:${s.i / s.L.length * 100}%"></i></div><div class="baris jarak"><span class="fasa">${s.jeda_ ? 'Jeda' : h(FASA)}</span><button data-a="pTamat" style="min-height:44px;font-weight:700;color:#fff">Tamat</button></div>
     <div class="tengah">${t}</div>
     <div class="kawal"><button data-a="pUlang">Ulang</button><button class="jeda" data-a="pJeda">${s.jeda_ ? 'Sambung' : 'Jeda'}</button><button data-a="pLangkau">Langkau</button><button data-a="pSenyap">${T().senyap ? 'Bunyikan' : 'Senyap'}</button></div>
-    ${l.jenis === 'kerja' && l.s.id ? '<button data-a="pCara" style="color:#fff;min-height:44px;margin-top:6px">Lihat cara semula</button>' : ''}`;
-  if (gambar && l.jenis !== 'kerja') hentiAnim = mainAnim($('.bayang', el), l.s.anim);
+    ${s.r ? `<div class="kawal dua"><button data-a="pRentak">Rentak: ${LAJU[T().rentak || '']?.[0] || 'Biasa'}</button>${l.s.id ? '<button data-a="pCara">Lihat cara semula</button>' : '<span></span>'}</div>` : ''}`;
+  if (gambar) hentiAnim = mainAnim($('.bayang', el), l.s.anim, l.jenis === 'kerja' ? ms => s.masaAnim(ms) : undefined);
 }
 
 async function tamatSesi(p, s, siap) {
@@ -716,6 +718,7 @@ const aksi = {
 
   pJeda: () => sesi?.jeda(), pLangkau: () => sesi?.langkau(), pUlang: () => sesi?.ulang(),
   pSenyap: () => { ubahT('senyap', !T().senyap); if (T().senyap) speechSynthesis?.cancel(); paparL = null; paparPemasa(sesi); },
+  pRentak: () => { const k = ['', 'laju', 'tutup', 'perlahan']; ubahT('rentak', k[(k.indexOf(T().rentak || '') + 1) % 4]); sesi.tukarRentak(); paparL = null; paparPemasa(sesi); },
   pusingan: () => { $('#pus').textContent = ++sesi.pusingan; bip(true); },
   pCara() {
     const s = sesi.l.s;
@@ -810,7 +813,7 @@ const aksi = {
       ${suis('Paparkan juga pada telefon pasangan', 'kadKongsi', p.kadKongsi)}<button class="btn utama penuh">Simpan</button></form>`);
   },
   paparanBorang: () => helai('Tema dan paparan', `<form data-f="paparan">${pilihan('Warna', 'tema', [['', 'Asal: biru dan merah jambu'], ['hutan', 'Hutan: hijau'], ['senja', 'Senja: ungu']], T().tema || '')}${pilihan('Mod', 'mod', [['auto', 'Ikut telefon'], ['cerah', 'Cerah'], ['gelap', 'Gelap']], T().mod || 'auto')}<button class="btn utama penuh">Simpan</button></form>`),
-  suaraBorang: () => helai('Suara dan bunyi', `<form data-f="suara">${pilihan('Suara', 'suara', [['', 'Automatik (Bahasa Melayu jika ada)'], ...suaraAda().map(v => [v.voiceURI, `${v.name} (${v.lang})`])], T().suara || '')}${pilihan('Bunyi bip', 'bunyi', [['bip', 'Bip'], ['digital', 'Digital'], ['loceng', 'Loceng']], T().bunyi || 'bip')}
+  suaraBorang: () => helai('Suara dan bunyi', `<form data-f="suara">${pilihan('Suara', 'suara', [['', 'Automatik (Bahasa Melayu jika ada)'], ...suaraAda().map(v => [v.voiceURI, `${v.name} (${v.lang})`])], T().suara || '')}${pilihan('Bunyi bip', 'bunyi', [['bip', 'Bip'], ['digital', 'Digital'], ['loceng', 'Loceng']], T().bunyi || 'bip')}${pilihan('Bip ikut gerakan senaman', 'rentak', [['', 'Biasa'], ['perlahan', 'Perlahan'], ['laju', 'Laju'], ['tutup', 'Tutup']], T().rentak || '')}
       ${suis('Bip sahaja, tanpa suara', 'tanpaSuara', T().tanpaSuara)}${suis('Senyap sepenuhnya', 'senyap', T().senyap)}<button type="button" class="btn penuh" style="margin:8px 0" data-a="cubaSuara">Cuba bunyi</button><button class="btn utama penuh">Simpan</button></form>`),
   cubaSuara(_, __, el) {
     const lama = { ...T() };

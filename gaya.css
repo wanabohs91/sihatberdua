@@ -302,3 +302,9 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
 .kumptik li:last-child { border-bottom: 0; }
 /* Kalori pada setiap menu */
 .kal { display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 700; color: var(--teks); background: var(--garis); border-radius: 6px; padding: 1px 7px; margin-right: 4px; }
+/* Senaman berjalan: masa, animasi dan bilangan ulangan */
+.pemasa.kerja .besar:not(.panjang) { font-size: min(32vw, 20vh); }
+.pemasa.kerja .bayang { max-height: 30vh; }
+.pemasa .ulangan { font-size: 1.05rem; } .pemasa .ulangan b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.pemasa .kawal.dua { grid-template-columns: 1fr 1fr; margin-top: 8px; } .pemasa .kawal.dua button { min-height: 46px; }
+@media (orientation: landscape) and (max-height: 500px) { .pemasa.kerja .besar:not(.panjang) { font-size: 20vh; } .pemasa.kerja .bayang { max-height: 26vh; } }
