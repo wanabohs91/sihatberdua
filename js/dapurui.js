@@ -132,7 +132,7 @@ export function pasang(alat, mkn) {
     async dpBeli(d, f) { const n = await R.tambahBeli(d.nama, d.banyak); if (!n) return; f.reset(); f.elements.nama.focus(); lepasBeli(); toast(n > 1 ? `${n} barang ditambah` : 'Ditambah'); },
     async dpBeliUbah(d, f) { await R.ubahBeli(f.dataset.id, d.nama, d.banyak); aksi.tutup(); lepasBeli(); toast('Disimpan'); },
     async dpHad(d) { await P.simpanTetapan({ bajet: d.bajet || 0 }); aksi.tutup(); lukisBajet(); toast('Disimpan'); },
-    async dpResit(d, f) { if (d.tarikh > iso()) throw new Error('Tarikh belum sampai.'); await D.simpan({ id: f.dataset.id, jenis: 'BELANJA', pemilik: 'berdua', tarikh: d.tarikh, data: { jenis: 'resit', nama: 'Resit', kedai: d.kedai.trim(), rm: Math.round(d.rm * 100) / 100, guna: d.guna, nota: d.nota.trim() } }); bulan = d.tarikh.slice(0, 7); aksi.tutup(); lukisBajet(); toast('Disimpan'); },
+    async dpResit(d, f) { if (d.tarikh > iso()) throw new Error('Tarikh belum sampai.'); await D.simpan({ id: f.dataset.id, jenis: 'BELANJA', pemilik: 'berdua', tarikh: d.tarikh, data: { ...D.rekod.get(f.dataset.id)?.data, jenis: 'resit', nama: 'Resit', kedai: d.kedai.trim(), rm: Math.round(d.rm * 100) / 100, guna: d.guna, nota: d.nota.trim() } }); bulan = d.tarikh.slice(0, 7); aksi.tutup(); lukisBajet(); toast('Disimpan'); },
     async dpHarga(d, f) { const b = BAHAN[f.dataset.n]; await R.simpanHarga(f.dataset.n, d.rm ? d.rm / R.satuan(b)[1] : 0); M.semua(); aksi.tutup(); lukisHarga(); segar(); toast('Kos menu dikira semula'); },
     async dpAsas(d) { await R.tambahAsas(d.nama.trim()); lukisAsas(); }
   });

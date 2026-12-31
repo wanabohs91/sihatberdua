@@ -12,6 +12,7 @@ import m8 from './menu8.js';
 import m9 from './menu9.js';
 import m10 from './menu10.js';
 import m11 from './menu11.js';
+import m12 from './menu12.js';
 
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 export const WAKTU = { S: 'Sarapan', T: 'Tengah hari', P: 'Petang', M: 'Malam', W: 'Weekend' };
@@ -19,8 +20,8 @@ export const PROTEIN = { ayam: 'Ayam', daging: 'Daging', kambing: 'Kambing', ika
 export const NEGARA = ['Malaysia', 'Thai', 'Indonesia', 'Arab', 'Western', 'Chinese', 'Indian', 'Korea', 'Japan'];
 export const NEGERI = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'Wilayah Persekutuan'];
 export const CARA = { grill: 'Grill', bakar: 'Bakar', goreng: 'Goreng', airfryer: 'Air fryer', oven: 'Oven', rebus: 'Rebus', kuah: 'Berkuah', steam: 'Steam', tumis: 'Tumis', mentah: 'Tanpa masak' };
-export const KATEGORI = { lauk: 'Lauk', nasi: 'Nasi dan mi', pasta: 'Pasta dan burger', sayur: 'Sayur', sarapan: 'Sarapan', snek: 'Snek', salad: 'Salad', minuman: 'Minuman' };
-export const TAMBAHAN = { tk: 'Tanpa karbo', k400: 'Bawah 400 kcal', rm10: 'Bawah RM10', cepat: '15 minit', protein: 'Tinggi protein', serat: 'Tinggi serat', tanpasantan: 'Tanpa santan', bekal: 'Bekal', prep: 'Meal prep', 1: 'Satu periuk', rc: 'Rice cooker', mw: 'Microwave', bbq: 'BBQ', nc: 'Nasi campur', sup: 'Sup', pm: 'Pencuci mulut kurang gula', sambal: 'Sambal' };
+export const KATEGORI = { lauk: 'Lauk', nasi: 'Nasi dan mi', pasta: 'Pasta dan burger', sayur: 'Sayur', sarapan: 'Sarapan', snek: 'Snek', salad: 'Salad', minuman: 'Minuman', sos: 'Sambal dan sos' };
+export const TAMBAHAN = { tk: 'Tanpa karbo', k400: 'Bawah 400 kcal', rm10: 'Bawah RM10', cepat: '15 minit', protein: 'Tinggi protein', serat: 'Tinggi serat', tanpasantan: 'Tanpa santan', bekal: 'Bekal', prep: 'Meal prep', 1: 'Satu periuk', rc: 'Rice cooker', mw: 'Microwave', bbq: 'BBQ', nc: 'Nasi campur', sup: 'Sup', pm: 'Pencuci mulut kurang gula', sambal: 'Sambal', sejuk: 'Minuman sejuk' };
 /** Hidangan utama tengah hari dan malam. Nasi dan pasta sudah lengkap, jadi nasi tidak ditambah lagi. */
 export const UTAMA = ['lauk', 'nasi', 'pasta'];
 // Sumber karbo utama. Tanpa karbo bermaksud tiada satu pun daripada ini.
@@ -59,12 +60,12 @@ export function lengkap(r) {
 
 export const pecahBahan = x => { const i = x.lastIndexOf(' '); return [x.slice(0, i), +x.slice(i + 1)]; };
 let kat = '';
-export const ASAS = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11].flatMap(t => t.trim().split('\n')).flatMap(b => {
+export const ASAS = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12].flatMap(t => t.trim().split('\n')).flatMap(b => {
   if (b[0] === '#') { kat = b.slice(1); return []; }
   const [nama, p, n, w, cara, minit, sukar, tag, bahan, langkah] = b.split(';'), [negara, negeri = ''] = n.split('/');
   const prot = p || (kat === 'sayur' ? 'tanpa' : kat);
   return [lengkap({ id: slug(nama), nama, kat: LAUK.includes(kat) ? 'lauk' : kat, protein: prot === 'udang' ? 'seafood' : prot, negara, negeri, waktu: w, cara: [...cara.split('+'), ...(/goreng|tempura/i.test(nama) && cara === 'tumis' ? ['goreng'] : [])], minit: +minit, sukar: +sukar,
-    tag: tag ? tag.split(' ') : [], orang: 2, bahan: bahan.split(',').map(pecahBahan), langkah: langkah.split(/(?<=\.) (?=[A-Z])/) })];
+    tag: tag ? tag.trim().split(' ') : [], orang: kat === 'sos' ? 8 : 2, bahan: bahan.split(',').map(pecahBahan), langkah: langkah.split(/(?<=\.) (?=[A-Z])/) })];
 });
 
 /** Baca bahan bebas: "dada ayam 400 g; kicap manis 2 sudu besar" (baris atau ;). */
@@ -132,7 +133,7 @@ export function kenaAlahan(r, teks) {
   if (Object.keys(KATA).some(a => KATA[a].test(t) && r.bahan.some(([b]) => !BAHAN[b] && SOROK[a].test(b)))) return true;
   return t.split(/[,;/]+|\bdan\b/).map(x => x.trim()).filter(x => x.length > 2).some(x => r.bahan.some(([b]) => b.includes(x)));
 }
-const UJI = { kat: (r, v) => r.kat === v, waktu: (r, v) => r.waktu.includes(v), protein: (r, v) => r.protein === v, negara: (r, v) => r.negara === v, negeri: (r, v) => r.negeri === v, cara: (r, v) => r.cara.includes(v) };
+const UJI = { utama: r => UTAMA.includes(r.kat), kat: (r, v) => r.kat === v, waktu: (r, v) => r.waktu.includes(v), protein: (r, v) => r.protein === v, negara: (r, v) => r.negara === v, negeri: (r, v) => r.negeri === v, cara: (r, v) => r.cara.includes(v) };
 /** f: { kat, waktu, protein, negara, negeri, cara, tag:[], cari, fav, sorok, alahan }. siapa untuk Favourite. */
 export function tapis(f, siapa) {
   const lain = siapa === 'a' ? 'b' : 'a', q = (f.cari || '').toLowerCase().trim();

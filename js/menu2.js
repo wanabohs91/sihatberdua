@@ -123,19 +123,19 @@ Salad buah yogurt;tanpa;Western;PS;mentah;8;1;pm;epal 0.5,mangga 100,strawberi 8
 Salad tembikai feta;tanpa;Western;PT;mentah;8;1;;tembikai 350,keju feta 50,daun pudina 8,limau nipis 0.5,minyak zaitun 0.5,lada hitam 0.25;Potong tembikai. Tabur feta dan pudina. Perah limau, titis minyak dan tabur lada.
 Salad epal kobis;tanpa;Western;TP;mentah;12;1;bekal;epal 1,kobis 150,kobis ungu 60,lobak merah 60,yogurt 60,mayonis rendah lemak 0.5,lemon 0.5,lada hitam 0.25;Hiris halus kobis, lobak dan epal. Campur yogurt, mayonis, lemon dan lada. Gaul dan sejukkan 15 minit.
 #minuman
-Air limau pudina;tanpa;Arab;PTMS;mentah;5;1;;limau nipis 2,daun pudina 8,madu 0.5;Perah limau ke dalam 600 ml air sejuk. Ketuk pudina dan masukkan. Larutkan madu dahulu dengan sedikit air suam.
+Air limau pudina;tanpa;Arab;PTMS;mentah;5;1;sejuk ;limau nipis 2,daun pudina 8,madu 0.5;Perah limau ke dalam 600 ml air sejuk. Ketuk pudina dan masukkan. Larutkan madu dahulu dengan sedikit air suam.
 Air barli kurang gula;tanpa;Malaysia;PT;rebus;40;1;prep;barli 40,daun pandan 2,gula 3;Bilas barli. Rebus dengan 1.2 liter air dan pandan 35 minit. Masukkan gula sedikit. Minum bersama barlinya untuk serat.
 Teh halia serai;tanpa;Malaysia;SMP;rebus;12;1;;halia 5,serai 2,madu 1;Ketuk halia dan serai. Rebus dengan 600 ml air 10 minit. Tapis dan masukkan madu semasa suam.
-Air selasih limau;tanpa;Malaysia;PT;mentah;10;1;;biji selasih 2,limau nipis 1.5,madu 1;Rendam selasih dalam air suam 5 minit. Campur 600 ml air sejuk, limau dan madu. Masukkan selasih.
+Air selasih limau;tanpa;Malaysia;PT;mentah;10;1;sejuk ;biji selasih 2,limau nipis 1.5,madu 1;Rendam selasih dalam air suam 5 minit. Campur 600 ml air sejuk, limau dan madu. Masukkan selasih.
 Teh hijau lemon;tanpa;Japan;PT;rebus;6;1;;teh hijau 2,lemon 0.5;Rendam teh dalam 500 ml air 80°C selama 2 minit. Tapis. Masukkan hirisan lemon, minum panas atau sejuk.
-Smoothie bayam pisang;tanpa;Western;SP;mentah;5;1;;bayam 60,pisang 1.5,susu rendah lemak 300,biji chia 1;Basuh bayam. Kisar semua bahan dengan ais hingga licin. Minum segera.
-Smoothie beri yogurt;tanpa;Western;SP;mentah;5;1;;strawberi 150,yogurt 200,susu rendah lemak 150,oat 20;Kisar semua bahan hingga licin. Tambah ais jika mahu lebih sejuk.
-Jus tembikai pudina;tanpa;Malaysia;PT;mentah;5;1;;tembikai 450,daun pudina 5,limau nipis 0.5;Kisar tembikai dan pudina. Perah limau. Jangan tapis supaya seratnya kekal.
-Air asam boi limau;tanpa;Malaysia;PT;mentah;6;1;;limau kasturi 6,asam boi 2,gula 2;Rendam asam boi dalam sedikit air suam. Masukkan 600 ml air sejuk, jus limau dan gula. Kurangkan jika menjaga tekanan darah kerana asam boi masin.
+Smoothie bayam pisang;tanpa;Western;SP;mentah;5;1;sejuk ;bayam 60,pisang 1.5,susu rendah lemak 300,biji chia 1;Basuh bayam. Kisar semua bahan dengan ais hingga licin. Minum segera.
+Smoothie beri yogurt;tanpa;Western;SP;mentah;5;1;sejuk ;strawberi 150,yogurt 200,susu rendah lemak 150,oat 20;Kisar semua bahan hingga licin. Tambah ais jika mahu lebih sejuk.
+Jus tembikai pudina;tanpa;Malaysia;PT;mentah;5;1;sejuk ;tembikai 450,daun pudina 5,limau nipis 0.5;Kisar tembikai dan pudina. Perah limau. Jangan tapis supaya seratnya kekal.
+Air asam boi limau;tanpa;Malaysia;PT;mentah;6;1;sejuk ;limau kasturi 6,asam boi 2,gula 2;Rendam asam boi dalam sedikit air suam. Masukkan 600 ml air sejuk, jus limau dan gula. Kurangkan jika menjaga tekanan darah kerana asam boi masin.
 Kopi susu rendah lemak;tanpa;Malaysia;S;rebus;5;1;;kopi 2,susu rendah lemak 300;Bancuh kopi dengan 150 ml air panas. Panaskan susu dan tuang. Cuba tanpa gula dahulu.
 Teh tarik kurang manis;tanpa;Malaysia;SP;rebus;8;1;;teh 3,susu rendah lemak 200,gula 2;Rebus teh dengan 300 ml air 4 minit. Tapis dan masukkan susu serta gula. Tarik beberapa kali hingga berbuih.
 Koko panas;tanpa;Western;PM;rebus;6;1;;serbuk koko 2,susu rendah lemak 400,madu 0.5;Bancuh koko dengan sedikit susu hingga licin. Panaskan bersama baki susu. Masukkan madu.
-Air kelapa limau;tanpa;Malaysia;PT;mentah;3;1;;air kelapa 500,limau kasturi 2;Campur air kelapa dengan jus limau. Hidang sejuk tanpa gula.
-Lassi mangga;tanpa;Indian;PT;mentah;5;1;;mangga 180,yogurt 200,buah pelaga 1;Kisar mangga, yogurt, 150 ml air dan sedikit serbuk pelaga. Hidang sejuk tanpa gula.
-Air infusi timun lemon;tanpa;Western;SPTM;mentah;5;1;bekal;timun 100,lemon 0.5,daun pudina 5;Hiris timun dan lemon. Masukkan ke dalam 1 liter air bersama pudina. Sejukkan sejam dan habiskan pada hari yang sama.
+Air kelapa limau;tanpa;Malaysia;PT;mentah;3;1;sejuk ;air kelapa 500,limau kasturi 2;Campur air kelapa dengan jus limau. Hidang sejuk tanpa gula.
+Lassi mangga;tanpa;Indian;PT;mentah;5;1;sejuk ;mangga 180,yogurt 200,buah pelaga 1;Kisar mangga, yogurt, 150 ml air dan sedikit serbuk pelaga. Hidang sejuk tanpa gula.
+Air infusi timun lemon;tanpa;Western;SPTM;mentah;5;1;sejuk bekal;timun 100,lemon 0.5,daun pudina 5;Hiris timun dan lemon. Masukkan ke dalam 1 liter air bersama pudina. Sejukkan sejam dan habiskan pada hari yang sama.
 `;
