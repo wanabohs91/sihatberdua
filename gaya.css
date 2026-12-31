@@ -145,7 +145,7 @@ legend { font-size: .87rem; font-weight: 600; margin-bottom: 6px; }
 .pemasa .kawal button { background: #ffffff26; border-radius: 16px; min-height: 60px; font-weight: 700; font-size: .87rem; color: #fff; }
 .pemasa .kawal .jeda { background: #fff; color: #131a2e; }
 .pemasa ul { list-style: none; padding: 0; font-size: 1.05rem; }
-.bayang { background: #fff; border-radius: 20px; width: 100%; max-width: 420px; max-height: 46vh; }
+.bayang { background: #fbf9f3; border-radius: 20px; width: 100%; max-width: 420px; max-height: 46vh; }
 .bayang path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .bayang .dekat { stroke: #111; } .bayang .jauh { stroke: #555; } .bayang .kepala { fill: #111; }
 .bayang .lantai { stroke: #ccc; stroke-width: 3; } .bayang .kerusi { stroke: #999; stroke-width: 6; }

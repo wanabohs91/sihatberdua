@@ -21,6 +21,7 @@ import { pasang as pasangDapur } from './dapurui.js';
 import { pasang as pasangIbadah } from './ibadahui.js';
 import { pasang as pasangSihat } from './sihatui.js';
 import { pasang as pasangKalis } from './kalisui.js';
+import { pasang as pasangHiit } from './hiitui.js';
 import { pasang as pasangEkstra } from './ekstraui.js';
 import { pasang as pasangFoto } from './foto.js';
 import { pasang as pasangAI } from './menuai.js';
@@ -202,7 +203,7 @@ const HAL = {
     const s = saya(), bil = D.senarai('SENAMAN', s).length, fav = D.senarai('KEGEMARAN', s), b = (v, i, t, n) => ({ a: 'sub', v, i, t, n });
     return `${rmd.senaman()}${eks.hujan()}<section class="hero" style="margin-bottom:16px"><h2>Mula cepat</h2><p>Pilih masa. Apps susun senaman untuk anda.</p><div class="masa5">${[5, 10, 20, 30, 45].map(m => `<button data-a="auto" data-v="${m}"><b>${m}</b>minit</button>`).join('')}</div></section>
       ${fav.length ? `<h2>Kegemaran</h2><ul class="senarai kumptik">${fav.map(r => `<li><button class="isi" data-a="bukaFav" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${r.data.item.length} senaman</small></button><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam ${h(r.data.nama)}">✕</button></li>`).join('')}</ul>` : ''}
-      ${kump('Bersenam', [{ a: 'klBuka', i: 'trofi', t: 'Cabaran Kalistenik', n: kls.nota() }, b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }, { a: 'ekBelakang', i: 'denyut', t: 'Sakit belakang', n: 'Regangan dan penguat pinggang' }, { a: 'ekHujan', i: 'cuaca', t: 'Senaman hari hujan', n: 'Di dalam rumah, ada pilihan senyap' }, { a: 'ekRumah', i: 'cek', t: 'Kerja rumah', n: 'Mop, berkebun dan lain-lain dikira juga' }])}
+      ${kump('Bersenam', [{ a: 'klBuka', i: 'trofi', t: 'Cabaran Kalistenik', n: kls.nota() }, { a: 'hiBuka', i: 'kilat', t: 'HIIT', n: 'Sesi siap 10, 15 dan 20 minit' }, b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }, { a: 'ekBelakang', i: 'denyut', t: 'Sakit belakang', n: 'Regangan dan penguat pinggang' }, { a: 'ekHujan', i: 'cuaca', t: 'Senaman hari hujan', n: 'Di dalam rumah, ada pilihan senyap' }, { a: 'ekRumah', i: 'cek', t: 'Kerja rumah', n: 'Mop, berkebun dan lain-lain dikira juga' }])}
       ${kump('Semak', [b('rekod', 'rekod', 'Rekod senaman', bil ? `${bil} sesi disimpan` : 'Belum ada sesi'), { a: 'ujianBuka', i: 'ukur', t: 'Ujian bulanan', n: 'Banding dengan diri sendiri' }])}`;
   },
 
@@ -894,6 +895,7 @@ pasangFoto(alatPapar);
 const ibd = pasangIbadah(alatPapar, mkn);
 const sht = pasangSihat(alatPapar, mkn);
 const kls = pasangKalis(alatPapar, p => mulaSesiSenaman(p));
+pasangHiit(alatPapar, p => mulaSesiSenaman(p));
 const eks = pasangEkstra(alatPapar, mkn, { bina: x => bukaBina(x), semula: () => { if (bina?.auto) paparBina(); } });
 rmd.sambung({ ...ibd, qada: mkn.qada });
 const bdn = pasangBadan(alatPapar);
