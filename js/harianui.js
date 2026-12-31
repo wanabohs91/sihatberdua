@@ -1,0 +1,78 @@
+// Paparan Rumah dan harian.
+import * as D from './data.js';
+import * as K from './kira.js';
+import * as E from './berdua.js';
+import * as H from './harian.js';
+import * as F from './foto.js';
+import { kump } from './susun.js';
+
+const { iso, no, tarikhPapar } = K, rm = x => `RM${(+x).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export function pasang(alat, mkn) {
+  const { aksi, borang, helai, h, saya, dia, nama, cip, medan, nombor, pilihan, toast, $, lukis } = alat, { isi } = mkn;
+  const papan = { hrs: lukisSimpan, hrb: lukisBalik, hrc: lukisCukai, hrm: lukisMakan, hrk: lukisKuiz }, segar = () => { for (const [id, f] of Object.entries(papan)) if ($('#' + id) && !(id === 'hrk' && kz.mula)) f(); };
+  const siap = t => { aksi.tutup(); segar(); lukis(); toast(t || 'Disimpan'); }, bintang = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  let q = '', thn = 0, siapa = '', kz = {};
+
+  function lukisSimpan() { const s = H.barang(q); isi('hrs', `<ul class="senarai">${s.map(r => `<li><button class="isi" data-a="hrSimpanBaru" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${h(r.data.tempat)}${r.data.nota ? `. ${h(r.data.nota)}` : ''}</small></button></li>`).join('') || `<li class="kosong">${q ? 'Tiada barang itu.' : 'Contoh: pam angin, di bawah tangga.'}</li>`}</ul>`); }
+  function lukisBalik() {
+    const s = H.semak(), n = s.filter(x => x.s).length;
+    isi('hrb', `<p><b>${n}</b> daripada ${s.length} siap</p><div class="takat"><i style="width:${s.length ? n / s.length * 100 : 0}%"></i></div>${Object.keys(H.SEMAK).map(k => `<h2>${k}</h2><ul class="senarai">${s.map((x, i) => x.k !== k ? '' : `<li><button class="tik" role="checkbox" aria-checked="${x.s}" data-a="hrSemakTik" data-i="${i}" aria-label="${h(x.n)}"></button><div class="isi ${x.s ? 'redup' : ''}">${h(x.n)}</div><button class="ikonbtn" data-a="hrSemakBuang" data-i="${i}" aria-label="Buang ${h(x.n)}">✕</button></li>`).join('')}</ul>`).join('')}
+      <button class="btn penuh" style="margin-top:14px" data-a="hrSemakKosong">Mula semula untuk perjalanan baharu</button>`);
+  }
+  function lukisCukai() {
+    const r = H.resit(siapa, thn), j = H.jumlah(siapa, thn);
+    isi('hrc', `<div class="baris jarak"><button class="btn kecil" data-a="hrTahun" data-v="-1" aria-label="Tahun sebelum">‹</button><b>Tahun ${thn}</b><button class="btn kecil" data-a="hrTahun" data-v="1" aria-label="Tahun seterusnya" ${thn >= +iso().slice(0, 4) ? 'disabled' : ''}>›</button></div>
+      <div style="margin:12px 0">${cip('hrSiapa', ['a', 'b'].map(x => [x, nama(x)]), siapa, 'balut')}</div><button class="btn utama penuh" data-a="hrResit">Tambah resit</button>
+      ${j.length ? `<h2>Jumlah ikut kategori</h2><div class="kad">${j.map(x => `<div class="baris jarak"><span>${x.n}</span><b>${rm(x.j)}</b></div>${x.had ? `<div class="takat"><i class="${x.lebih ? 'lebih' : ''}" style="width:${Math.min(100, x.j / x.had * 100)}%"></i></div><p class="redup">${x.lebih ? `Melebihi had ${rm(x.had)}` : `Baki had ${rm(x.had - x.j)}`}</p>` : '<p class="redup">Tiada had dikira</p>'}`).join('')}</div>` : ''}
+      <h2>Resit${r.length ? ` (${r.length})` : ''}</h2><ul class="senarai">${r.map(x => `<li><span class="resitkecil" data-id="${x.id}"></span><button class="isi" data-a="hrResit" data-v="${x.id}"><b>${h(x.data.kedai)}</b><small>${tarikhPapar(x.tarikh)}. ${H.KATEGORI[x.data.kat][0]}</small></button><b>${rm(x.data.rm)}</b></li>`).join('') || '<li class="kosong">Belum ada resit untuk tahun ini.</li>'}</ul>
+      ${r.length ? '<div class="baris" style="margin-top:14px"><button class="btn penuh" data-a="hrGambarSemua">Simpan semua gambar</button><button class="btn penuh" data-a="hrRingkas">Salin ringkasan</button></div>' : ''}
+      <p class="redup" style="margin-top:12px">Gambar ada dalam telefon ini sahaja. Simpan salinan ke Google Drive atau galeri, kerana resit perlu disimpan 7 tahun. Had ialah rujukan bagi tahun ${H.HAD_TAHUN}${thn !== H.HAD_TAHUN ? `, jadi had ${thn} mungkin berbeza` : ''}. Semak dengan LHDN sebelum menuntut.</p>`);
+    document.querySelectorAll('.resitkecil').forEach(async e => { const b = await F.dapat('cukai-' + e.dataset.id).catch(() => null); if (!e.isConnected) return; if (!b) { e.textContent = siapa === saya() ? 'Tiada gambar' : 'Telefon lain'; return; } const i = new Image(); i.alt = 'Gambar resit'; i.src = URL.createObjectURL(b); i.onload = () => URL.revokeObjectURL(i.src); e.replaceChildren(i); });
+  }
+  function lukisMakan() {
+    const s = H.makan(), nak = s.filter(r => !r.data.pergi), sudah = s.filter(r => r.data.pergi).sort((a, b) => b.data.pergi.localeCompare(a.data.pergi));
+    const baris = r => `<li><button class="isi" data-a="hrMakanBaru" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${[r.data.pergi && `${tarikhPapar(r.data.pergi)}${r.data.bintang ? ` ${bintang(r.data.bintang)}` : ''}`, r.data.kawasan, r.data.nota].filter(Boolean).map(h).join('. ')}</small></button>${r.data.pergi ? '' : `<button class="btn kecil" data-a="hrPergi" data-v="${r.id}">Sudah pergi</button>`}</li>`;
+    isi('hrm', `<div class="baris"><button class="btn utama penuh" data-a="hrMakanBaru">Tambah tempat</button>${nak.length > 1 ? '<button class="btn penuh" data-a="hrRawak">Pilihkan satu</button>' : ''}</div><h2>Nak cuba${nak.length ? ` (${nak.length})` : ''}</h2><ul class="senarai">${nak.map(baris).join('') || '<li class="kosong">Nampak tempat makan menarik? Simpan di sini.</li>'}</ul>${sudah.length ? `<h2>Sudah pergi (${sudah.length})</h2><ul class="senarai">${sudah.map(baris).join('')}</ul>` : ''}`);
+  }
+  function lukisKuiz() {
+    const s = saya(), d = dia(), n = H.kini(s), ok = H.selesai(), tunggu = n > 1 && !H.jawapan(n - 1, d);
+    if (kz.mula) return isi('hrk', `<p class="redup">Pusingan ${kz.n}. Pilih jawapan awak, kemudian teka jawapan ${h(nama(d))}.</p>${H.soalan(kz.n).map(([t, ...p], i) => `<div class="kad"><h3>${i + 1}. ${t}</h3><p class="label">Saya</p>${cip('hrJawab', p.map((x, k) => [`s-${i}-${k}`, x]), `s-${i}-${kz.sendiri[i]}`, 'balut')}<p class="label">${h(nama(d))}</p>${cip('hrJawab', p.map((x, k) => [`t-${i}-${k}`, x]), `t-${i}-${kz.teka[i]}`, 'balut')}</div>`).join('')}<button class="btn utama penuh" data-a="hrHantar">Hantar jawapan</button>`);
+    if (kz.lihat) { const n = kz.lihat, x = H.jawapan(n, s), y = H.jawapan(n, d); return isi('hrk', `<div class="angka" style="grid-template-columns:1fr 1fr"><div><b>${H.markah(n, s)} / 5</b><span>${h(nama(s))} teka betul</span></div><div><b>${H.markah(n, d)} / 5</b><span>${h(nama(d))} teka betul</span></div></div>${H.soalan(n).map(([t, ...p], i) => `<div class="kad"><h3>${t}</h3><p>${h(nama(s))}: <b>${p[x.sendiri[i]]}</b> ${y.teka[i] === x.sendiri[i] ? '✓' : `<span class="redup">(diteka ${p[y.teka[i]]})</span>`}</p><p>${h(nama(d))}: <b>${p[y.sendiri[i]]}</b> ${x.teka[i] === y.sendiri[i] ? '✓' : `<span class="redup">(awak teka ${p[x.teka[i]]})</span>`}</p></div>`).join('')}<button class="btn penuh" data-a="hrKuizBalik">Kembali</button>`); }
+    const jum = o => ok.reduce((a, n) => a + H.markah(n, o), 0);
+    isi('hrk', `<p>Lima soalan setiap pusingan. Jawab tentang diri sendiri, dan teka jawapan pasangan. Keputusan keluar bila kedua-duanya siap.</p>${ok.length ? `<div class="angka" style="grid-template-columns:1fr 1fr;margin-top:12px"><div><b>${jum(s)}</b><span>${h(nama(s))} teka betul</span></div><div><b>${jum(d)}</b><span>${h(nama(d))} teka betul</span></div></div>` : ''}
+      ${tunggu ? `<div class="kad" style="margin-top:12px"><p>Menunggu ${h(nama(d))} jawab pusingan ${n - 1}.</p></div>` : ''}<button class="btn utama penuh" style="margin:14px 0" data-a="hrKuizMula">Jawab pusingan ${n}</button>
+      ${ok.length ? `<h2>Keputusan</h2><ul class="senarai">${ok.map(n => `<li><button class="isi" data-a="hrKuizLihat" data-v="${n}"><b>Pusingan ${n}</b><small>${h(nama(s))} ${H.markah(n, s)}, ${h(nama(d))} ${H.markah(n, d)}</small></button></li>`).join('')}</ul>` : ''}`);
+  }
+
+  const lama = mkn.berduaTambahan; mkn.berduaTambahan = () => (lama?.() || '') + kump('', [{ a: 'hrMakan', i: 'garfu', t: 'Tempat makan nak cuba' }, { a: 'hrKuiz', i: 'bintang', t: 'Kuiz berdua', n: 'Sejauh mana kenal pasangan' }]);
+  const buka = (t, id, f, atas = '') => { helai(t, `${atas}<div id="${id}"></div>`); f(); };
+  Object.assign(aksi, {
+    hrBuka: () => helai('Rumah dan harian', kump('', [{ a: 'hrCukai', i: 'kad', t: 'Resit cukai', n: 'Gambar resit dan jumlah untuk pelepasan' }, { a: 'hrSimpan', i: 'kunci', t: 'Simpan di mana', n: 'Cari barang yang jarang guna' }, { a: 'hrBalik', i: 'cek', t: 'Semak balik kampung', n: 'Kereta, rumah dan beg' }, { a: 'hrMakan', i: 'garfu', t: 'Tempat makan nak cuba', n: 'Dikongsi berdua' }, { a: 'hrKuiz', i: 'berdua', t: 'Kuiz berdua', n: 'Sejauh mana kenal pasangan' }])),
+    hrSimpan: () => { q = ''; buka('Simpan di mana', 'hrs', lukisSimpan, '<button class="btn utama penuh" data-a="hrSimpanBaru">Tambah barang</button><input type="search" data-c="hrCari" placeholder="Cari barang atau tempat" aria-label="Cari barang atau tempat" style="margin:12px 0 6px">'); },
+    hrSimpanBaru(v) { const d = v ? D.rekod.get(v).data : {}, id = v || D.idBaru(); helai(v ? 'Ubah barang' : 'Tambah barang', `<form data-f="hrSimpan" data-id="${id}">${medan('Barang', 'nama', d.nama, 'required maxlength="60"')}${medan('Disimpan di mana', 'tempat', d.tempat, 'required maxlength="100" placeholder="Contoh: laci bawah TV"')}${medan('Nota (jika perlu)', 'nota', d.nota, 'maxlength="150"')}${F.kotak('simpan-' + id, 'Tambah gambar tempat')}<p class="redup" style="margin-bottom:12px">Senarai dikongsi berdua. Gambar kekal dalam telefon ini.</p><button class="btn utama penuh">Simpan</button></form>${v ? `<button class="teksbtn bahaya" data-a="hrPadam" data-v="${v}" data-g="simpan-${v}">Padam</button>` : ''}`); },
+    async hrPadam(v, d) { if (!confirm('Padam? Tindakan ini tidak boleh dibatalkan.')) return; await D.padam(v); if (d.g) await F.buang(d.g).catch(() => {}); siap('Dipadam'); },
+    hrBalik: () => buka('Semak balik kampung', 'hrb', lukisBalik, `<form data-f="hrSemak">${pilihan('Bahagian', 'k', Object.keys(H.SEMAK).map(k => [k, k]), 'Beg')}<div class="baris" style="align-items:end"><div class="isi">${medan('Tambah perkara', 'n', '', 'required maxlength="60" autocomplete="off"')}</div><button class="btn biru" style="margin-bottom:12px">Tambah</button></div><p class="ralat"></p></form>`),
+    hrSemakTik: (_, d) => H.tikSemak(+d.i).then(lukisBalik), hrSemakBuang: (_, d) => H.buangSemak(+d.i).then(lukisBalik), async hrSemakKosong() { if (!confirm('Buang semua tanda dan mula semula?')) return; await H.kosongSemak(); lukisBalik(); },
+    hrCukai: () => { thn = +iso().slice(0, 4); siapa = saya(); if (iso().slice(5, 7) < '07' && !H.resit(siapa, thn).length) thn--; buka('Resit cukai', 'hrc', lukisCukai); }, hrTahun: v => { thn += +v; lukisCukai(); }, hrSiapa: v => { siapa = v; lukisCukai(); },
+    hrResit(v) { const r = v && D.rekod.get(v), d = r?.data || {}, id = v || D.idBaru(), t = r?.tarikh || (thn === +iso().slice(0, 4) ? iso() : ""); helai(r ? 'Ubah resit' : 'Tambah resit', `<form data-f="hrResit" data-id="${id}" data-s="${r?.pemilik || siapa}">${F.kotak('cukai-' + id, 'Ambil gambar resit')}${medan('Kedai atau perkara', 'kedai', d.kedai, 'required maxlength="60"')}<div class="dua">${nombor('Jumlah (RM)', 'rm', d.rm, 'min="0.01" max="1000000" step="0.01" required')}${medan('Tarikh resit', 'tarikh', t, `type="date" max="${iso()}" required`)}</div>${pilihan('Kategori', 'kat', Object.entries(H.KATEGORI).map(([k, x]) => [k, x[0]]), d.kat || 'gaya')}<p class="redup" id="hrkat" style="margin:-6px 0 12px">${H.KATEGORI[d.kat || 'gaya'][2]}</p>${medan('Nota (jika perlu)', 'nota', d.nota, 'maxlength="120"')}<p class="ralat"></p><button class="btn utama penuh">Simpan</button></form>${r ? `<button class="teksbtn bahaya" data-a="hrPadam" data-v="${v}" data-g="cukai-${v}">Padam resit</button>` : ''}`); },
+    async hrGambarSemua(_, __, b) { b.disabled = true; const f = []; for (const r of H.resit(siapa, thn)) { const g = await F.dapat('cukai-' + r.id).catch(() => null); if (g) f.push(new File([g], H.namaFail(r), { type: 'image/jpeg' })); } b.disabled = false; if (!f.length) return toast('Tiada gambar dalam telefon ini'); toast(await F.hantar(f)); },
+    async hrRingkas() { try { await navigator.clipboard.writeText(H.teksRingkas(siapa, thn, nama(siapa))); toast('Ringkasan disalin'); } catch { toast('Tidak dapat menyalin'); } },
+    hrMakan: () => buka('Tempat makan', 'hrm', lukisMakan), hrRawak: () => { const s = H.makan().filter(r => !r.data.pergi); toast(`Jom ke ${s[Math.floor(Math.random() * s.length)].data.nama}`); },
+    hrMakanBaru(v) { const d = v ? D.rekod.get(v).data : {}; helai(v ? 'Ubah tempat' : 'Tambah tempat', `<form data-f="hrMakan" data-id="${v || ''}">${medan('Nama tempat', 'nama', d.nama, 'required maxlength="80"')}${medan('Kawasan', 'kawasan', d.kawasan, 'maxlength="60"')}${medan('Nak cuba apa', 'nota', d.nota, 'maxlength="150"')}<button class="btn utama penuh">Simpan</button></form>${v ? `${d.pergi ? `<button class="btn penuh" style="margin-top:10px" data-a="hrBelum" data-v="${v}">Pindah semula ke nak cuba</button>` : ''}<button class="teksbtn bahaya" data-a="hrPadam" data-v="${v}">Padam</button>` : ''}`); },
+    hrPergi: v => helai('Macam mana tempat itu?', `<form data-f="hrPergi" data-id="${v}">${medan('Tarikh', 'pergi', iso(), `type="date" max="${iso()}" required`)}${pilihan('Bintang', 'bintang', [5, 4, 3, 2, 1].map(n => [n, bintang(n)]), 4)}<button class="btn utama penuh">Simpan</button></form>`), hrBelum: v => H.simpanMakan(v, { pergi: '', bintang: 0 }).then(() => siap()),
+    hrKuiz: () => { kz = {}; buka('Kuiz berdua', 'hrk', lukisKuiz); }, hrKuizMula: () => { kz = { mula: true, n: H.kini(saya()), sendiri: Array(5).fill(-1), teka: Array(5).fill(-1) }; lukisKuiz(); $('#hrk').closest('.helai').scrollTop = 0; }, hrKuizLihat: v => { kz = { lihat: +v }; lukisKuiz(); $('#hrk').closest('.helai').scrollTop = 0; }, hrKuizBalik: () => { kz = {}; lukisKuiz(); },
+    hrJawab: v => { const [j, i, k] = v.split('-'); kz[j === 's' ? 'sendiri' : 'teka'][i] = +k; const e = $('#hrk').closest('.helai'), y = e.scrollTop; lukisKuiz(); e.scrollTop = y; },
+    async hrHantar() { const s = saya(), n = kz.n; try { await H.hantar(n, s, kz.sendiri, kz.teka); } catch (x) { return toast(x.message); } kz = H.markah(n, s) === null ? {} : { lihat: n }; lukisKuiz(); $('#hrk').closest('.helai').scrollTop = 0; toast(kz.lihat ? 'Keputusan sudah keluar' : `Dihantar. Tunggu ${nama(dia())}`); }
+  });
+  Object.assign(borang, {
+    async hrSimpan(d, f) { await E.simpan('simpan', { nama: d.nama.trim(), tempat: d.tempat.trim(), nota: d.nota.trim() }, f.dataset.id); siap(); },
+    async hrSemak(d, f) { await H.tambahSemak(d.k, d.n); f.elements.n.value = ''; lukisBalik(); toast('Ditambah'); },
+    async hrResit(d, f) { await H.simpanResit(f.dataset.id, f.dataset.s, d); thn = +d.tarikh.slice(0, 4); siapa = f.dataset.s; siap('Resit disimpan'); },
+    async hrMakan(d, f) { await H.simpanMakan(f.dataset.id, { nama: d.nama.trim(), kawasan: d.kawasan.trim(), nota: d.nota.trim() }); siap(); },
+    async hrPergi(d, f) { await H.simpanMakan(f.dataset.id, { pergi: d.pergi, bintang: +d.bintang }); siap(); }
+  });
+  document.addEventListener('input', e => { if (e.target.dataset.c === 'hrCari') { q = e.target.value; lukisSimpan(); } });
+  document.addEventListener('change', e => { if (e.target.name === 'kat' && $('#hrkat')) $('#hrkat').textContent = H.KATEGORI[e.target.value][2]; });
+  D.bilaBerubah(x => { if (x === 'sync') segar(); });
+  return { segar };
+}
