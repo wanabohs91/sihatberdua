@@ -1,4 +1,4 @@
-// Cabaran Kalistenik 28 hari: berat badan sendiri, satu hari terbuka selepas hari sebelumnya siap. Tiada paparan di sini.
+// Cabaran Kalistenik 28 hari: berat badan sendiri. Semua hari terbuka dan boleh dibuat ikut mana-mana susunan. Tiada paparan di sini.
 import * as D from './data.js';
 import { iso } from './kira.js';
 import { PETA, perluElak } from './senaman.js';
@@ -55,13 +55,14 @@ const kunci = s => `kalis-${s}`;
 export const rekod = s => { const r = D.rekod.get(kunci(s)); return r && !r.padam ? r : null; };
 export const siap = s => rekod(s)?.data.siap || {};
 export const bilSiap = s => Object.keys(siap(s)).length;
-/** Hari yang terbuka sekarang, atau 0 jika semua sudah siap. */
+/** Hari pertama yang belum dibuat, atau 0 jika semua sudah siap. */
 export const seterusnya = s => { const a = siap(s); for (let n = 1; n <= JUM; n++) if (!a[n]) return n; return 0; };
-export const terbuka = (s, n) => !!siap(s)[n] || seterusnya(s) === n;
 export const siapHariIni = (s, t = iso()) => Object.values(siap(s)).includes(t);
 export function tanda(s, n, t = iso()) {
-  if (!(n >= 1 && n <= JUM) || !terbuka(s, n) || siap(s)[n]) return Promise.resolve(null);
+  if (!(n >= 1 && n <= JUM) || siap(s)[n]) return Promise.resolve(null);
   const r = rekod(s);
   return D.simpan({ id: kunci(s), jenis: 'CABARAN', pemilik: s, tarikh: r?.tarikh || t, data: { jenis: 'kalistenik', nama: 'Cabaran Kalistenik', siap: { ...siap(s), [n]: t }, pusingan: r?.data.pusingan || 1 } });
 }
+/** Kembalikan satu hari kepada belum buat. Rekod senaman tidak disentuh. */
+export function batal(s, n) { const r = rekod(s), { [n]: x, ...lain } = siap(s); return x ? D.simpan({ ...r, data: { ...r.data, siap: lain } }) : Promise.resolve(null); }
 export const mulaSemula = (s, t = iso()) => D.simpan({ id: kunci(s), jenis: 'CABARAN', pemilik: s, tarikh: t, data: { jenis: 'kalistenik', nama: 'Cabaran Kalistenik', siap: {}, pusingan: (rekod(s)?.data.pusingan || 1) + 1 } });

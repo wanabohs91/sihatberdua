@@ -367,6 +367,7 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
 .bayang .lk .o { stroke: #26262c; stroke-width: .9; } .bayang .lk .l { stroke: #44444c; stroke-width: .55; } .bayang .lk .p { stroke: #aab0c8; stroke-width: .7; } .bayang .lk .otot { fill: #e11d48; stroke: none; opacity: .38; }
 .petak28 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; }
 .petak28 button { position: relative; display: grid; gap: 5px; justify-items: center; font-size: .82rem; font-weight: 600; min-height: 0; } .petak28 .bayang { width: 100%; border-radius: 12px; border: 1px solid var(--garis); margin: 0; }
-.petak28 .tutup { color: var(--redup); } .petak28 .tutup .bayang { opacity: .3; } .petak28 .kini .bayang { outline: 3px solid var(--merah); outline-offset: 1px; } .petak28 .siap .bayang { border-color: #15803d; }
-.petak28 .mangga { position: absolute; width: 24px; height: 24px; left: calc(50% - 12px); top: calc((100% - 24px) / 2 - 12px); color: var(--teks); } .petak28 .tanda { position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #15803d; color: #fff; font-style: normal; font-weight: 800; display: grid; place-items: center; }
+.petak28 small { color: var(--redup); font-weight: 500; margin-top: -4px; } .petak28 .kini .bayang { outline: 3px solid var(--merah); outline-offset: 1px; }
+.petak28 .siap .bayang { outline: 3px solid #15803d; outline-offset: 1px; filter: brightness(.82) saturate(.6); } .petak28 .siap small { color: #15803d; font-weight: 700; } [data-gelap] .petak28 .siap small { color: #6ee7a0; }
+.petak28 .tanda { position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #15803d; color: #fff; font-style: normal; font-weight: 800; display: grid; place-items: center; }
 .klpilih [aria-pressed=true] b { color: var(--pautan); text-decoration: underline; text-underline-offset: 3px; }
