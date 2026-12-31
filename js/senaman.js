@@ -53,6 +53,9 @@ Wall push-up|dada|1||Tangan pada dinding, badan lurus, tolak.|Berdiri terlalu de
 Scapular push-up|belakang|1||Posisi plank, rapat dan buka tulang belikat tanpa bengkok siku.|Siku membengkok.
 Reverse snow angel|belakang|1||Meniarap, gerakkan tangan dari pinggul ke atas kepala.|Tangan jatuh ke lantai.
 Y-T-W raise|belakang|1||Meniarap, angkat tangan membentuk Y, T, kemudian W.|Mengangkat bahu ke telinga.
+Squat lutut ke siku|seluruh|1||Squat dengan tangan di sisi kepala. Bangun, angkat satu lutut dan pusing siku bertentangan ke arahnya. Tukar belah.|Menarik kepala dengan tangan.
+Lunge undur lutut tinggi|kaki|2|S|Langkah sebelah kaki ke belakang dan turun. Bangun, terus angkat lutut kaki itu ke depan.|Badan jatuh ke depan semasa bangun.
+Inchworm push-up|seluruh|2||Bongkok, jalan tangan ke plank, buat satu push-up, jalan balik dan berdiri.|Pinggul jatuh semasa push-up.
 Inchworm|core|2||Bongkok, jalan tangan ke plank, jalan balik dan berdiri.|Pinggul jatuh di posisi plank.
 Plank|core|1|T|Siku di bawah bahu, badan lurus, ketatkan perut.|Pinggul jatuh atau terlalu tinggi.|plank
 Side plank|core|2|ST|Baring sisi, angkat pinggul atas satu siku.|Pinggul jatuh.

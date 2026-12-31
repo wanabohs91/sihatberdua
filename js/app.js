@@ -1,7 +1,7 @@
 import * as D from './data.js';
 import * as K from './kira.js';
 import { SENAMAN, PETA, OTOT, ALAT, TAHAP, INTENSITI, CEDERA, KARDIO, CABARAN, perluElak } from './senaman.js';
-import { main as mainAnim, ANIM } from './animasi.js';
+import { main as mainAnim, ANIM, setGaya } from './animasi.js';
 import { LAJU, TERANG } from './rentak.js';
 import { kad as kadMuka, bandar } from './muka.js';
 import { jam as jamSolat, baki, namaZon } from './ramadanui.js';
@@ -20,6 +20,7 @@ import * as N from './badan.js';
 import { pasang as pasangDapur } from './dapurui.js';
 import { pasang as pasangIbadah } from './ibadahui.js';
 import { pasang as pasangSihat } from './sihatui.js';
+import { pasang as pasangKalis } from './kalisui.js';
 import { pasang as pasangEkstra } from './ekstraui.js';
 import { pasang as pasangFoto } from './foto.js';
 import { pasang as pasangAI } from './menuai.js';
@@ -106,7 +107,7 @@ function temaGuna() {
   const gelap = t.mod === 'gelap' || ((!t.mod || t.mod === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches);
   r.toggleAttribute('data-gelap', gelap);
   if (t.tema) r.dataset.tema = t.tema; else delete r.dataset.tema;
-  r.toggleAttribute('data-ringkas', !!t.ringkas);
+  r.toggleAttribute('data-ringkas', !!t.ringkas); setGaya(t.gayaAnim);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaGuna);
 
@@ -117,7 +118,7 @@ function papar() {
   $('#atas').innerHTML = `<img src="ikon/logo.svg" alt=""><h1>${ui.hal === 'utama' ? 'SihatBerdua' : besar(ui.hal)}</h1><button data-a="syncKini">${statusSync()}</button><button class="gear" data-a="sub" data-v="tetapan" aria-label="Tetapan">${ikon('gear')}</button>`;
   $('#bawah').innerHTML = Object.keys(IKON).map(k => `<button data-a="hal" data-v="${k}" ${ui.hal === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[k]}</svg>${besar(k)}</button>`).join('');
   $('#isi').innerHTML = HAL[ui.hal]();
-  eks.segar(); mkn.segarBeli();
+  eks.segar(); mkn.segarBeli(); kls.segar();
   document.querySelectorAll('[data-sub]').forEach(e => { const l = e.closest('.helai'), y = l.scrollTop; e.innerHTML = SUB[e.dataset.sub][1](); l.scrollTop = y; });
 }
 function statusSync() {
@@ -201,7 +202,7 @@ const HAL = {
     const s = saya(), bil = D.senarai('SENAMAN', s).length, fav = D.senarai('KEGEMARAN', s), b = (v, i, t, n) => ({ a: 'sub', v, i, t, n });
     return `${rmd.senaman()}${eks.hujan()}<section class="hero" style="margin-bottom:16px"><h2>Mula cepat</h2><p>Pilih masa. Apps susun senaman untuk anda.</p><div class="masa5">${[5, 10, 20, 30, 45].map(m => `<button data-a="auto" data-v="${m}"><b>${m}</b>minit</button>`).join('')}</div></section>
       ${fav.length ? `<h2>Kegemaran</h2><ul class="senarai kumptik">${fav.map(r => `<li><button class="isi" data-a="bukaFav" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${r.data.item.length} senaman</small></button><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam ${h(r.data.nama)}">✕</button></li>`).join('')}</ul>` : ''}
-      ${kump('Bersenam', [b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }, { a: 'ekBelakang', i: 'denyut', t: 'Sakit belakang', n: 'Regangan dan penguat pinggang' }, { a: 'ekHujan', i: 'cuaca', t: 'Senaman hari hujan', n: 'Di dalam rumah, ada pilihan senyap' }, { a: 'ekRumah', i: 'cek', t: 'Kerja rumah', n: 'Mop, berkebun dan lain-lain dikira juga' }])}
+      ${kump('Bersenam', [{ a: 'klBuka', i: 'trofi', t: 'Cabaran Kalistenik', n: kls.nota() }, b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }, { a: 'ekBelakang', i: 'denyut', t: 'Sakit belakang', n: 'Regangan dan penguat pinggang' }, { a: 'ekHujan', i: 'cuaca', t: 'Senaman hari hujan', n: 'Di dalam rumah, ada pilihan senyap' }, { a: 'ekRumah', i: 'cek', t: 'Kerja rumah', n: 'Mop, berkebun dan lain-lain dikira juga' }])}
       ${kump('Semak', [b('rekod', 'rekod', 'Rekod senaman', bil ? `${bil} sesi disimpan` : 'Belum ada sesi'), { a: 'ujianBuka', i: 'ukur', t: 'Ujian bulanan', n: 'Banding dengan diri sendiri' }])}`;
   },
 
@@ -457,7 +458,7 @@ async function tamatSesi(p, s, siap) {
   const minit = Math.round(s.aktif / 6000) / 10;
   if (!siap && minit < 1) return toast('Terlalu singkat, tidak direkod');
   const item = p.item.map(i => ({ id: i.id, ...(i.kg ? { kg: i.kg } : {}), set: p.mod === 'amrap' ? s.pusingan : s.selesai[i.id] || 0, ulang: ['emom', 'amrap'].includes(p.mod) ? p.ulang : null })).filter(i => siap || i.set);
-  if (siap) ltn.siapProgram(p.prog);
+  if (siap) { ltn.siapProgram(p.prog); await kls.siap(p, s.aktif); }
   await simpanSesi(p.nama, item, minit, p.met || INTENSITI[p.intensiti]?.met || 6, { mod: p.mod });
 }
 async function simpanSesi(nm, item, minit, met, x = {}) {
@@ -835,7 +836,7 @@ const aksi = {
       ${medan('Alahan', 'alahan', k.alahan ?? p.alahan, 'maxlength="200"')}${medan('Penyakit', 'penyakit', k.penyakit, 'maxlength="200"')}${medan('Ubat', 'ubat', k.ubat, 'maxlength="200"')}${medan('Nama untuk dihubungi', 'waris', k.waris ?? nama(dia()), 'maxlength="60"')}${medan('Nombor telefon', 'telefon', k.telefon, 'type="tel" maxlength="20"')}
       ${suis('Paparkan juga pada telefon pasangan', 'kadKongsi', p.kadKongsi)}<button class="btn utama penuh">Simpan</button></form>`);
   },
-  paparanBorang: () => helai('Tema dan paparan', `<form data-f="paparan">${pilihan('Warna', 'tema', [['', 'Asal: biru dan merah jambu'], ['hutan', 'Hutan: hijau'], ['senja', 'Senja: ungu'], ['laut', 'Laut: biru kehijauan'], ['kopi', 'Kopi: perang'], ['mawar', 'Mawar: merah jambu'], ['zaitun', 'Zaitun: hijau pudar'], ['kelabu', 'Kelabu: tenang']], T().tema || '')}${pilihan('Mod', 'mod', [['auto', 'Ikut telefon'], ['cerah', 'Cerah'], ['gelap', 'Gelap']], T().mod || 'auto')}${suis('Mod ringkas: tulisan lebih besar, halaman Utama lebih pendek', 'ringkas', T().ringkas)}<button class="btn utama penuh">Simpan</button></form>`),
+  paparanBorang: () => helai('Tema dan paparan', `<form data-f="paparan">${pilihan('Warna', 'tema', [['', 'Asal: biru dan merah jambu'], ['hutan', 'Hutan: hijau'], ['senja', 'Senja: ungu'], ['laut', 'Laut: biru kehijauan'], ['kopi', 'Kopi: perang'], ['mawar', 'Mawar: merah jambu'], ['zaitun', 'Zaitun: hijau pudar'], ['kelabu', 'Kelabu: tenang']], T().tema || '')}${pilihan('Mod', 'mod', [['auto', 'Ikut telefon'], ['cerah', 'Cerah'], ['gelap', 'Gelap']], T().mod || 'auto')}${pilihan('Gambar senaman', 'gayaAnim', [['lakar', 'Lakaran berotot'], ['bayang', 'Bayang hitam']], T().gayaAnim || 'lakar')}${suis('Mod ringkas: tulisan lebih besar, halaman Utama lebih pendek', 'ringkas', T().ringkas)}<button class="btn utama penuh">Simpan</button></form>`),
   suaraBorang: () => helai('Suara dan bunyi', `<form data-f="suara">${pilihan('Suara', 'suara', [['', 'Automatik (Bahasa Melayu jika ada)'], ...suaraAda().map(v => [v.voiceURI, `${v.name} (${v.lang})`])], T().suara || '')}${pilihan('Bunyi bip', 'bunyi', [['bip', 'Bip'], ['digital', 'Digital'], ['loceng', 'Loceng']], T().bunyi || 'bip')}${pilihan('Bip ikut gerakan senaman', 'rentak', [['', 'Biasa'], ['perlahan', 'Perlahan'], ['laju', 'Laju'], ['tutup', 'Tutup']], T().rentak || '')}
       ${suis('Sebut bilangan ulangan', 'kiraSuara', !T().tanpaKira)}${suis('Bip sahaja, tanpa suara', 'tanpaSuara', T().tanpaSuara)}${suis('Senyap sepenuhnya', 'senyap', T().senyap)}<button type="button" class="btn penuh" style="margin:8px 0" data-a="cubaSuara">Cuba bunyi</button><button class="btn utama penuh">Simpan</button></form>`),
   cubaSuara(_, __, el) {
@@ -892,6 +893,7 @@ pasangDapur(alatPapar, mkn);
 pasangFoto(alatPapar);
 const ibd = pasangIbadah(alatPapar, mkn);
 const sht = pasangSihat(alatPapar, mkn);
+const kls = pasangKalis(alatPapar, p => mulaSesiSenaman(p));
 const eks = pasangEkstra(alatPapar, mkn, { bina: x => bukaBina(x), semula: () => { if (bina?.auto) paparBina(); } });
 rmd.sambung({ ...ibd, qada: mkn.qada });
 const bdn = pasangBadan(alatPapar);

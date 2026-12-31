@@ -4,7 +4,7 @@ import { ANIM } from './animasi.js';
 export const LAJU = { perlahan: ['Perlahan', 1.35], '': ['Biasa', 1], laju: ['Laju', .8], tutup: ['Tutup', 1] };
 // Kiri dan kanan silih berganti: satu bip bagi setiap belah, setiap satu dikira.
 const SILIH = new Set(('b-side-lunge b-walking-lunge b-curtsy-lunge b-cossack-squat b-jump-lunge b-shoulder-tap b-archer-push-up b-spiderman-push-up b-t-push-up b-bicycle-crunch b-flutter-kick b-russian-twist b-dead-bug b-heel-touch b-plank-reach b-scissor-kick b-plank-hip-twist '
-  + 'b-step-jack b-high-knees b-butt-kick b-mountain-climber b-skater b-shadow-boxing b-lateral-shuffle b-bear-crawl b-crab-walk b-cross-body-mountain-climber k-lateral-lunge k-gorilla-row k-see-saw-press k-russian-twist k-suitcase-carry k-farmer-s-walk k-dead-bug k-plank-drag t-tuala-mountain-climber').split(' '));
+  + 'b-squat-lutut-ke-siku b-step-jack b-high-knees b-butt-kick b-mountain-climber b-skater b-shadow-boxing b-lateral-shuffle b-bear-crawl b-crab-walk b-cross-body-mountain-climber k-lateral-lunge k-gorilla-row k-see-saw-press k-russian-twist k-suitcase-carry k-farmer-s-walk k-dead-bug k-plank-drag t-tuala-mountain-climber').split(' '));
 // Pusingan atau lompatan kecil: satu bip bagi setiap ulangan.
 const SATU = new Set(['b-arm-circle', 'b-fast-feet', 'b-skipping-tanpa-tali', 'k-halo', 'k-around-the-world']);
 const PANAS = { 'Pusing bahu': 2000, 'Kawad setempat': 700, 'Pusing pinggul': 2400, 'Hayun kaki': 2000 };

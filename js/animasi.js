@@ -1,8 +1,13 @@
-// Animasi bayang hitam. Setiap pose hanya menetapkan kepala, leher, pinggul, tangan dan kaki.
+// Animasi senaman. Setiap pose hanya menetapkan kepala, leher, pinggul, tangan dan kaki.
 // Siku dan lutut dikira sendiri (two-bone IK) supaya panjang anggota sentiasa sama.
 // Kanvas 240 x 190, lantai pada y = 174.
 
 import { GERAK } from './gerak.js';
+import { badan as badanLakar, BILIK } from './lakar.js';
+
+let gaya = 'lakar';
+/** 'lakar' badan berotot gaya pensel, 'bayang' bentuk hitam yang ringkas. */
+export const setGaya = g => { gaya = g === 'bayang' ? 'bayang' : 'lakar'; };
 
 const LENGAN = 22, KAKI = 30;
 
@@ -82,7 +87,7 @@ function terang(otot, s, sd, depan) {
   const X = { kaki, punggung: () => sd.map(x => p(11, x.pinggul, tengah(x.pinggul, x.lutut, .18))).join(''), lengan, bahu: () => sd.map(x => p(9, x.bahu, tengah(x.bahu, x.siku, .3))).join(''), dada: () => p(W, tengah(s.n, s.h, .1), tengah(s.n, s.h, .35)), belakang: () => p(W, tengah(s.n, s.h, .08), tengah(s.n, s.h, .7)), core: () => p(W, tengah(s.n, s.h, .45), tengah(s.n, s.h, .85)), postur: () => p(W, tengah(s.n, s.h, 0), tengah(s.n, s.h, .55)), seluruh: () => p(W, tengah(s.n, s.h, .1), tengah(s.n, s.h, .85)) + kaki() + lengan(), kardio: () => kaki() + p(W, tengah(s.n, s.h, .1), tengah(s.n, s.h, .4)) };
   return X[otot] ? X[otot]() : '';
 }
-export function lukis(id, masa, otot) {
+export function lukis(id, masa, otot, polos) {
   const A = ANIM[id], n = A.pose.length;
   const x = (masa % A.ms) / A.ms * n, i = Math.floor(x) % n;
   const p = A.pose[i], q = A.pose[(i + 1) % n], t = lembut(x - Math.floor(x));
@@ -90,11 +95,11 @@ export function lukis(id, masa, otot) {
   const hujung = { t: [], f: [], l: [] }, sendiAda = [];
   const anggota = [0, 1].map(m => {
     const sisi = m ? 1 : -1;
-    const bahu = A.depan ? [s.n[0] + 9 * sisi, s.n[1] + 3] : s.n;
+    const bahu = A.depan ? [s.n[0] + (gaya === 'lakar' ? 12 : 9) * sisi, s.n[1] + 3] : s.n;
     const pinggul = A.depan ? [s.h[0] + 6 * sisi, s.h[1]] : s.h;
-    const [siku, tangan] = sendi(bahu, s.t[m], LENGAN, (A.depan ? sisi : 1) * (A.siku || 1));
+    const [siku, tangan] = sendi(bahu, s.t[m], LENGAN, (A.depan ? -sisi * Math.max(-1, Math.min(1, (s.t[m][1] - bahu[1]) / 12)) : 1) * (A.siku || 1)); // siku sentiasa ke luar pada pandangan depan
     const [lutut, kaki] = sendi(pinggul, s.f[m], KAKI, A.depan ? -sisi : -1);
-    hujung.t[m] = tangan; hujung.f[m] = kaki; hujung.l[m] = lutut; sendiAda[m] = { bahu, siku, tangan, pinggul, lutut };
+    hujung.t[m] = tangan; hujung.f[m] = kaki; hujung.l[m] = lutut; sendiAda[m] = { bahu, siku, tangan, pinggul, lutut, kaki };
     const jari = [kaki[0] + s.j[m][0], kaki[1] + s.j[m][1]];
     return `<path class="${m || A.depan ? 'dekat' : 'jauh'}" stroke-width="12" d="${garis(pinggul, lutut, kaki)}"/>
       <path class="${m || A.depan ? 'dekat' : 'jauh'}" stroke-width="8" d="${garis(kaki, jari)}"/>
@@ -112,13 +117,24 @@ export function lukis(id, masa, otot) {
   }).join('');
   const { t: tg, f: kk, l: lt } = hujung, tali = !A.tali ? '' : `<path class="tali" d="${A.tali === 'tangan' ? garis(tg[0], tg[1]) : A.tali === 'lutut' ? garis(lt[0], lt[1]) : A.tali === 'badan' ? garis(tg[1], [s.n[0] - 9, s.n[1] + 14]) : garis(tg[1], kk[1])}"/>`;
   const tuala = A.tuala ? `<path class="tali" d="M${n1(Math.min(kk[0][0], kk[1][0]) - 8)} 175H${n1(Math.min(kk[0][0], kk[1][0]) + 14)}"/>` : '';
+  if (gaya === 'lakar') { const [bawah, blk, dpn] = badanLakar(s, sendiAda, A.depan, otot); return `${polos ? '' : BILIK}${bawah}<g class="lk">${dinding}${kotak}${kerusi}${tuala}${blk}${dpn}${tali}${berat}</g>`; }
   return `<path class="lantai" d="M14 177H226"/>${dinding}${kotak}${kerusi}${tuala}${anggota[0]}${badan}${anggota[1]}${otot ? terang(otot, s, sendiAda, A.depan) : ''}${tali}${berat}`;
+}
+
+/** Bingkai yang dizum pada badan, supaya gerakan nampak besar. */
+export function pandang(id) {
+  const A = ANIM[id]; if (gaya !== 'lakar') return '0 0 240 190';
+  const q = A.pose.flatMap(p => [p.k, p.n, p.h, ...p.t, ...p.f]), x = q.map(p => p[0]), y = q.map(p => p[1]);
+  if (A.kotak) x.push(A.kotak[0], A.kotak[1]); if (A.kerusi) x.push(38), y.push(96); if (A.dinding) x.push(A.dinding);
+  let a = Math.min(...x) - 20, b = Math.max(...x) + 22, atas = Math.max(0, Math.min(...y) - 18 - (A.kb ? 10 : 0));
+  const w = Math.min(240, Math.max(b - a, (187 - atas) * 240 / 190, 130)), t = w * 190 / 240; a = Math.min(240 - w, Math.max(0, (a + b - w) / 2));
+  return [a, Math.max(0, 187 - t), w, t].map(n1).join(' ');
 }
 
 /** Mainkan animasi dalam elemen <svg>. masa(ms) pilihan memberi masa sendiri, contohnya daripada pemasa. Pulangkan fungsi untuk berhenti. */
 export function main(svg, id, masa, otot) {
   if (!svg || !ANIM[id]) return () => {};
-  svg.setAttribute('viewBox', '0 0 240 190');
+  svg.setAttribute('viewBox', pandang(id));
   let hidup = true;
   const mula = performance.now();
   const f = t => {

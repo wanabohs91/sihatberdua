@@ -361,3 +361,12 @@ p.amaran { padding: 4px 0 4px 10px; margin-top: 8px; }
 .petunjuk.satu { display: flex; flex-wrap: wrap; gap: 4px 14px; } .petunjuk.satu span { all: unset; display: inline-flex; align-items: center; gap: 6px; }
 .k-aktif { background: var(--ga); } .k-temu { background: #d97706; } .k-cuti { background: #7c3aed; } .k-ibadah { background: #15803d; } .k-period { background: var(--gb); }
 :root[data-ringkas] #utama .hero, :root[data-ringkas] .hero { margin-bottom: 14px; }
+/* Badan gaya lakaran */
+.kertas { fill: #fbf9f3; } .bayang .jubin { stroke: #d9d4c8; stroke-width: .7; } .bayang .palang { stroke: #a9a396; stroke-width: 1; } .bawah { fill: #4b4a47; opacity: .22; }
+.bayang .lk .g { stroke: #15151a; stroke-width: 2.3; fill: #15151a; } .bayang .lk .k { fill: #fff; } .bayang .lk .j { fill: #d6d3cc; } .bayang .lk .s { fill: #34384a; } .bayang .lk .sj { fill: #23263a; }
+.bayang .lk .o { stroke: #26262c; stroke-width: .9; } .bayang .lk .l { stroke: #44444c; stroke-width: .55; } .bayang .lk .p { stroke: #aab0c8; stroke-width: .7; } .bayang .lk .otot { fill: #e11d48; stroke: none; opacity: .38; }
+.petak28 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; }
+.petak28 button { position: relative; display: grid; gap: 5px; justify-items: center; font-size: .82rem; font-weight: 600; min-height: 0; } .petak28 .bayang { width: 100%; border-radius: 12px; border: 1px solid var(--garis); margin: 0; }
+.petak28 .tutup { color: var(--redup); } .petak28 .tutup .bayang { opacity: .3; } .petak28 .kini .bayang { outline: 3px solid var(--merah); outline-offset: 1px; } .petak28 .siap .bayang { border-color: #15803d; }
+.petak28 .mangga { position: absolute; width: 24px; height: 24px; left: calc(50% - 12px); top: calc((100% - 24px) / 2 - 12px); color: var(--teks); } .petak28 .tanda { position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #15803d; color: #fff; font-style: normal; font-weight: 800; display: grid; place-items: center; }
+.klpilih [aria-pressed=true] b { color: var(--pautan); text-decoration: underline; text-underline-offset: 3px; }
