@@ -391,3 +391,20 @@ a.btn.penuh + .kump { margin-top: 14px; }
 .ayat .nombor.siap { background: #1f9d6b; border-color: #1f9d6b; color: #fff; }
 .minggu7 { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-top: 10px; }
 .minggu7 span { display: grid; }
+/* Belajar bahasa */
+.tulis { display: block; font-size: 1.12rem; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+.tulis.ar { font-size: 1.4rem; line-height: 1.9; font-weight: 500; }
+.senarai .tulis.ar { text-align: right; }
+.tulis.zh { font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+.tulis.besar { font-size: 1.7rem; margin: 10px 0; }
+.tengah { text-align: center; }
+.baris.tengah { justify-content: center; margin-top: 10px; }
+.jawapan { display: grid; gap: 8px; margin-top: 12px; }
+.jawapan .btn { display: block; height: auto; min-height: 52px; padding: 10px 14px; white-space: normal; opacity: 1; }
+.jawapan small { display: block; font-weight: 400; opacity: .75; }
+.jawapan .betul { border: 2px solid #1f9d6b; background: color-mix(in srgb, #1f9d6b 18%, transparent); }
+.jawapan .salah { border: 2px solid #c2410c; background: color-mix(in srgb, #c2410c 14%, transparent); }
+.kumpbim { border-bottom: 1px solid var(--garis); }
+.kumpbim summary { padding: 14px 4px; cursor: pointer; }
+.kumpbim a.isi { color: inherit; text-decoration: none; padding: 12px 0; }
+a.btn:not(.utama) { color: inherit; }

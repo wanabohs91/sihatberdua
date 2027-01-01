@@ -24,6 +24,7 @@ import { pasang as pasangKalis } from './kalisui.js';
 import { pasang as pasangLatih } from './latihui.js';
 import { pasang as pasangLuar } from './luarui.js';
 import { pasang as pasangHarian } from './harianui.js';
+import { pasang as pasangBahasa } from './bahasaui.js';
 import { pasang as pasangIlmu, notaKafein } from './ilmuui.js';
 import { pasang as pasangHiit } from './hiitui.js';
 import { pasang as pasangEkstra } from './ekstraui.js';
@@ -195,7 +196,7 @@ const HAL = {
       <div class="baris"><button class="btn utama" data-a="mulaHari">Mula</button><button class="btn kuning" data-a="auto">Auto</button></div></section>
     ${T().ringkas ? '' : `<div class="angka"><div><b>${kg ? no(kg) : '–'}</b><span>berat kg</span></div><div><b>${mg(s)}</b><span>minit minggu ini</span></div><div><b>${sesiMg}</b><span>sesi siap</span></div><div><b>${K.streak(s)}</b><span>hari streak</span></div></div>`}
     ${ubin([{ a: 'ekHariIni', i: 'cek', t: 'Hari ini' }, { a: 'ekKal', i: 'kalendar', t: 'Kalendar' }, { a: 'ibBuka', i: 'bulan', t: 'Ibadah' }, { a: 'bdBuka', i: 'berdua', t: 'Berdua' }, { a: 'sub', v: 'kemajuan', i: 'graf', t: 'Kemajuan' }, { a: 'sub', v: 'badan', i: 'ukur', t: 'Badan' }, { a: 'tbBuka', i: 'cawan', t: 'Tabiat' }, { a: 'ktBuka', i: 'titis', t: 'Period' }], 4)}
-    ${kump('', [{ a: 'hrBuka', i: 'rumah', t: 'Rumah dan harian', n: 'Resit cukai, hutang, simpan di mana' }])}
+    ${kump('', [{ a: 'hrBuka', i: 'rumah', t: 'Rumah dan harian', n: 'Bahasa, resit cukai, hutang, simpan barang' }])}
     ${turut >= 3 && !cuti ? `<div class="kad amaran"><b>${turut} hari berturut-turut bersenam.</b><p class="redup">Pertimbangkan rehat aktif: jalan santai atau regangan.</p></div>` : ''}
     ${T().ringkas ? '' : `<div class="kad"><div class="baris jarak"><b>Kita minggu ini</b><span class="redup">sasaran 150 minit seorang</span></div>${barBerdua(mg)}</div>
     ${bds.utama()}`}
@@ -907,6 +908,7 @@ const eks = pasangEkstra(alatPapar, mkn, { bina: x => bukaBina(x), semula: () =>
 const hrn = pasangHarian(alatPapar, mkn);
 pasangLuar(alatPapar);
 pasangIlmu(alatPapar);
+pasangBahasa(alatPapar);
 rmd.sambung({ ...ibd, qada: mkn.qada });
 const bdn = pasangBadan(alatPapar);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };
