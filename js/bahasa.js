@@ -2,14 +2,17 @@
 import * as D from './data.js';
 import { iso, tambahHari } from './kira.js';
 import teks from './ayat.js';
+import { HURUF } from './huruf.js';
 
 export const BAHASA = { ar: ['Arab', 'ar-SA', 2, 3], en: ['English', 'en-US', 1, null], zh: ['Mandarin', 'zh-CN', 4, 5] };
 export const TAJUK = [];
 for (const l of teks.trim().split('\n')) { const p = l.replace(/^# /, '').split('|'); if (l[0] === '#') TAJUK.push({ k: p[0], nama: p[1], tahap: p[2], ayat: [] }); else TAJUK.at(-1).ayat.push(p); }
-/** Tajuk mengikut tahap 'a' (asas) atau 'l' (lanjutan). */
-export const tajuk = tahap => TAJUK.filter(t => t.tahap === tahap);
-/** Satu kad: id 'salam.0', erti Melayu, tulisan bahasa dipilih dan sebutan. */
-export function kad(id, b) { const [k, i] = id.split('.'), p = TAJUK.find(t => t.k === k)?.ayat[+i]; return p && { id, ms: p[0], t: p[BAHASA[b][2]], s: BAHASA[b][3] ? p[BAHASA[b][3]] : '' }; }
+/** Tajuk mengikut tahap 'h' (huruf, ikut bahasa), 'a' (asas) atau 'l' (lanjutan). */
+export const tajuk = (tahap, b) => tahap === 'h' ? HURUF[b] || [] : TAJUK.filter(t => t.tahap === tahap);
+export const cariTajuk = (k, b) => TAJUK.find(t => t.k === k) || HURUF[b]?.find(t => t.k === k);
+export const jumlahKad = b => [...HURUF[b], ...TAJUK].reduce((n, t) => n + t.ayat.length, 0);
+/** Satu kad: id 'salam.0', erti Melayu, tulisan bahasa dipilih dan sebutan. Huruf ada nota dan teks untuk disebut. */
+export function kad(id, b) { const [k, i] = id.split('.'), tj = cariTajuk(k, b), p = tj?.ayat[+i]; if (p && tj.tahap === 'h') return { id, ms: p[0], t: p[1], s: p[4] || '', nota: p[2], sebut: p[3], huruf: true, dengar: tj.dengar }; return p && { id, ms: p[0], t: p[BAHASA[b][2]], s: BAHASA[b][3] ? p[BAHASA[b][3]] : '' }; }
 const idTajuk = t => t.ayat.map((_, i) => `${t.k}.${i}`);
 
 const idR = (s, b) => `bahasa-${s}-${b}`;
@@ -35,7 +38,7 @@ export function berturut(s, t = iso()) {
 export const BARU = 5, ULANG = 8;
 /** Sesi kira-kira 5 minit: ulang kaji yang sampai tarikh, kemudian ayat baharu daripada tajuk dipilih atau tajuk pertama belum siap. */
 export function sesi(s, b, tahap, pilih, t = iso()) {
-  const k = rekod(s, b).k, sumber = pilih ? TAJUK.filter(x => x.k === pilih) : tajuk(tahap), semua = sumber.flatMap(idTajuk);
+  const k = rekod(s, b).k, sumber = pilih ? [cariTajuk(pilih, b)].filter(Boolean) : tajuk(tahap, b), semua = sumber.flatMap(idTajuk);
   const baru = semua.filter(id => !k[id]).slice(0, BARU), perlu = perluUlang(s, b, t).filter(id => !pilih || semua.includes(id)).slice(0, ULANG);
   // Tajuk sudah habis: latih semula ayat yang paling lemah.
   const lain = !baru.length && !perlu.length ? semua.slice().sort((x, y) => k[x][0] - k[y][0]).slice(0, ULANG) : [];
@@ -43,8 +46,8 @@ export function sesi(s, b, tahap, pilih, t = iso()) {
 }
 /** Empat pilihan dari tajuk yang sama dahulu; maksud dan tulisan tidak berulang. */
 export function pilihan4(id, b, rawak = Math.random) {
-  const j = kad(id, b), t0 = TAJUK.find(t => t.k === id.split('.')[0]), kocok = a => a.map(x => [rawak(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), out = [j];
-  for (const x of [...kocok(idTajuk(t0)), ...kocok(tajuk(t0.tahap).flatMap(idTajuk))].map(i => kad(i, b))) if (out.length < 4 && !out.some(y => y.ms === x.ms || y.t === x.t)) out.push(x);
+  const j = kad(id, b), t0 = cariTajuk(id.split('.')[0], b), kocok = a => a.map(x => [rawak(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), out = [j];
+  for (const x of [...kocok(idTajuk(t0)), ...kocok(tajuk(t0.tahap, b).flatMap(idTajuk))].map(i => kad(i, b))) if (out.length < 4 && !out.some(y => y.ms === x.ms || y.t === x.t)) out.push(x);
   return kocok(out);
 }
 

@@ -1,13 +1,15 @@
 // Paparan belajar bahasa: pilih bahasa, sesi 5 minit, senarai ayat dan bahasa isyarat.
 import * as D from './data.js';
 import * as B from './bahasa.js';
+import { bentuk } from './huruf.js';
 import { kump } from './susun.js';
 
 export function pasang(alat) {
   const { aksi, helai, h, saya, cip, toast, ubahT, $ } = alat, T = () => D.meta.tetapan, isi = (id, x) => { const e = $('#' + id); if (e) e.innerHTML = x; };
-  const bar = (a, b) => `<div class="takat"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></div>`, tahap = () => T().bhTahap === 'l' ? 'l' : 'a', TAHAP = [['a', 'Asas'], ['l', 'Lanjutan']];
+  const bar = (a, b) => `<div class="takat"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></div>`, tahap = () => ['a', 'l'].includes(T().bhTahap) ? T().bhTahap : 'h', TAHAP = [['h', 'Huruf'], ['a', 'Asas'], ['l', 'Lanjutan']];
   let b = 'ar', tj = '', q = null, cari = '';
   const nama = () => B.BAHASA[b][0], tulis = (x, kelas = '') => `<span class="tulis ${b} ${kelas}" lang="${B.BAHASA[b][1]}"${b === 'ar' ? ' dir="rtl"' : ''}>${h(x)}</span>`;
+  const nota = k => { if (!k.huruf) return ''; const f = b === 'ar' && bentuk(k.t); return `<small>${h(k.nota)}</small>${f ? `<small class="bentuk">${['Awal', 'Tengah', 'Akhir'].map((n, i) => `<span>${n} <b lang="ar" dir="rtl">${f[i]}</b></span>`).join('')}</small>` : ''}`; };
   const atas = id => { const e = $('#' + id)?.closest('.helai'); if (e) e.scrollTop = 0; };
 
   /* ---------- Suara ---------- */
@@ -21,20 +23,20 @@ export function pasang(alat) {
 
   /* ---------- Laman utama bahasa ---------- */
   function lukisMenu() {
-    const s = saya(), n = B.berturut(s), jum = B.TAJUK.reduce((x, t) => x + t.ayat.length, 0), jb = B.BIM.reduce((x, t) => x + t.item.length, 0), ket = k => { const u = B.perluUlang(s, k).length; return `${B.jumlah(s, k)} daripada ${jum} ayat${u ? `. ${u} untuk diulang` : ''}`; };
-    isi('bhm', `<div class="kad"><p><b style="font-size:1.5rem">${n} hari</b> berturut-turut</p><p class="redup">Belajar 5 minit sehari. Ulang kaji disusun sendiri.</p></div>${kump('', [
+    const s = saya(), n = B.berturut(s), jb = B.BIM.reduce((x, t) => x + t.item.length, 0), ket = k => { const u = B.perluUlang(s, k).length; return `${B.jumlah(s, k)} daripada ${B.jumlahKad(k)} kad${u ? `. ${u} untuk diulang` : ''}`; };
+    isi('bhm', `<div class="kad"><p><b style="font-size:1.5rem">${n} hari</b> berturut-turut</p><p class="redup">Belajar 5 minit sehari. Mula dengan huruf, kemudian ayat.</p></div>${kump('', [
       { a: 'bhBahasa', v: 'ar', i: 'buku', t: 'Arab', n: ket('ar') }, { a: 'bhBahasa', v: 'en', i: 'buku', t: 'English', n: ket('en') }, { a: 'bhBahasa', v: 'zh', i: 'buku', t: 'Mandarin', n: ket('zh') }, { a: 'bhBim', i: 'orang', t: 'Bahasa isyarat (BIM)', n: `${B.jumlah(s, 'bim')} daripada ${jb} isyarat` }])}`);
   }
   function lukisBahasa() {
     const s = saya(), th = tahap(), x = B.sesi(s, b, th), ada = suara().length || !window.speechSynthesis?.getVoices().length;
-    isi('bhb', `${cip('bhTahap', TAHAP, th)}<button class="btn utama penuh" style="margin:10px 0" data-a="bhMula" data-v="">Mula 5 minit</button><p class="redup">${x.baru.length} ayat baharu${x.ulang.length ? `, ${x.ulang.length} ulang kaji` : ''}.</p>
+    isi('bhb', `${cip('bhTahap', TAHAP, th)}<button class="btn utama penuh" style="margin:10px 0" data-a="bhMula" data-v="">Mula 5 minit</button><p class="redup">${x.baru.length} ${th === 'h' ? 'huruf atau bunyi' : 'ayat'} baharu${x.ulang.length ? `, ${x.ulang.length} ulang kaji` : ''}.</p>
       ${ada ? '' : `<p class="nota">Tiada suara ${nama()} dalam telefon ini. Pasang di tetapan telefon, bahagian teks ke ucapan.</p>`}
-      <h2>Tajuk</h2><ul class="senarai">${B.tajuk(th).map(t => { const m = B.majuTajuk(s, b, t); return `<li><button class="isi" data-a="bhTajuk" data-v="${t.k}"><b>${t.nama}</b><small>${m} daripada ${t.ayat.length} ayat</small>${m ? bar(m, t.ayat.length) : ''}</button>${m === t.ayat.length ? '<b aria-label="Siap">✓</b>' : ''}</li>`; }).join('')}</ul>
-      <p class="redup" style="margin-top:12px">${{ ar: 'Arab standard, difahami di semua negara Arab. Ayat ditulis untuk bercakap dengan lelaki. Untuk perempuan, akhiran "ka" biasanya menjadi "ki".', en: 'Ayat English harian. Dengar, kemudian sebut kuat.', zh: 'Tulisan ringkas dan pinyin. Tanda di atas huruf ialah nada: ā rata, á naik, ǎ turun naik, à turun.' }[b]}</p>`);
+      <h2>Tajuk</h2><ul class="senarai">${B.tajuk(th, b).map(t => { const m = B.majuTajuk(s, b, t); return `<li><button class="isi" data-a="bhTajuk" data-v="${t.k}"><b>${t.nama}</b><small>${m} daripada ${t.ayat.length}${th === 'h' ? '' : ' ayat'}</small>${m ? bar(m, t.ayat.length) : ''}</button>${m === t.ayat.length ? '<b aria-label="Siap">✓</b>' : ''}</li>`; }).join('')}</ul>
+      <p class="redup" style="margin-top:12px">${(th === 'h' ? { ar: 'Arab dibaca dari kanan ke kiri. Bentuk huruf berubah di awal, tengah dan akhir perkataan. Untuk bacaan al-Quran, belajar makhraj dengan guru.', en: 'Nama huruf dan bunyinya tidak sama. Belajar nama dahulu, kemudian bunyi.', zh: 'Pinyin ialah ejaan rumi untuk bunyi Mandarin. Kenal nada dan pinyin dahulu, baru tulisan Cina.' } : { ar: 'Arab standard, difahami di semua negara Arab. Ayat ditulis untuk bercakap dengan lelaki. Untuk perempuan, akhiran "ka" biasanya menjadi "ki".', en: 'Ayat English harian. Dengar, kemudian sebut kuat.', zh: 'Tulisan ringkas dan pinyin. Tanda di atas huruf ialah nada: ā rata, á naik, ǎ turun naik, à turun.' })[b]}</p>`);
   }
   function lukisTajuk() {
-    const t = B.TAJUK.find(x => x.k === tj), k = B.rekod(saya(), b).k;
-    isi('bht', `<button class="btn utama penuh" style="margin-bottom:10px" data-a="bhMula" data-v="${tj}">Belajar tajuk ini</button><ul class="senarai">${t.ayat.map((_, i) => { const x = B.kad(`${tj}.${i}`, b); return `<li><button class="isi" data-a="bhSebut" data-v="${x.id}" aria-label="Dengar: ${h(x.ms)}"><small>${h(x.ms)}${k[x.id] ? ' ✓' : ''}</small>${tulis(x.t)}${x.s ? `<small>${h(x.s)}</small>` : ''}</button></li>`; }).join('')}</ul><p class="redup">Tekan ayat untuk dengar.</p>`);
+    const t = B.cariTajuk(tj, b), k = B.rekod(saya(), b).k;
+    isi('bht', `<button class="btn utama penuh" style="margin-bottom:10px" data-a="bhMula" data-v="${tj}">Belajar tajuk ini</button><ul class="senarai">${t.ayat.map((_, i) => { const x = B.kad(`${tj}.${i}`, b); return `<li><button class="isi" data-a="bhSebut" data-v="${x.id}" aria-label="Dengar: ${h(x.ms)}"><small>${h(x.ms)}${k[x.id] ? " ✓" : ""}</small>${tulis(x.t, x.huruf ? "huruf" : "")}${x.s ? `<small>${h(x.s)}</small>` : ''}${nota(x)}</button></li>`; }).join('')}</ul><p class="redup">Tekan untuk dengar.</p>`);
   }
 
   /* ---------- Sesi ---------- */
@@ -44,29 +46,29 @@ export function pasang(alat) {
     const baru = x.baru.flatMap((id, i) => [{ id, tunjuk: true }, ...(i >= 2 ? [{ id: x.baru[i - 2], baru: true }] : [])]); x.baru.slice(-2).forEach(id => baru.push({ id, baru: true }));
     q = { senarai: [...x.ulang.map(id => ({ id })), ...baru], i: 0, betul: 0, uji: 0, salah: new Set(), pilih: null, pilihTajuk: pilih }; sediakan();
   }
-  function sediakan() { const x = q.senarai[q.i]; q.pilih = null; if (x && !x.tunjuk) { q.opsyen = B.pilihan4(x.id, b); q.arah = q.uji % 2 ? 'ms' : 't'; } }
+  function sediakan() { const x = q.senarai[q.i]; q.pilih = null; if (x && !x.tunjuk) { q.opsyen = B.pilihan4(x.id, b); const k = B.kad(x.id, b); q.arah = k.dengar && suara().length && q.uji % 3 === 2 ? 'dengar' : q.uji % 2 ? 'ms' : 't'; if (q.arah === 'dengar') sebut(k.sebut); } }
   function lukisSesi() {
     const x = q.senarai[q.i];
     if (!x) return isi('bhs', `<div class="kad tengah"><h3>Sesi selesai</h3><p><b style="font-size:1.5rem">${q.betul} daripada ${q.uji}</b> betul</p><p class="redup">${B.berturut(saya())} hari berturut-turut.</p></div>${q.salah.size ? `<h2>Ulang lagi</h2><ul class="senarai">${[...q.salah].map(id => { const k = B.kad(id, b); return `<li><button class="isi" data-a="bhSebut" data-v="${id}"><small>${h(k.ms)}</small>${tulis(k.t)}${k.s ? `<small>${h(k.s)}</small>` : ''}</button></li>`; }).join('')}</ul>` : ''}<button class="btn utama penuh" style="margin-top:12px" data-a="bhLagi">Satu sesi lagi</button>`);
     const k = B.kad(x.id, b), kepala = `${bar(q.i, q.senarai.length)}<p class="redup" style="margin:8px 0">${q.i + 1} daripada ${q.senarai.length}</p>`;
-    if (x.tunjuk) return isi('bhs', `${kepala}<div class="kad tengah kadbahasa"><p class="redup">Ayat baharu</p><h3>${h(k.ms)}</h3>${tulis(k.t, 'besar')}${k.s ? `<p>${h(k.s)}</p>` : ''}${butangSuara(x.id)}</div><p class="redup">Dengar, kemudian sebut kuat.</p><button class="btn utama penuh" data-a="bhTerus">Seterusnya</button>`);
-    const ok = q.pilih === x.id;
-    isi('bhs', `${kepala}<div class="kad tengah kadbahasa">${q.arah === 't' ? `<p class="redup">Pilih dalam bahasa ${nama()}</p><h3>${h(k.ms)}</h3>` : `<p class="redup">Apa maksudnya?</p>${tulis(k.t, 'besar')}${k.s ? `<p>${h(k.s)}</p>` : ''}${butangSuara(x.id)}`}</div>
-      <div class="jawapan">${q.opsyen.map(o => `<button class="btn penuh ${q.pilih ? o.id === x.id ? 'betul' : o.id === q.pilih ? 'salah' : '' : ''}" data-a="bhJawab" data-v="${o.id}" ${q.pilih ? 'disabled' : ''}>${q.arah === 't' ? `${tulis(o.t)}${o.s ? `<small>${h(o.s)}</small>` : ''}` : h(o.ms)}${q.pilih && o.id === x.id ? ' ✓' : ''}</button>`).join('')}</div>
-      <div role="status">${q.pilih ? `<p style="margin:10px 0"><b>${ok ? 'Betul!' : 'Belum tepat. Jawapan bertanda ✓.'}</b></p>` : ''}</div>${q.pilih ? `${q.arah === 't' ? butangSuara(x.id) : ''}<button class="btn utama penuh" style="margin-top:10px" data-a="bhTerus">Seterusnya</button>` : ''}`);
+    if (x.tunjuk) return isi('bhs', `${kepala}<div class="kad tengah kadbahasa"><p class="redup">${k.huruf ? 'Kenal dahulu' : 'Ayat baharu'}</p><h3>${h(k.ms)}</h3>${tulis(k.t, k.huruf ? 'besar huruf' : 'besar')}${k.s ? `<p>${h(k.s)}</p>` : ''}${nota(k)}${butangSuara(x.id)}</div><p class="redup">Dengar, kemudian sebut kuat.</p><button class="btn utama penuh" data-a="bhTerus">Seterusnya</button>`);
+    const ok = q.pilih === x.id, pilihHuruf = q.arah !== 'ms';
+    isi('bhs', `${kepala}<div class="kad tengah kadbahasa">${q.arah === 'dengar' ? `<p class="redup">Dengar dan pilih</p>${butangSuara(x.id)}` : q.arah === 't' ? `<p class="redup">${k.huruf ? 'Pilih yang betul' : `Pilih dalam bahasa ${nama()}`}</p><h3>${h(k.ms)}</h3>` : `<p class="redup">${k.huruf && !k.s ? 'Apa nama atau bunyinya?' : 'Apa maksudnya?'}</p>${tulis(k.t, k.huruf ? 'besar huruf' : 'besar')}${k.s ? `<p>${h(k.s)}</p>` : ''}${k.huruf && !q.pilih ? '' : butangSuara(x.id)}`}</div>
+      <div class="jawapan">${q.opsyen.map(o => `<button class="btn penuh ${q.pilih ? o.id === x.id ? 'betul' : o.id === q.pilih ? 'salah' : '' : ''}" data-a="bhJawab" data-v="${o.id}" ${q.pilih ? 'disabled' : ''}>${pilihHuruf ? `${tulis(o.t)}${o.s ? `<small>${h(o.s)}</small>` : ''}` : h(o.ms)}${q.pilih && o.id === x.id ? ' ✓' : ''}</button>`).join('')}</div>
+      <div role="status">${q.pilih ? `<p style="margin:10px 0"><b>${ok ? 'Betul!' : 'Belum tepat. Jawapan bertanda ✓.'}</b>${k.huruf ? ` ${h(k.ms)}. ${h(k.nota)}.` : ''}</p>` : ''}</div>${q.pilih ? `${q.arah === 't' ? butangSuara(x.id) : ''}<button class="btn utama penuh" style="margin-top:10px" data-a="bhTerus">Seterusnya</button>` : ''}`);
   }
 
   /* ---------- Bahasa isyarat ---------- */
   function lukisBim() {
-    const s = saya(), k = B.rekod(s, 'bim').k, th = tahap();
-    isi('bhi', `<p class="redup">Tekan perkataan untuk buka lukisan dan video rasmi Persekutuan Orang Pekak Malaysia. Tanda bila sudah pandai.</p>${cip('bhTahap', TAHAP, th)}
+    const s = saya(), k = B.rekod(s, 'bim').k, th = tahap() === 'l' ? 'l' : 'a';
+    isi('bhi', `<p class="redup">Tekan perkataan untuk buka lukisan dan video rasmi Persekutuan Orang Pekak Malaysia. Tanda bila sudah pandai.</p>${cip('bhTahap', TAHAP.slice(1), th)}
       ${th === 'a' ? `<div class="kad"><label>Eja nama dengan jari<input id="bhEja" maxlength="20" autocomplete="off" placeholder="Contoh: Aina" value="${h(cari)}"></label><div id="bhEjaan"></div></div>` : ''}
       ${B.BIM.filter(t => t.tahap === th).map(t => `<details class="kumpbim" ${t.k === buka1 ? 'open' : ''} data-k="${t.k}"><summary><b>${t.nama}</b> <span class="redup">${t.item.filter(x => k[`${t.k}.${x.t}`]).length} daripada ${t.item.length}</span></summary><ul class="senarai">${t.item.map(x => { const id = `${t.k}.${x.t}`; return `<li><button class="tik" role="checkbox" aria-checked="${!!k[id]}" aria-label="Sudah pandai: ${h(x.t)}" data-a="bhIsyarat" data-v="${h(id)}"></button><a class="isi" href="${h(x.url)}" target="_blank" rel="noopener noreferrer"><b>${h(x.t)}</b></a><span aria-hidden="true">›</span></li>`; }).join('')}</ul></details>`).join('')}
       <p class="redup" style="margin-top:12px">Video perlukan internet. Sumber: <a href="https://bimsignbank.org" target="_blank" rel="noopener noreferrer">BIM Sign Bank</a>.</p>`);
     const e = $('#bhEja'); if (e) { e.oninput = () => { cari = e.value; eja(); }; eja(); }
     document.querySelectorAll('.kumpbim').forEach(d => d.ontoggle = () => { if (d.open) buka1 = d.dataset.k; else if (buka1 === d.dataset.k) buka1 = ''; });
   }
-  let buka1 = 'ucap';
+  let buka1 = 'abjad';
   const eja = () => isi('bhEjaan', `<div class="baris balut" style="margin-top:8px">${[...cari].map(c => B.isyaratHuruf(c)).filter(Boolean).map(x => `<a class="btn kecil" href="${h(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="Isyarat huruf ${x.t}">${x.t}</a>`).join('')}</div>`);
 
   const segar = () => { lukisMenu(); lukisBahasa(); if ($('#bht')) lukisTajuk(); if ($('#bhi')) lukisBim(); };
@@ -74,9 +76,9 @@ export function pasang(alat) {
   Object.assign(aksi, {
     bhBuka: () => { helai('Belajar bahasa', '<div id="bhm"></div>'); lukisMenu(); },
     bhBahasa: v => { b = v; helai(`Bahasa ${nama()}`, '<div id="bhb"></div>', { bilaTutup: tamat }); lukisBahasa(); },
-    bhTahap: async v => { await ubahT('bhTahap', v); buka1 = v === 'a' ? 'ucap' : 'rasa'; lukisBahasa(); if ($('#bhi')) lukisBim(); },
-    bhTajuk: v => { tj = v; helai(B.TAJUK.find(t => t.k === v).nama, '<div id="bht"></div>', { bilaTutup: tamat }); lukisTajuk(); },
-    bhSebut: (v, d) => sebut(B.kad(v, b).t, d?.lambat),
+    bhTahap: async v => { await ubahT('bhTahap', v); buka1 = v === 'l' ? 'rasa' : 'abjad'; lukisBahasa(); if ($('#bhi')) lukisBim(); },
+    bhTajuk: v => { tj = v; helai(B.cariTajuk(v, b).nama, '<div id="bht"></div>', { bilaTutup: tamat }); lukisTajuk(); },
+    bhSebut: (v, d) => { const k = B.kad(v, b); sebut(k.sebut || k.t, d?.lambat); },
     bhMula: v => { mula(v); helai(`${nama()} 5 minit`, '<div id="bhs"></div>', { bilaTutup: tamat }); lukisSesi(); },
     bhLagi: () => { mula(q.pilihTajuk); lukisSesi(); atas('bhs'); },
     bhTerus: () => { window.speechSynthesis?.cancel(); q.i++; sediakan(); lukisSesi(); atas('bhs'); },

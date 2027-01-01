@@ -408,3 +408,10 @@ a.btn.penuh + .kump { margin-top: 14px; }
 .kumpbim summary { padding: 14px 4px; cursor: pointer; }
 .kumpbim a.isi { color: inherit; text-decoration: none; padding: 12px 0; }
 a.btn:not(.utama) { color: inherit; }
+.tulis.huruf { font-size: 3.2rem; line-height: 1.6; }
+.kadbahasa small { display: block; }
+.bentuk { display: flex !important; gap: 16px; flex-wrap: wrap; justify-content: inherit; margin-top: 4px; }
+.kadbahasa .bentuk { justify-content: center; }
+.bentuk b { font-size: 1.3rem; font-weight: 500; }
+#bht small { display: block; }
+#bht .tulis.huruf { font-size: 1.9rem; line-height: 1.5; }
