@@ -20,7 +20,7 @@ WAJIB halal: tiada babi, lard, gelatin bukan halal, atau alkohol (termasuk wain 
 ${alahan ? `ALAHAN, jangan guna langsung bahan ini atau hasilannya: ${alahan}.\n` : ''}Sekitar ${kal} kcal seorang. Masa menyediakan dan memasak paling lama ${minit} minit.
 ${bahan ? `Guna bahan yang ada ini sebanyak mungkin: ${bahan}.\n` : ''}${nota ? `Kehendak pengguna: ${nota}.\n` : ''}Format: kal ialah kcal seorang, prot ialah gram protein seorang. jumlah ialah angka untuk ${orang} orang. unit: g, ml, biji, ulas, batang, helai, keping, cawan, sb (sudu besar) atau sk (sudu kecil).
 Jika bahan ada dalam senarai ini, guna nama yang sama tepat: ${Object.keys(BAHAN).join(', ')}.
-langkah: 3 hingga 8 ayat pendek. Jangan beri nasihat perubatan atau dos.`;
+langkah: 10 hingga 15 ayat ringkas tetapi terperinci: cara basuh dan potong, tahap api, masa, tanda sudah masak, cara hidang dan cara simpan. Jangan beri nasihat perubatan atau dos.`;
 }
 
 /** Tukar jawapan kepada resepi yang sudah disemak. Pulangkan { baik:[{x, r}], tolak:[{nama, sebab}] }. */
@@ -32,7 +32,7 @@ export function baca(jawapan, k, alahan) {
     const nama = String(a?.nama || '').trim().slice(0, 80), bersih = v => String(v ?? '').replace(/[\n;]+/g, ' ').trim();
     const x = { jenis: 'resepi', nama, kat: k === 'S' ? 'sarapan' : k === 'P' && a.kat !== 'minuman' ? 'snek' : String(a?.kat), protein: String(a?.protein), waktu: k === 'S' || k === 'P' ? k : 'TM', cara: String(a?.cara), minit: Math.round(+a?.minit) || 30, orang: Math.round(+a?.orang) || 2, sukar: 1,
       bahan: (Array.isArray(a?.bahan) ? a.bahan : []).slice(0, 30).map(b => `${bersih(b?.nama)} ${+b?.jumlah > 0 ? Math.round(b.jumlah * 100) / 100 : 1} ${bersih(b?.unit)}`.trim()).join('\n'),
-      langkah: (Array.isArray(a?.langkah) ? a.langkah : []).slice(0, 15).map(bersih).filter(Boolean).join('\n'), kal: Math.min(3000, Math.max(0, Math.round(+a?.kal) || 0)), prot: Math.min(200, Math.max(0, Math.round(+a?.prot) || 0)), ai: true };
+      langkah: (Array.isArray(a?.langkah) ? a.langkah : []).slice(0, 20).map(bersih).filter(Boolean).join('\n'), kal: Math.min(3000, Math.max(0, Math.round(+a?.kal) || 0)), prot: Math.min(200, Math.max(0, Math.round(+a?.prot) || 0)), ai: true };
     const { r, sebab } = M.resepiLuar(x, 'ai');
     if (sebab) tolak.push({ nama: nama || 'Tanpa nama', sebab });
     else if (M.kenaAlahan(r, alahan)) tolak.push({ nama, sebab: 'Mungkin mengandungi bahan alahan.' });
