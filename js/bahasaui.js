@@ -6,10 +6,10 @@ import { kump } from './susun.js';
 
 export function pasang(alat) {
   const { aksi, helai, h, saya, cip, toast, ubahT, $ } = alat, T = () => D.meta.tetapan, isi = (id, x) => { const e = $('#' + id); if (e) e.innerHTML = x; };
-  const bar = (a, b) => `<div class="takat"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></div>`, tahap = () => ['a', 'l'].includes(T().bhTahap) ? T().bhTahap : 'h', TAHAP = [['h', 'Huruf'], ['a', 'Asas'], ['l', 'Lanjutan']];
+  const bar = (a, b) => `<div class="takat"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></div>`, tahap = () => T().bhTahap === 'p' ? (B.tajuk('p', b).length ? 'p' : 'a') : ['a', 'l'].includes(T().bhTahap) ? T().bhTahap : 'h', TAHAP = [['h', 'Huruf'], ['a', 'Asas'], ['l', 'Lanjutan'], ['p', 'Pasar']];
   let b = 'ar', tj = '', q = null, cari = '';
   const nama = () => B.BAHASA[b][0], tulis = (x, kelas = '') => `<span class="tulis ${b} ${kelas}" lang="${B.BAHASA[b][1]}"${b === 'ar' ? ' dir="rtl"' : ''}>${h(x)}</span>`;
-  const nota = k => { if (!k.huruf) return ''; const f = b === 'ar' && bentuk(k.t); return `<small>${h(k.nota)}</small>${f ? `<small class="bentuk">${['Awal', 'Tengah', 'Akhir'].map((n, i) => `<span>${n} <b lang="ar" dir="rtl">${f[i]}</b></span>`).join('')}</small>` : ''}`; };
+  const nota = k => { if (!k.nota) return ''; const f = b === 'ar' && bentuk(k.t); return `<small>${h(k.nota)}</small>${f ? `<small class="bentuk">${['Awal', 'Tengah', 'Akhir'].map((n, i) => `<span>${n} <b lang="ar" dir="rtl">${f[i]}</b></span>`).join('')}</small>` : ''}`; };
   const atas = id => { const e = $('#' + id)?.closest('.helai'); if (e) e.scrollTop = 0; };
 
   /* ---------- Suara ---------- */
@@ -29,10 +29,10 @@ export function pasang(alat) {
   }
   function lukisBahasa() {
     const s = saya(), th = tahap(), x = B.sesi(s, b, th), ada = suara().length || !window.speechSynthesis?.getVoices().length;
-    isi('bhb', `${cip('bhTahap', TAHAP, th)}<button class="btn utama penuh" style="margin:10px 0" data-a="bhMula" data-v="">Mula 5 minit</button><p class="redup">${x.baru.length} ${th === 'h' ? 'huruf atau bunyi' : 'ayat'} baharu${x.ulang.length ? `, ${x.ulang.length} ulang kaji` : ''}.</p>
+    isi('bhb', `${cip('bhTahap', TAHAP.filter(([v]) => B.tajuk(v, b).length), th)}<button class="btn utama penuh" style="margin:10px 0" data-a="bhMula" data-v="">Mula 5 minit</button><p class="redup">${x.baru.length} ${th === 'h' ? 'huruf atau bunyi' : 'ayat'} baharu${x.ulang.length ? `, ${x.ulang.length} ulang kaji` : ''}.</p>
       ${ada ? '' : `<p class="nota">Tiada suara ${nama()} dalam telefon ini. Pasang di tetapan telefon, bahagian teks ke ucapan.</p>`}
       <h2>Tajuk</h2><ul class="senarai">${B.tajuk(th, b).map(t => { const m = B.majuTajuk(s, b, t); return `<li><button class="isi" data-a="bhTajuk" data-v="${t.k}"><b>${t.nama}</b><small>${m} daripada ${t.ayat.length}${th === 'h' ? '' : ' ayat'}</small>${m ? bar(m, t.ayat.length) : ''}</button>${m === t.ayat.length ? '<b aria-label="Siap">✓</b>' : ''}</li>`; }).join('')}</ul>
-      <p class="redup" style="margin-top:12px">${(th === 'h' ? { ar: 'Arab dibaca dari kanan ke kiri. Bentuk huruf berubah di awal, tengah dan akhir perkataan. Untuk bacaan al-Quran, belajar makhraj dengan guru.', en: 'Nama huruf dan bunyinya tidak sama. Belajar nama dahulu, kemudian bunyi.', zh: 'Pinyin ialah ejaan rumi untuk bunyi Mandarin. Kenal nada dan pinyin dahulu, baru tulisan Cina.' } : { ar: 'Arab standard, difahami di semua negara Arab. Ayat ditulis untuk bercakap dengan lelaki. Untuk perempuan, akhiran "ka" biasanya menjadi "ki".', en: 'Ayat English harian. Dengar, kemudian sebut kuat.', zh: 'Tulisan ringkas dan pinyin. Tanda di atas huruf ialah nada: ā rata, á naik, ǎ turun naik, à turun.' })[b]}</p>`);
+      <p class="redup" style="margin-top:12px">${(th === 'h' ? { ar: 'Arab dibaca dari kanan ke kiri. Bentuk huruf berubah di awal, tengah dan akhir perkataan. Untuk bacaan al-Quran, belajar makhraj dengan guru.', en: 'Nama huruf dan bunyinya tidak sama. Belajar nama dahulu, kemudian bunyi.', zh: 'Pinyin ialah ejaan rumi untuk bunyi Mandarin. Kenal nada dan pinyin dahulu, baru tulisan Cina.' } : th === 'p' ? { en: 'English pasar (Manglish) untuk sembang santai. Untuk kerja, surat dan peperiksaan, guna versi standard dalam nota.', zh: 'Mandarin cara orang Malaysia. Sebutan berbeza sikit ikut tempat, dan di utara atau Johor ramai campur Hokkien, di Kuala Lumpur campur Kantonis.' } : { ar: 'Arab standard, difahami di semua negara Arab. Ayat ditulis untuk bercakap dengan lelaki. Untuk perempuan, akhiran "ka" biasanya menjadi "ki".', en: 'Ayat English harian. Dengar, kemudian sebut kuat.', zh: 'Tulisan ringkas dan pinyin. Tanda di atas huruf ialah nada: ā rata, á naik, ǎ turun naik, à turun.' })[b]}</p>`);
   }
   function lukisTajuk() {
     const t = B.cariTajuk(tj, b), k = B.rekod(saya(), b).k;
@@ -55,13 +55,13 @@ export function pasang(alat) {
     const ok = q.pilih === x.id, pilihHuruf = q.arah !== 'ms';
     isi('bhs', `${kepala}<div class="kad tengah kadbahasa">${q.arah === 'dengar' ? `<p class="redup">Dengar dan pilih</p>${butangSuara(x.id)}` : q.arah === 't' ? `<p class="redup">${k.huruf ? 'Pilih yang betul' : `Pilih dalam bahasa ${nama()}`}</p><h3>${h(k.ms)}</h3>` : `<p class="redup">${k.huruf && !k.s ? 'Apa nama atau bunyinya?' : 'Apa maksudnya?'}</p>${tulis(k.t, k.huruf ? 'besar huruf' : 'besar')}${k.s ? `<p>${h(k.s)}</p>` : ''}${k.huruf && !q.pilih ? '' : butangSuara(x.id)}`}</div>
       <div class="jawapan">${q.opsyen.map(o => `<button class="btn penuh ${q.pilih ? o.id === x.id ? 'betul' : o.id === q.pilih ? 'salah' : '' : ''}" data-a="bhJawab" data-v="${o.id}" ${q.pilih ? 'disabled' : ''}>${pilihHuruf ? `${tulis(o.t)}${o.s ? `<small>${h(o.s)}</small>` : ''}` : h(o.ms)}${q.pilih && o.id === x.id ? ' ✓' : ''}</button>`).join('')}</div>
-      <div role="status">${q.pilih ? `<p style="margin:10px 0"><b>${ok ? 'Betul!' : 'Belum tepat. Jawapan bertanda ✓.'}</b>${k.huruf ? ` ${h(k.ms)}. ${h(k.nota)}.` : ''}</p>` : ''}</div>${q.pilih ? `${q.arah === 't' ? butangSuara(x.id) : ''}<button class="btn utama penuh" style="margin-top:10px" data-a="bhTerus">Seterusnya</button>` : ''}`);
+      <div role="status">${q.pilih ? `<p style="margin:10px 0"><b>${ok ? 'Betul!' : 'Belum tepat. Jawapan bertanda ✓.'}</b>${k.nota ? ` ${k.huruf ? `${h(k.ms)}. ` : ''}${h(k.nota)}.` : ''}</p>` : ''}</div>${q.pilih ? `${q.arah === 't' ? butangSuara(x.id) : ''}<button class="btn utama penuh" style="margin-top:10px" data-a="bhTerus">Seterusnya</button>` : ''}`);
   }
 
   /* ---------- Bahasa isyarat ---------- */
   function lukisBim() {
     const s = saya(), k = B.rekod(s, 'bim').k, th = tahap() === 'l' ? 'l' : 'a';
-    isi('bhi', `<p class="redup">Tekan perkataan untuk buka lukisan dan video rasmi Persekutuan Orang Pekak Malaysia. Tanda bila sudah pandai.</p>${cip('bhTahap', TAHAP.slice(1), th)}
+    isi('bhi', `<p class="redup">Tekan perkataan untuk buka lukisan dan video rasmi Persekutuan Orang Pekak Malaysia. Tanda bila sudah pandai.</p>${cip('bhTahap', TAHAP.slice(1, 3), th)}
       ${th === 'a' ? `<div class="kad"><label>Eja nama dengan jari<input id="bhEja" maxlength="20" autocomplete="off" placeholder="Contoh: Aina" value="${h(cari)}"></label><div id="bhEjaan"></div></div>` : ''}
       ${B.BIM.filter(t => t.tahap === th).map(t => `<details class="kumpbim" ${t.k === buka1 ? 'open' : ''} data-k="${t.k}"><summary><b>${t.nama}</b> <span class="redup">${t.item.filter(x => k[`${t.k}.${x.t}`]).length} daripada ${t.item.length}</span></summary><ul class="senarai">${t.item.map(x => { const id = `${t.k}.${x.t}`; return `<li><button class="tik" role="checkbox" aria-checked="${!!k[id]}" aria-label="Sudah pandai: ${h(x.t)}" data-a="bhIsyarat" data-v="${h(id)}"></button><a class="isi" href="${h(x.url)}" target="_blank" rel="noopener noreferrer"><b>${h(x.t)}</b></a><span aria-hidden="true">›</span></li>`; }).join('')}</ul></details>`).join('')}
       <p class="redup" style="margin-top:12px">Video perlukan internet. Sumber: <a href="https://bimsignbank.org" target="_blank" rel="noopener noreferrer">BIM Sign Bank</a>.</p>`);

@@ -3,16 +3,17 @@ import * as D from './data.js';
 import { iso, tambahHari } from './kira.js';
 import teks from './ayat.js';
 import { HURUF } from './huruf.js';
+import { PASAR } from './pasar.js';
 
 export const BAHASA = { ar: ['Arab', 'ar-SA', 2, 3], en: ['English', 'en-US', 1, null], zh: ['Mandarin', 'zh-CN', 4, 5] };
 export const TAJUK = [];
 for (const l of teks.trim().split('\n')) { const p = l.replace(/^# /, '').split('|'); if (l[0] === '#') TAJUK.push({ k: p[0], nama: p[1], tahap: p[2], ayat: [] }); else TAJUK.at(-1).ayat.push(p); }
-/** Tajuk mengikut tahap 'h' (huruf, ikut bahasa), 'a' (asas) atau 'l' (lanjutan). */
-export const tajuk = (tahap, b) => tahap === 'h' ? HURUF[b] || [] : TAJUK.filter(t => t.tahap === tahap);
-export const cariTajuk = (k, b) => TAJUK.find(t => t.k === k) || HURUF[b]?.find(t => t.k === k);
-export const jumlahKad = b => [...HURUF[b], ...TAJUK].reduce((n, t) => n + t.ayat.length, 0);
+/** Tajuk mengikut tahap 'h' (huruf, ikut bahasa), 'a' (asas), 'l' (lanjutan) atau 'p' (pasar, Mandarin dan English sahaja). */
+export const tajuk = (tahap, b) => tahap === 'h' ? HURUF[b] || [] : tahap === 'p' ? PASAR[b] || [] : TAJUK.filter(t => t.tahap === tahap);
+export const cariTajuk = (k, b) => TAJUK.find(t => t.k === k) || HURUF[b]?.find(t => t.k === k) || PASAR[b]?.find(t => t.k === k);
+export const jumlahKad = b => [...HURUF[b], ...TAJUK, ...PASAR[b] || []].reduce((n, t) => n + t.ayat.length, 0);
 /** Satu kad: id 'salam.0', erti Melayu, tulisan bahasa dipilih dan sebutan. Huruf ada nota dan teks untuk disebut. */
-export function kad(id, b) { const [k, i] = id.split('.'), tj = cariTajuk(k, b), p = tj?.ayat[+i]; if (p && tj.tahap === 'h') return { id, ms: p[0], t: p[1], s: p[4] || '', nota: p[2], sebut: p[3], huruf: true, dengar: tj.dengar }; return p && { id, ms: p[0], t: p[BAHASA[b][2]], s: BAHASA[b][3] ? p[BAHASA[b][3]] : '' }; }
+export function kad(id, b) { const [k, i] = id.split('.'), tj = cariTajuk(k, b), p = tj?.ayat[+i]; if (p && tj.tahap === 'h') return { id, ms: p[0], t: p[1], s: p[4] || '', nota: p[2], sebut: p[3], huruf: true, dengar: tj.dengar }; if (p && tj.tahap === 'p') return { id, ms: p[0], t: p[1], s: p[2], nota: p[3] }; return p && { id, ms: p[0], t: p[BAHASA[b][2]], s: BAHASA[b][3] ? p[BAHASA[b][3]] : '' }; }
 const idTajuk = t => t.ayat.map((_, i) => `${t.k}.${i}`);
 
 const idR = (s, b) => `bahasa-${s}-${b}`;
