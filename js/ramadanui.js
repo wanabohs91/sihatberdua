@@ -99,7 +99,7 @@ export function pasang({ aksi, borang, helai, h, saya, cip, medan, nombor, pilih
     return `<div class="kad"><h3>Waktu solat hari ini</h3>${zon ? `<p class="redup">${h(namaZon(zon))}</p>` : ''}${w ? `<table style="margin-top:6px">${R.SOLAT.map(([k, n]) => `<tr><th>${n}</th><td style="text-align:right">${jam(w[k])}</td></tr>`).join('')}</table><p class="redup" style="margin-top:8px">Sumber: e-Solat JAKIM. Ikut azan tempat anda jika berbeza.</p>` : zon ? '<p class="kosong">Waktu solat belum ada. Apps akan cuba lagi sendiri bila ada internet.</p>' : '<p class="kosong">Pilih zon tempat tinggal dahulu.</p><button class="btn biru penuh" data-a="rTetapan">Pilih zon</button>'}</div>`;
   }
   function halaman() {
-    const kini = tab || tabLalai(), lagi = kini === 'ramadan' ? tambah?.persediaan() || '' : kini === 'waktu' ? '<button class="btn penuh" data-a="ibBuka">Buka Ibadah: solat, al-Quran, zikir, doa</button>' : '';
+    const kini = tab || tabLalai(), lagi = kini === 'ramadan' ? tambah?.persediaan() || '' : kini === 'ganti' ? tambah?.nazar() || '' : kini === 'waktu' ? '<button class="btn penuh" data-a="ibBuka">Buka Ibadah: solat, al-Quran, zikir, doa</button>' : '';
     return `<div class="seg">${[['ramadan', 'Ramadan'], ['ganti', 'Ganti'], ['sunat', 'Sunat'], ['waktu', 'Waktu']].map(([v, t]) => `<button data-a="rTab" data-v="${v}" aria-pressed="${v === kini}">${t}</button>`).join('')}</div>${{ ramadan, ganti, sunat, waktu }[kini]()}${lagi}`;
   }
 
