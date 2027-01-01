@@ -263,6 +263,18 @@ kacang botol|g|1|40|4|12|S|Sr
 daun kaduk|g|1|40|3|15|R|
 budu|sb|16|60|8|12|O|ikan
 cincalok|sb|16|60|9|18|O|udang
+yis|sk|3|300|40|60|K|
+serbuk penaik|sk|4|50|0|30|K|
+tepung pulut|g|1|360|6|9|K|
+tepung ubi|g|1|350|0|6|K|
+tepung kek|g|1|360|8|6|K|gluten
+tepung roti|g|1|360|12|7|K|gluten
+pegaga|g|1|30|2|15|S|Sr
+ulam raja|g|1|35|3|15|S|Sr Ca
+ikan haruan|g|1|95|19|30|I|ikan
+ikan baung|g|1|110|17|35|I|ikan
+telur ikan|g|1|140|22|35|I|ikan Om
+bola ikan|g|1|100|11|18|I|ikan !
 `;
 export const KUMPULAN = { A: 'Ayam dan daging', I: 'Ikan dan seafood', T: 'Telur, tauhu dan tenusu', S: 'Sayur', B: 'Buah', R: 'Rempah dan herba', K: 'Barang kering', O: 'Sos dan minyak', L: 'Lain-lain' };
 export const UNIT = { sb: 'sudu besar', sk: 'sudu kecil' };

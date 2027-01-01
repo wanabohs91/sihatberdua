@@ -13,6 +13,7 @@ import m9 from './menu9.js';
 import m10 from './menu10.js';
 import m11 from './menu11.js';
 import m12 from './menu12.js';
+import m13 from './menu13.js';
 
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 export const WAKTU = { S: 'Sarapan', T: 'Tengah hari', P: 'Petang', M: 'Malam', W: 'Weekend' };
@@ -59,13 +60,26 @@ export function lengkap(r) {
 }
 
 export const pecahBahan = x => { const i = x.lastIndexOf(' '); return [x.slice(0, i), +x.slice(i + 1)]; };
+/** Koleksi: [nama, nota, ikon, resepi lama yang sepadan]. Resepi baharu ditanda @kunci dalam fail menu. */
+export const KOLEKSI = {
+  telur: ['Telur lebih 100 cara', 'Rebus, kukus, dadar dan lain-lain', 'pinggan', r => (r.protein === 'telur' || /\btelur|omelet|frittata|shakshuka|gyeran|menemen/i.test(r.nama)) && r.bahan.some(([b]) => /^telur(?! ikan)|^kuning telur/.test(b))],
+  kuih: ['Kuih tradisional', 'Kurang gula', 'epal', r => /^(kuih|onde|lepat|cucur|pulut kukus)/i.test(r.nama)], roti: ['Roti buatan sendiri', 'Oven dan kuali', 'simpan', r => /^(roti (canai|jala)|capati)/i.test(r.nama)], kek: ['Kek kukus', 'Tanpa oven', 'bintang', () => false], bakiroti: ['Guna baki roti', 'Jangan buang roti semalam', 'troli', r => /^(french toast|bruschetta|roti bakar bawang)/i.test(r.nama)],
+  tawar: ['Ikan air tawar', 'Patin, keli, tilapia, haruan, baung', 'titis', r => r.bahan.some(([b]) => /ikan (patin|keli|tilapia)/.test(b))], sup: ['Sup', 'Lihat juga Sup seminggu', 'mangkuk', r => r.tag.includes('sup')], ulam: ['Ulam dan pencicah', 'Kerabu, air asam dan sambal', 'daun', r => /ulam|^kerabu|cicah/i.test(r.nama)], acar: ['Acar dan jeruk', 'Kurang gula', 'botol', r => /^(acar|jeruk|ikan acar)/i.test(r.nama)],
+  sate: ['Sate', 'Ayam, daging, ikan, udang dan tempe', 'kilat', r => /\b(sate|satay)\b/i.test(r.nama)], lambuk: ['Bubur lambuk', 'Untuk ramai atau keluarga', 'periuk', r => /lambuk/i.test(r.nama)], raya: ['Lemang, rendang dan raya', 'Kurang santan dan lemak', 'matahari', r => /rendang|lemang|ketupat|lontong|serunding/i.test(r.nama)], steamboat: ['Steamboat di rumah', 'Kuah dan pencicah', 'cawan', r => /steamboat/i.test(r.nama)]
+};
+/** Sup seminggu: tujuh sup berlainan protein. mula menggilir pilihan. */
+export function supSeminggu(mula = 0) { const s = semua().filter(r => r.kat === 'lauk' && r.tag.includes('sup') && !r.kol?.includes('steamboat')), k = ['ayam', 'ikan', 'tauhu', 'daging', 'seafood', 'ayam', 'ikan'], guna = new Set(); return k.map((p, i) => { const a = s.filter(r => r.protein === p && !guna.has(r.id)), r = a[(mula * 2 + i) % a.length]; guna.add(r.id); return r; }); }
 let kat = '';
-export const ASAS = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12].flatMap(t => t.trim().split('\n')).flatMap(b => {
+export const ASAS = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13].flatMap(t => t.trim().split('\n')).flatMap(b => {
   if (b[0] === '#') { kat = b.slice(1); return []; }
   const [nama, p, n, w, cara, minit, sukar, tag, bahan, langkah] = b.split(';'), [negara, negeri = ''] = n.split('/');
+  const tanda = tag ? tag.trim().split(' ') : [], ramai = tanda.find(t => /^o\d+$/.test(t)), kol = tanda.filter(t => t[0] === '@').map(t => t.slice(1));
   const prot = p || (kat === 'sayur' ? 'tanpa' : kat);
-  return [lengkap({ id: slug(nama), nama, kat: LAUK.includes(kat) ? 'lauk' : kat, protein: prot === 'udang' ? 'seafood' : prot, negara, negeri, waktu: w, cara: [...cara.split('+'), ...(/goreng|tempura/i.test(nama) && cara === 'tumis' ? ['goreng'] : [])], minit: +minit, sukar: +sukar,
-    tag: tag ? tag.trim().split(' ') : [], orang: kat === 'sos' ? 8 : 2, bahan: bahan.split(',').map(pecahBahan), langkah: langkah.split(/(?<=\.) (?=[A-Z])/) })];
+  const r = lengkap({ id: slug(nama), nama, kat: LAUK.includes(kat) ? 'lauk' : kat, protein: prot === 'udang' ? 'seafood' : prot, negara, negeri, waktu: w, cara: [...cara.split('+'), ...(/goreng|tempura/i.test(nama) && cara === 'tumis' ? ['goreng'] : [])], minit: +minit, sukar: +sukar,
+    tag: tanda.filter(t => t[0] !== '@' && t !== ramai), orang: ramai ? +ramai.slice(1) : kat === 'sos' ? 8 : 2, bahan: bahan.split(',').map(pecahBahan), langkah: langkah.split(/(?<=\.) (?=[A-Z])/) });
+  if (r.orang !== 2) r.ramai = true;
+  r.kol = Object.keys(KOLEKSI).filter(k => kol.includes(k) || KOLEKSI[k][3](r));
+  return [r];
 });
 
 /** Baca bahan bebas: "dada ayam 400 g; kicap manis 2 sudu besar" (baris atau ;). */
@@ -133,7 +147,7 @@ export function kenaAlahan(r, teks) {
   if (Object.keys(KATA).some(a => KATA[a].test(t) && r.bahan.some(([b]) => !BAHAN[b] && SOROK[a].test(b)))) return true;
   return t.split(/[,;/]+|\bdan\b/).map(x => x.trim()).filter(x => x.length > 2).some(x => r.bahan.some(([b]) => b.includes(x)));
 }
-const UJI = { utama: r => UTAMA.includes(r.kat), kat: (r, v) => r.kat === v, waktu: (r, v) => r.waktu.includes(v), protein: (r, v) => r.protein === v, negara: (r, v) => r.negara === v, negeri: (r, v) => r.negeri === v, cara: (r, v) => r.cara.includes(v) };
+const UJI = { kol: (r, v) => !!r.kol?.includes(v), utama: r => UTAMA.includes(r.kat), kat: (r, v) => r.kat === v, waktu: (r, v) => r.waktu.includes(v), protein: (r, v) => r.protein === v, negara: (r, v) => r.negara === v, negeri: (r, v) => r.negeri === v, cara: (r, v) => r.cara.includes(v) };
 /** f: { kat, waktu, protein, negara, negeri, cara, tag:[], cari, fav, sorok, alahan }. siapa untuk Favourite. */
 export function tapis(f, siapa) {
   const lain = siapa === 'a' ? 'b' : 'a', q = (f.cari || '').toLowerCase().trim();

@@ -143,11 +143,14 @@ export function pasang(alat) {
       ${kump('Rancang dan rekod', [b('rancang', 'kalendar', 'Rancang Minggu', 'Menu tujuh hari'), b('belanja', 'troli', 'Senarai Belanja', 'Ikut menu minggu ini'), b('rekodmakan', 'rekod', 'Rekod makan', 'Kalori, protein dan sayur')])}
       <h2>Resepi</h2>${ubin([b('resepi', 'senarai', 'Semua'), b('lauk', 'pinggan', 'Lauk'), b('nasi', 'mangkuk', 'Nasi, mi'), b('pasta', 'garfu', 'Pasta'), b('tk', 'tkk', 'Tanpa karbo'), b('sayur', 'daun', 'Sayur'), b('salad', 'periuk', 'Salad'), b('sarapan', 'matahari', 'Sarapan'), b('snek', 'epal', 'Snek'), b('minuman', 'cawan', 'Minuman'), b('perapan', 'botol', 'Perapan'), b('fav', 'hati', 'Favourite')], 4)}
       <h2>Cepat dan mudah</h2>${ubin([b('periuk1', 'periuk', 'Satu periuk'), b('minit15', 'jam', '15 minit'), b('sejuk', 'cawan', 'Minuman sejuk'), b('sos', 'botol', 'Sambal, sos')], 4)}
-      ${kump('Cari idea', [{ a: 'dpBahan', i: 'periuk', t: 'Masak ikut bahan', n: 'Tick bahan yang ada di rumah' }, { a: 'dpDiet', i: 'kalendar', t: 'Menu diet 7 hari', n: 'Siap ikut sasaran kalori' }, { a: 'dpBekal', i: 'simpan', t: 'Bekal pejabat', n: 'Lima set untuk hari bekerja' }, { a: 'dpTukar', i: 'epal', t: 'Tukar lebih sihat', n: 'Pilihan lebih ringan' }, { a: 'aiBuka', i: 'bintang', t: 'Cadangan AI' }])}
+      ${kump('Cari idea', [b('koleksi', 'senarai', 'Koleksi resepi', 'Telur, kuih, roti, sate, steamboat dan lain-lain'), b('supminggu', 'mangkuk', 'Sup seminggu', 'Tujuh sup berlainan'), { a: 'dpBahan', i: 'periuk', t: 'Masak ikut bahan', n: 'Tick bahan yang ada di rumah' }, { a: 'dpDiet', i: 'kalendar', t: 'Menu diet 7 hari', n: 'Siap ikut sasaran kalori' }, { a: 'dpBekal', i: 'simpan', t: 'Bekal pejabat', n: 'Lima set untuk hari bekerja' }, { a: 'dpTukar', i: 'epal', t: 'Tukar lebih sihat', n: 'Pilihan lebih ringan' }, { a: 'aiBuka', i: 'bintang', t: 'Cadangan AI' }])}
       ${kump('Dapur', [{ a: 'dpBeli', i: 'senarai', t: 'Belanja dapur', n: notaBeli() }, { a: 'dpBajet', i: 'kad', t: 'Bajet dan resit', n: 'Perbelanjaan makanan sebulan' }, { a: 'dpAsas', i: 'troli', t: 'Barang asas', n: 'Tekan bila habis, terus masuk senarai belanja' }, { a: 'dpHarga', i: 'ukur', t: 'Harga barang sendiri', n: 'Supaya kos menu lebih tepat' }, b('alat', 'jam', 'Alat dapur', 'Suhu selamat, sukatan, oven, air fryer')])}
       ${kump('Makan di luar', [{ a: 'luLuar', i: 'garfu', t: 'Kiraan makan luar', n: 'Berapa kali sebulan dan jumlahnya' }, { a: 'luPesan', i: 'rekod', t: 'Pesanan di kedai', n: 'Pesanan biasa awak berdua' }])}`;
   }
+  let supMula = 0;
+  const lukisSup = () => isi('mksm', `<p class="redup">Satu sup untuk setiap hari, protein berselang-seli.</p><ul class="senarai">${M.supSeminggu(supMula).map((r, i) => `<li><button class="isi" data-a="mkResepi" data-v="${r.id}"><small>${['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'][i]}</small><b>${h(r.nama)}</b><small>${ringkas(r)}</small></button></li>`).join('')}</ul><button class="btn penuh" style="margin-top:14px" data-a="mkSupLain">Tukar sup</button>`);
   const BUKA = {
+    koleksi: () => helai('Koleksi resepi', kump('', Object.entries(M.KOLEKSI).map(([k, [t, n, i]]) => ({ a: 'mkKol', v: k, i, t, n: `${n}. ${M.tapis({ kol: k }, saya()).length} resepi` })))), supminggu: () => { supMula = 0; helai('Sup seminggu', '<div id="mksm"></div>'); lukisSup(); },
     periuk1: () => bukaSenarai({ utama: 1, tag: ['1'] }, 'Satu periuk'), minit15: () => bukaSenarai({ utama: 1, tag: ['cepat'] }, 'Siap 15 minit'), sejuk: () => bukaSenarai({ kat: 'minuman', tag: ['sejuk'] }, 'Minuman sejuk'), sos: () => bukaSenarai({ kat: 'sos' }, 'Sambal dan sos'),
     resepi: () => bukaSenarai(), nasi: () => bukaSenarai({ kat: 'nasi' }, 'Nasi dan mi'), pasta: () => bukaSenarai({ kat: 'pasta' }, 'Pasta dan burger'), tk: () => bukaSenarai({ tag: ['tk'] }, 'Tanpa karbo'), sarapan: () => bukaSenarai({ kat: 'sarapan' }, 'Sarapan'), lauk: () => bukaSenarai({ kat: 'lauk' }, 'Lauk'), sayur: () => bukaSenarai({ kat: 'sayur' }, 'Sayur'), snek: () => bukaSenarai({ kat: 'snek' }, 'Snek'), minuman: () => bukaSenarai({ kat: 'minuman' }, 'Minuman'), fav: () => bukaSenarai({ fav: 'saya' }, 'Favourite'), saladsiap: () => bukaSenarai({ kat: 'salad' }, 'Salad'), alat: alatDapur,
     perapan: () => { helai('Perapan', '<div id="mkpr"></div>'); lukisPerap(); },
@@ -166,15 +169,15 @@ export function pasang(alat) {
   }
 
   Object.assign(aksi, {
-    mkBuka: v => BUKA[v](),
+    mkBuka: v => BUKA[v](), mkKol: v => bukaSenarai({ kol: v }, M.KOLEKSI[v][0]), mkSupLain: () => { supMula++; lukisSup(); },
     mkTapis(v, d) { const k = d.k; if (k === 'tag') { const t = f.tag || []; f.tag = t.includes(v) ? t.filter(x => x !== v) : [...t, v]; } else { f[k] = f[k] === v ? '' : v; if (k === 'negara') f.negeri = ''; } had = 30; lukisResepi(); },
     mkFavT(v) { if (v === 'elak') f.elak = !f.elak; else { f.sorok = v === 'sorok'; f.fav = v === 'sorok' ? '' : v; } had = 30; lukisResepi(); },
     mkKosong: () => { f = {}; had = 30; lukisResepi(); }, mkLagi: () => { had += 40; isi('mkh', hasil()); },
-    mkResepi(v) { orang = M.dapat(v).kat === 'sos' ? M.dapat(v).orang : T().orang || 2; helai(M.dapat(v).nama, `<div id="mks" data-id="${v}"></div>`); lukisSatu(); },
+    mkResepi(v) { orang = M.dapat(v).ramai ? M.dapat(v).orang : T().orang || 2; helai(M.dapat(v).nama, `<div id="mks" data-id="${v}"></div>`); lukisSatu(); },
     mkFav: v => M.simpanSuka(saya(), v, { fav: !M.suka(saya(), v).fav }).then(segarResepi),
     mkSorok: v => { const s = !M.suka(saya(), v).sorok; return M.simpanSuka(saya(), v, { sorok: s }).then(() => { segarResepi(); toast(s ? 'Tidak akan dicadangkan lagi' : 'Dipaparkan semula'); }); },
     mkBintang: v => { const id = $('#mks').dataset.id, n = M.suka(saya(), id).bintang; M.simpanSuka(saya(), id, { bintang: n === +v ? 0 : +v }).then(segarResepi); },
-    mkOrang: v => { orang = Math.min(20, Math.max(1, orang + +v)); if (M.dapat($('#mks').dataset.id).kat !== 'sos') ubahT('orang', orang); lukisSatu(); },
+    mkOrang: v => { orang = Math.min(20, Math.max(1, orang + +v)); if (!M.dapat($('#mks').dataset.id).ramai) ubahT('orang', orang); lukisSatu(); },
     mkTukarPerap: v => { perap.jenis = v; perap.rasa = ''; BUKA.perapan(); },
     async mkMasak(v) { hidupkanBunyi(); masak = { r: M.dapat(v), i: 0 }; helai(masak.r.nama, '<div id="mkm"></div>', { bilaTutup: () => { masak = null; kunciSkrin?.release?.(); kunciSkrin = null; window.speechSynthesis?.cancel(); } }); lukisMasak(); sebut(masak.r.langkah[0]); try { kunciSkrin = await navigator.wakeLock?.request('screen'); } catch { /* tidak disokong */ } },
     mkLangkah: v => { const i = masak.i + +v; if (i >= masak.r.langkah.length) { aksi.tutup(); return toast('Selamat menjamu selera'); } masak.i = Math.max(0, i); lukisMasak(); sebut(masak.r.langkah[masak.i]); },
