@@ -13,10 +13,17 @@ export function pasang(alat) {
   const atas = id => { const e = $('#' + id)?.closest('.helai'); if (e) e.scrollTop = 0; };
 
   /* ---------- Suara ---------- */
-  const suara = () => (window.speechSynthesis?.getVoices() || []).filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(b)).sort((x, y) => (y.lang.replace('_', '-') === B.BAHASA[b][1]) - (x.lang.replace('_', '-') === B.BAHASA[b][1]));
-  function sebut(teks, perlahan) {
+  // Android melaporkan kod yang berbeza ikut enjin: zh-CN, cmn_CN, ara_SAU.
+  const KOD = { ar: /^(ar|ara)([-_]|$)/i, en: /^(en|eng)([-_]|$)/i, zh: /^(zh|zho|cmn)([-_]|$)/i };
+  const suara = () => (window.speechSynthesis?.getVoices() || []).filter(v => KOD[b].test(v.lang)).sort((x, y) => (y.lang.replace('_', '-') === B.BAHASA[b][1]) - (x.lang.replace('_', '-') === B.BAHASA[b][1]));
+  function bantuSuara(teks) {
+    if ($('#bhv')) return; teksCuba = teks;
+    helai(`Pasang suara ${nama()}`, `<div id="bhv"><p>Telefon ini belum ada suara ${nama()}. Pasang sekali sahaja, percuma.</p><h2>Telefon Samsung</h2><ol class="langkah"><li>Buka <b>Tetapan</b> telefon, cari <b>Teks ke ucapan</b> (Text-to-speech).</li><li>Di <b>Enjin pilihan</b>, pilih <b>Google</b> (Speech Services by Google). Jika tiada, pasang dahulu dari Play Store.</li><li>Tekan ikon gear di sebelah Google, kemudian <b>Pasang data suara</b>.</li><li>Pilih <b>${NAMAG[b]}</b> dan muat turun.</li><li>Tutup apps ini sepenuhnya, kemudian buka semula.</li></ol><p class="redup">Nama menu boleh berbeza sedikit ikut telefon. Di iPhone, buka Tetapan, Kebolehcapaian, Kandungan Dituturkan, Suara.</p><button class="btn penuh" data-a="bhCuba">Cuba dengar juga</button></div>`);
+  }
+  let teksCuba = ''; const NAMAG = { ar: 'Arab (Arabic)', en: 'Inggeris (English)', zh: 'Cina (Chinese, Mandarin)' };
+  function sebut(teks, perlahan, paksa) {
     if (!window.speechSynthesis) return toast('Pelayar ini tiada suara.');
-    const ada = suara(); if (!ada.length && speechSynthesis.getVoices().length) return toast(`Tiada suara ${nama()} dalam telefon ini. Pasang di tetapan teks ke ucapan.`);
+    const ada = suara(); if (!paksa && !ada.length && speechSynthesis.getVoices().length) return bantuSuara(teks);
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(teks); if (ada[0]) u.voice = ada[0]; u.lang = ada[0]?.lang || B.BAHASA[b][1]; u.rate = perlahan ? .55 : .9; speechSynthesis.speak(u);
   }
   const butangSuara = id => `<div class="baris balut tengah"><button class="btn kecil" data-a="bhSebut" data-v="${id}">Dengar</button><button class="btn kecil" data-a="bhSebut" data-v="${id}" data-lambat="1">Perlahan</button></div>`;
@@ -30,7 +37,7 @@ export function pasang(alat) {
   function lukisBahasa() {
     const s = saya(), th = tahap(), x = B.sesi(s, b, th), ada = suara().length || !window.speechSynthesis?.getVoices().length;
     isi('bhb', `${cip('bhTahap', TAHAP.filter(([v]) => B.tajuk(v, b).length), th)}<button class="btn utama penuh" style="margin:10px 0" data-a="bhMula" data-v="">Mula 5 minit</button><p class="redup">${x.baru.length} ${th === 'h' ? 'huruf atau bunyi' : 'ayat'} baharu${x.ulang.length ? `, ${x.ulang.length} ulang kaji` : ''}.</p>
-      ${ada ? '' : `<p class="nota">Tiada suara ${nama()} dalam telefon ini. Pasang di tetapan telefon, bahagian teks ke ucapan.</p>`}
+      ${ada ? '' : `<p class="nota">Tiada suara ${nama()} dalam telefon ini. <button class="btn kecil" data-a="bhBantu">Cara pasang</button></p>`}
       <h2>Tajuk</h2><ul class="senarai">${B.tajuk(th, b).map(t => { const m = B.majuTajuk(s, b, t); return `<li><button class="isi" data-a="bhTajuk" data-v="${t.k}"><b>${t.nama}</b><small>${m} daripada ${t.ayat.length}${th === 'h' ? '' : ' ayat'}</small>${m ? bar(m, t.ayat.length) : ''}</button>${m === t.ayat.length ? '<b aria-label="Siap">✓</b>' : ''}</li>`; }).join('')}</ul>
       <p class="redup" style="margin-top:12px">${(th === 'h' ? { ar: 'Arab dibaca dari kanan ke kiri. Bentuk huruf berubah di awal, tengah dan akhir perkataan. Untuk bacaan al-Quran, belajar makhraj dengan guru.', en: 'Nama huruf dan bunyinya tidak sama. Belajar nama dahulu, kemudian bunyi.', zh: 'Pinyin ialah ejaan rumi untuk bunyi Mandarin. Kenal nada dan pinyin dahulu, baru tulisan Cina.' } : th === 'p' ? { en: 'English pasar (Manglish) untuk sembang santai. Untuk kerja, surat dan peperiksaan, guna versi standard dalam nota.', zh: 'Mandarin cara orang Malaysia. Sebutan berbeza sikit ikut tempat, dan di utara atau Johor ramai campur Hokkien, di Kuala Lumpur campur Kantonis.' } : { ar: 'Arab standard, difahami di semua negara Arab. Ayat ditulis untuk bercakap dengan lelaki. Untuk perempuan, akhiran "ka" biasanya menjadi "ki".', en: 'Ayat English harian. Dengar, kemudian sebut kuat.', zh: 'Tulisan ringkas dan pinyin. Tanda di atas huruf ialah nada: ā rata, á naik, ǎ turun naik, à turun.' })[b]}</p>`);
   }
@@ -80,6 +87,7 @@ export function pasang(alat) {
     bhTajuk: v => { tj = v; helai(B.cariTajuk(v, b).nama, '<div id="bht"></div>', { bilaTutup: tamat }); lukisTajuk(); },
     bhSebut: (v, d) => { const k = B.kad(v, b); sebut(k.sebut || k.t, d?.lambat); },
     bhMula: v => { mula(v); helai(`${nama()} 5 minit`, '<div id="bhs"></div>', { bilaTutup: tamat }); lukisSesi(); },
+    bhBantu: () => bantuSuara(B.kad(`${B.tajuk('a')[0].k}.0`, b).t), bhCuba: () => sebut(teksCuba, false, true),
     bhLagi: () => { mula(q.pilihTajuk); lukisSesi(); atas('bhs'); },
     bhTerus: () => { window.speechSynthesis?.cancel(); q.i++; sediakan(); lukisSesi(); atas('bhs'); },
     bhJawab: async v => {

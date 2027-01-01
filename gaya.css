@@ -415,3 +415,6 @@ a.btn:not(.utama) { color: inherit; }
 .bentuk b { font-size: 1.3rem; font-weight: 500; }
 #bht small { display: block; }
 #bht .tulis.huruf { font-size: 1.9rem; line-height: 1.5; }
+/* Elak zum tersalah cubit yang memotong skrin. Halaman bergambar masih boleh dibesarkan. */
+body > *:not(.helai), .helai:not(:has(.foto img)) { touch-action: pan-x pan-y; }
+.langkah { padding-left: 22px; display: grid; gap: 8px; margin: 10px 0 16px; }
