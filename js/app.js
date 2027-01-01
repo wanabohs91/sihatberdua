@@ -24,6 +24,7 @@ import { pasang as pasangKalis } from './kalisui.js';
 import { pasang as pasangLatih } from './latihui.js';
 import { pasang as pasangLuar } from './luarui.js';
 import { pasang as pasangHarian } from './harianui.js';
+import { pasang as pasangIlmu, notaKafein } from './ilmuui.js';
 import { pasang as pasangHiit } from './hiitui.js';
 import { pasang as pasangEkstra } from './ekstraui.js';
 import { pasang as pasangFoto } from './foto.js';
@@ -222,7 +223,7 @@ const HAL = {
     const barisApp = r => `<li><button class="isi" data-a="appBorang" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${h(nama(r.pemilik))}, ${tarikhPapar(r.tarikh)} ${h(r.data.masa)}${r.data.hasil ? '. ' + h(r.data.hasil) : ''}</small></button></li>`;
     const cuti = K.dalamCuti(s, hari), supp = D.senarai('SUPPLEMENT', s), ambil = supplementHari(s);
     return `${kump('', [{ a: 'ktBuka', i: 'titis', t: 'Period', n: ktr.isteri() ? 'Kalendar, jangkaan, simptom dan mood' : p.jantina ? `Perkara yang ${h(nama(dia()))} kongsi` : 'Tekan untuk mula' }])}
-      ${kump('Rekod harian', [{ a: 'tbBuka', i: 'cawan', t: 'Tabiat', n: 'Air, tidur dan mood' }, { a: 'ksBuka', i: 'denyut', t: 'Tekanan darah dan gula' }, { a: 'sub', v: 'badan', i: 'ukur', t: 'Berat, BMI dan body fat', n: [b ? `BMI ${no(b)}, ${K.tahapBmi(b).toLowerCase()}` : 'Sasaran, ukuran dan saiz baju', lm && `Body fat ${no(lm)}%${K.tahapLemak(lm, p.jantina) ? `, ${K.tahapLemak(lm, p.jantina).toLowerCase()}` : ''}`, k && `Sasaran sekitar ${no(k.sasaran)} kcal sehari`].filter(Boolean).join('. ') }])}
+      ${kump('Rekod harian', [{ a: 'tbBuka', i: 'cawan', t: 'Tabiat', n: 'Air, tidur dan mood' }, { a: 'ilKaf', i: 'cawan', t: 'Kafein', n: notaKafein(s) }, { a: 'ksBuka', i: 'denyut', t: 'Tekanan darah dan gula' }, { a: 'sub', v: 'badan', i: 'ukur', t: 'Berat, BMI dan body fat', n: [b ? `BMI ${no(b)}, ${K.tahapBmi(b).toLowerCase()}` : 'Sasaran, ukuran dan saiz baju', lm && `Body fat ${no(lm)}%${K.tahapLemak(lm, p.jantina) ? `, ${K.tahapLemak(lm, p.jantina).toLowerCase()}` : ''}`, k && `Sasaran sekitar ${no(k.sasaran)} kcal sehari`].filter(Boolean).join('. ') }])}
       ${k ? `<p class="redup" style="margin-bottom:14px">Kalori dan BMI ialah anggaran. Had minimum ${no(k.min)} kcal. Rujuk doktor jika hamil, menyusu atau ada penyakit.</p>` : ''}
       <div class="baris jarak tajuk"><h2>Supplement</h2><button class="teksbtn" data-a="suppBorang">Tambah</button></div>
       ${supp.length ? `<ul class="senarai kumptik">${ambil.map(x => `<li><button class="tik" role="checkbox" aria-checked="${!!x.sudah}" aria-label="${h(x.nama)} ${h(x.w)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><button class="isi" data-a="suppBorang" data-v="${x.id}"><b>${h(x.nama)}</b><small>${h(x.w)}, ${h(x.dos)}${x.baki !== null ? `. Baki ${x.baki}` : ''}</small></button>${x.baki !== null && x.baki <= 7 ? '<span class="lencana">Hampir habis</span>' : ''}</li>`).join('')}</ul>` : '<p class="kosong">Belum ada supplement.</p>'}
@@ -230,7 +231,7 @@ const HAL = {
       ${akan.length ? `<ul class="senarai kumptik">${akan.map(barisApp).join('')}</ul>` : '<p class="kosong">Tiada appointment akan datang.</p>'}
       ${lepas.length ? `<details class="jadual"><summary>Yang lepas</summary><ul class="senarai">${lepas.map(barisApp).join('')}</ul></details>` : ''}
       ${sht.kump()}
-      ${kump('Lain-lain', [{ a: 'srSenarai', i: 'cek', t: 'Saringan kesihatan', n: 'Tarikh pemeriksaan berkala' }, { a: 'cuti', i: 'rehat', t: 'Mod sakit atau cuti', n: cuti ? 'Sedang hidup. Tekan untuk tamatkan' : 'Streak tidak putus semasa hidup', l: cuti ? 'Hidup' : '' }, { a: 'kad', i: 'kad', t: 'Kad kecemasan', n: 'Boleh dibuka tanpa PIN' }, { a: 'pdfBuka', i: 'pdf', t: 'Ringkasan PDF', n: 'Untuk dibawa kepada doktor' }])}`;
+      ${kump('Lain-lain', [{ a: 'ilCemas', i: 'hati', t: 'Pertolongan cemas', n: 'CPR dan tercekik' }, { a: 'ilUdara', i: 'matahari', t: 'Udara, panas dan UV', n: 'Bacaan hari ini di bandar anda' }, { a: 'srSenarai', i: 'cek', t: 'Saringan kesihatan', n: 'Tarikh pemeriksaan berkala' }, { a: 'cuti', i: 'rehat', t: 'Mod sakit atau cuti', n: cuti ? 'Sedang hidup. Tekan untuk tamatkan' : 'Streak tidak putus semasa hidup', l: cuti ? 'Hidup' : '' }, { a: 'kad', i: 'kad', t: 'Kad kecemasan', n: 'Boleh dibuka tanpa PIN' }, { a: 'pdfBuka', i: 'pdf', t: 'Ringkasan PDF', n: 'Untuk dibawa kepada doktor' }])}`;
   }
 };
 
@@ -905,6 +906,7 @@ pasangHiit(alatPapar, p => mulaSesiSenaman(p));
 const eks = pasangEkstra(alatPapar, mkn, { bina: x => bukaBina(x), semula: () => { if (bina?.auto) paparBina(); } });
 const hrn = pasangHarian(alatPapar, mkn);
 pasangLuar(alatPapar);
+pasangIlmu(alatPapar);
 rmd.sambung({ ...ibd, qada: mkn.qada });
 const bdn = pasangBadan(alatPapar);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };

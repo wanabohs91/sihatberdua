@@ -3,6 +3,7 @@ import * as D from './data.js';
 import * as R from './ramadan.js';
 import { iso, no, tambahHari } from './kira.js';
 import { hijriTeks } from './ibadah.js';
+import { amaran } from './ilmu.js';
 
 /** Zon JAKIM bagi setiap bandar dalam senarai cuaca. */
 export const ZON_BANDAR = { 'Kuala Lumpur': 'WLY01', 'Shah Alam': 'SGR01', 'Klang': 'SGR03', 'Kajang': 'SGR01', 'Putrajaya': 'WLY01', 'Seremban': 'NGS03', 'Melaka': 'MLK01', 'Muar': 'JHR04', 'Batu Pahat': 'JHR04', 'Johor Bahru': 'JHR02', 'Kluang': 'JHR03', 'Kuantan': 'PHG02', 'Temerloh': 'PHG03', 'Kuala Terengganu': 'TRG01', 'Kemaman': 'TRG04', 'Kota Bharu': 'KTN01', 'Gua Musang': 'KTN02', 'Ipoh': 'PRK02', 'Taiping': 'PRK06', 'Teluk Intan': 'PRK05', 'George Town': 'PNG01', 'Butterworth': 'PNG01', 'Sungai Petani': 'KDH02', 'Alor Setar': 'KDH01', 'Langkawi': 'KDH06', 'Kangar': 'PLS01', 'Kota Kinabalu': 'SBH07', 'Sandakan': 'SBH01', 'Tawau': 'SBH04', 'Labuan': 'WLY02', 'Kuching': 'SWK08', 'Sibu': 'SWK04', 'Bintulu': 'SWK03', 'Miri': 'SWK02' };
@@ -36,5 +37,6 @@ export function kad({ h, jam, baki, namaZon }) {
   const solat = !zon ? `<button class="btn penuh" data-a="mkZon">Tunjuk waktu solat ${h(b)}</button>`
     : !w ? `<p class="redup">${tiada('Mengambil waktu solat.')}</p>`
     : `<button class="mk-solat" data-a="mkSolat">${s ? `<span class="baris jarak"><span>${s.nama} <b>${jam(s.masa)}</b></span><span>lagi <b class="kira" data-detik="${s.masa}">${baki(s.masa)}</b></span></span>` : ''}<span class="lima">${LIMA.map(([k, n]) => `<span class="${s && !s.esok && s.k === k ? 'kini' : ''}"><small>${n}</small><b>${jam(w[k]).replace(/\s?[AP]M$/, '')}</b></span>`).join('')}</span></button>${ZON_BANDAR[b] === zon ? '' : `<p class="redup" style="margin-top:6px">Waktu solat ${h(namaZon(zon))}</p>`}`;
-  return `<section class="kad muka" aria-label="Waktu solat dan cuaca">${w ? `<p class="redup hijrah">${hijriTeks(iso())}</p>` : ''}${cuaca}${solat}</section>`;
+  const awas = x ? amaran(D.meta.cuaca.jam, iso(), new Date().toTimeString().slice(0, 5)) : '';
+  return `<section class="kad muka" aria-label="Waktu solat dan cuaca">${w ? `<p class="redup hijrah">${hijriTeks(iso())}</p>` : ''}${cuaca}${awas ? `<button class="btn penuh kecil" style="margin:8px 0" data-a="ilUdara">${awas}</button>` : ''}${solat}</section>`;
 }
