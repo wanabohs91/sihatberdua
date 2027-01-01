@@ -115,7 +115,7 @@ export function lukis(id, masa, otot, polos) {
     const [x, y] = A.kb === 2 ? [(hujung.t[0][0] + q[0]) / 2, (hujung.t[0][1] + q[1]) / 2] : q, a = A.atas || y < s.k[1] ? -1 : 1;
     return `<g class="kb"><path d="M${n1(x - 5)} ${n1(y + 7 * a)}V${n1(y)}H${n1(x + 5)}V${n1(y + 7 * a)}"/><circle cx="${n1(x)}" cy="${n1(y + 13 * a)}" r="8.5"/></g>`;
   }).join('');
-  const { t: tg, f: kk, l: lt } = hujung, tali = !A.tali ? '' : `<path class="tali" d="${A.tali === 'tangan' ? garis(tg[0], tg[1]) : A.tali === 'lutut' ? garis(lt[0], lt[1]) : A.tali === 'badan' ? garis(tg[1], [s.n[0] - 9, s.n[1] + 14]) : garis(tg[1], kk[1])}"/>`;
+  const { t: tg, f: kk, l: lt } = hujung, tali = !A.tali ? '' : `<path class="tali" d="${A.tali === 'tangan' ? garis(tg[0], tg[1]) : A.tali === 'buku' ? garis(kk[0], kk[1]) : A.tali === 'lutut' ? garis(lt[0], lt[1]) : Array.isArray(A.tali) ? garis(tg[1], A.tali) : A.tali === 'badan' ? garis(tg[1], [s.n[0] - 9, s.n[1] + 14]) : garis(tg[1], kk[1])}"/>`;
   const tuala = A.tuala ? `<path class="tali" d="M${n1(Math.min(kk[0][0], kk[1][0]) - 8)} 175H${n1(Math.min(kk[0][0], kk[1][0]) + 14)}"/>` : '';
   if (gaya === 'lakar') { const [bawah, blk, dpn] = badanLakar(s, sendiAda, A.depan, otot); return `${polos ? '' : BILIK}${bawah}<g class="lk">${dinding}${kotak}${kerusi}${tuala}${blk}${dpn}${tali}${berat}</g>`; }
   return `<path class="lantai" d="M14 177H226"/>${dinding}${kotak}${kerusi}${tuala}${anggota[0]}${badan}${anggota[1]}${otot ? terang(otot, s, sendiAda, A.depan) : ''}${tali}${berat}`;

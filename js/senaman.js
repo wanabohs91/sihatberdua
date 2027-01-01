@@ -94,6 +94,16 @@ Squat jack|kardio|2|L|Kekal rendah, lompat buka dan tutup kaki.|Berdiri terlalu 
 Plank jack|kardio|2|L|Posisi plank, lompat buka dan tutup kaki.|Punggung melantun tinggi.
 Fast feet|kardio|1||Lutut bengkok sedikit, larikan kaki laju setempat.|Berdiri tegak.
 Shadow boxing|kardio|1||Tumbuk udara sambil bergerak ringan.|Siku dikunci lurus.
+Kuda-kuda tahan|kaki|1|T|Kaki luas, lutut bengkok, belakang tegak, tangan di pinggang. Tahan.|Lutut jatuh ke dalam.
+Tumbuk lurus kuda-kuda|kardio|1||Dari kuda-kuda, tumbuk lurus silih berganti. Tarik sebelah tangan ke pinggang.|Siku dikunci lurus.
+Tangkis atas|bahu|1||Dari kuda-kuda, angkat lengan di atas dahi untuk menangkis, silih berganti.|Bahu naik ke telinga.
+Elak kiri kanan|kardio|1||Kaki luas, condongkan badan ke kiri dan kanan melalui bawah.|Membongkok dengan pinggang, bukan lutut.
+Tendang depan silat|kardio|2|S|Angkat lutut, tendang ke depan setinggi pinggang, tarik balik sebelum turun.|Menendang tanpa mengangkat lutut dahulu.
+Tendang sisi silat|punggung|2|S|Angkat lutut ke sisi, tolak tumit keluar, tarik balik.|Badan terlalu senget.
+Siku depan|kardio|1||Dari kuda-kuda, ayun siku ke depan silih berganti sambil pusing pinggul.|Hanya tangan yang bergerak.
+Lutut sauk|kardio|2||Tarik tangan ke bawah sambil angkat lutut, tukar kaki.|Badan membongkok.
+Langkah silat|kaki|2||Langkah ke depan masuk kuda-kuda rendah, tolak balik ke sedia.|Lutut depan melepasi hujung kaki.
+Push-up turun perlahan|dada|1||Dari plank, turun perlahan 4 kiraan. Letak lutut untuk naik semula.|Pinggul jatuh dahulu.
 Tuck jump|kardio|3|L|Lompat dan tarik lutut ke dada.|Mendarat keras.
 Star jump|kardio|3|L|Dari squat, lompat membentuk bintang.|Mendarat dengan lutut lurus.
 Lateral shuffle|kardio|1||Bergerak laju ke kiri dan kanan, badan rendah.|Kaki bersilang.
@@ -178,6 +188,20 @@ Band overhead press|bahu|2||Pijak band, tolak ke atas kepala.|Pinggang melentik.
 Band bicep curl|lengan|1||Pijak band, bengkok siku ke bahu.|Mengayun badan.
 Band chest press|dada|1||Band di belakang badan, tolak ke depan.|Bahu membongkok.
 Band clamshell|punggung|1|S|Baring sisi, band di atas lutut, buka lutut.|Pinggul berpusing ke belakang.
+Band deadlift|punggung|1||Pijak band, tolak pinggul ke belakang, kemudian berdiri tegak.|Belakang membongkok.
+Band good morning|punggung|2||Pijak band, letak di belakang bahu, tunduk dari pinggul dan naik.|Lutut dikunci lurus.
+Band glute bridge|punggung|1||Band di atas lutut, angkat pinggul sambil tolak lutut keluar.|Lutut jatuh ke dalam.
+Band kickback|punggung|1|S|Merangkak, band pada peha, tolak satu kaki ke belakang.|Pinggang melentik.
+Band lateral raise|bahu|2||Pijak band, angkat tangan ke sisi separas bahu.|Bahu naik ke telinga.
+Band front raise|bahu|1||Pijak band, angkat tangan lurus ke depan separas bahu.|Mengayun badan.
+Band tricep extension|lengan|1||Band di belakang badan, luruskan siku ke atas kepala.|Siku terbuka ke luar.
+Band upright row|bahu|2||Pijak band, tarik ke dada dengan siku ke sisi.|Menarik terlalu tinggi hingga ke dagu.
+Band face pull|belakang|1||Ikat band pada tempat kukuh separas muka, tarik ke arah muka.|Badan condong ke belakang.
+Band lat pulldown|belakang|1||Ikat band di tempat tinggi yang kukuh, tarik ke bawah ke dada.|Bahu naik.
+Band standing row|belakang|1||Ikat band pada tempat kukuh separas dada, tarik siku ke belakang.|Bahu membongkok.
+Band woodchop|core|2|S|Ikat band di tempat tinggi, tarik menyerong ke pinggul bertentangan.|Hanya tangan yang bergerak.
+Band side leg raise|punggung|1|S|Band pada buku lali, berdiri tegak, buka satu kaki ke sisi. Pegang dinding.|Badan senget.
+Band monster walk|punggung|2||Band di atas lutut, separuh squat, langkah ke depan dan belakang.|Kaki terlalu rapat.
 `;
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -225,7 +249,7 @@ export const INTENSITI = {
 export const CEDERA = { lutut: 'Lutut', pinggang: 'Pinggang', bahu: 'Bahu', pergelangan: 'Pergelangan tangan' };
 const ELAK = {
   lutut: s => s.lompat || s.otot === 'kaki' || /lunge|squat|burpee|get-up|thruster/i.test(s.nama),
-  pinggang: s => /deadlift|swing|row|sit-up|v-up|twist|windmill|snatch|clean|superman|leg raise|hollow|scissor|flutter|get-up|bend/i.test(s.nama),
+  pinggang: s => /deadlift|swing|row|sit-up|v-up|twist|windmill|snatch|clean|superman|good morning|woodchop|leg raise|hollow|scissor|flutter|get-up|bend/i.test(s.nama),
   bahu: s => ['bahu', 'dada'].includes(s.otot) || /dip|plank|press|snatch|get-up|windmill|burpee|climber|crawl/i.test(s.nama),
   pergelangan: s => /push-up|plank|climber|burpee|crawl|crab|dip|shoulder tap|inchworm|bird dog|donkey|hydrant|bear|renegade/i.test(s.nama)
 };

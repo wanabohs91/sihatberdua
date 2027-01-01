@@ -21,6 +21,7 @@ import { pasang as pasangDapur } from './dapurui.js';
 import { pasang as pasangIbadah } from './ibadahui.js';
 import { pasang as pasangSihat } from './sihatui.js';
 import { pasang as pasangKalis } from './kalisui.js';
+import { pasang as pasangLatih } from './latihui.js';
 import { pasang as pasangLuar } from './luarui.js';
 import { pasang as pasangHarian } from './harianui.js';
 import { pasang as pasangHiit } from './hiitui.js';
@@ -121,7 +122,7 @@ function papar() {
   $('#atas').innerHTML = `<img src="ikon/logo.svg" alt=""><h1>${ui.hal === 'utama' ? 'SihatBerdua' : besar(ui.hal)}</h1><button data-a="syncKini">${statusSync()}</button><button class="gear" data-a="sub" data-v="tetapan" aria-label="Tetapan">${ikon('gear')}</button>`;
   $('#bawah').innerHTML = Object.keys(IKON).map(k => `<button data-a="hal" data-v="${k}" ${ui.hal === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[k]}</svg>${besar(k)}</button>`).join('');
   $('#isi').innerHTML = HAL[ui.hal]();
-  eks.segar(); mkn.segarBeli(); kls.segar(); hrn.segar();
+  eks.segar(); mkn.segarBeli(); kls.segar(); lth.segar(); hrn.segar();
   document.querySelectorAll('[data-sub]').forEach(e => { const l = e.closest('.helai'), y = l.scrollTop; e.innerHTML = SUB[e.dataset.sub][1](); l.scrollTop = y; });
 }
 function statusSync() {
@@ -207,6 +208,7 @@ const HAL = {
     return `${rmd.senaman()}${eks.hujan()}<section class="hero" style="margin-bottom:16px"><h2>Mula cepat</h2><p>Pilih masa. Apps susun senaman untuk anda.</p><div class="masa5">${[5, 10, 20, 30, 45].map(m => `<button data-a="auto" data-v="${m}"><b>${m}</b>minit</button>`).join('')}</div></section>
       ${fav.length ? `<h2>Kegemaran</h2><ul class="senarai kumptik">${fav.map(r => `<li><button class="isi" data-a="bukaFav" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${r.data.item.length} senaman</small></button><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam ${h(r.data.nama)}">✕</button></li>`).join('')}</ul>` : ''}
       ${kump('Bersenam', [{ a: 'klBuka', i: 'trofi', t: 'Cabaran Kalistenik', n: kls.nota() }, { a: 'hiBuka', i: 'kilat', t: 'HIIT', n: 'Sesi siap 10, 15 dan 20 minit' }, b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }, { a: 'ekBelakang', i: 'denyut', t: 'Sakit belakang', n: 'Regangan dan penguat pinggang' }, { a: 'ekHujan', i: 'cuaca', t: 'Senaman hari hujan', n: 'Di dalam rumah, ada pilihan senyap' }, { a: 'ekRumah', i: 'cek', t: 'Kerja rumah', n: 'Mop, berkebun dan lain-lain dikira juga' }])}
+      ${lth.menu()}
       ${kump('Semak', [b('rekod', 'rekod', 'Rekod senaman', bil ? `${bil} sesi disimpan` : 'Belum ada sesi'), { a: 'ujianBuka', i: 'ukur', t: 'Ujian bulanan', n: 'Banding dengan diri sendiri' }])}`;
   },
 
@@ -333,7 +335,7 @@ const MOD = {
   superset: ['Superset', 'Dua senaman terus, kemudian baru rehat'], dadu: ['Dadu senaman', 'Baling dadu, buat apa yang keluar'], terup: ['Senaman kad terup', 'Buka kad, simbol menentukan otot']
 };
 const tabMod = () => kump('', Object.entries(MOD).map(([k, [n, d]]) => ({ a: 'mod', v: k, i: { dadu: 'bintang', terup: 'kad', superset: 'kilat' }[k] || 'jam', t: n, n: d })));
-const tabCabaran = () => ltn.program() + '<h2>Cabaran 30 hari</h2>' + Object.entries(CABARAN).map(([k, c]) => {
+const tabCabaran = () => ltn.program() + '<h2>Cabaran 30 hari</h2>' + Object.entries(CABARAN).filter(([k]) => !['plank', 'squat'].includes(k)).map(([k, c]) => {
   const r = D.rekod.get(`cabaran-${saya()}-${k}`), ada = r && !r.padam;
   return `<div class="kad"><div class="baris jarak"><h3>${c.nama}</h3>${ada ? `<span class="redup">${r.data.siap.length} / 30</span>` : `<button class="btn kecil" data-a="cabMula" data-v="${k}">Mula</button>`}</div>
     ${ada ? `<div class="hari30" style="margin-top:10px">${c.hari.map((n, i) => `<button data-a="cabTik" data-v="${k}" data-i="${i + 1}" aria-pressed="${r.data.siap.includes(i + 1)}">Hari ${i + 1}<b>${n || 'Rehat'}</b></button>`).join('')}</div><p class="redup" style="margin-top:8px">Nombor ialah ${c.unit}. Boleh dipecahkan kepada beberapa set.</p><button class="teksbtn bahaya" data-a="padam" data-v="${r.id}">Padam cabaran</button>` : ''}</div>`;
@@ -462,7 +464,7 @@ async function tamatSesi(p, s, siap) {
   const minit = Math.round(s.aktif / 6000) / 10;
   if (!siap && minit < 1) return toast('Terlalu singkat, tidak direkod');
   const item = p.item.map(i => ({ id: i.id, ...(i.kg ? { kg: i.kg } : {}), set: p.mod === 'amrap' ? s.pusingan : s.selesai[i.id] || 0, ulang: ['emom', 'amrap'].includes(p.mod) ? p.ulang : null })).filter(i => siap || i.set);
-  if (siap) { ltn.siapProgram(p.prog); await kls.siap(p, s.aktif); }
+  if (siap) { ltn.siapProgram(p.prog); await kls.siap(p, s.aktif); await lth.siap(p, s.aktif); }
   await simpanSesi(p.nama, item, minit, p.met || INTENSITI[p.intensiti]?.met || 6, { mod: p.mod });
 }
 async function simpanSesi(nm, item, minit, met, x = {}) {
@@ -898,6 +900,7 @@ pasangFoto(alatPapar);
 const ibd = pasangIbadah(alatPapar, mkn);
 const sht = pasangSihat(alatPapar, mkn);
 const kls = pasangKalis(alatPapar, p => mulaSesiSenaman(p));
+const lth = pasangLatih(alatPapar, p => mulaSesiSenaman(p));
 pasangHiit(alatPapar, p => mulaSesiSenaman(p));
 const eks = pasangEkstra(alatPapar, mkn, { bina: x => bukaBina(x), semula: () => { if (bina?.auto) paparBina(); } });
 const hrn = pasangHarian(alatPapar, mkn);
