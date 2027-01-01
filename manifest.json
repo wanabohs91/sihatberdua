@@ -3,7 +3,7 @@
   "short_name": "SihatBerdua",
   "description": "Hidup sihat berdua",
   "lang": "ms",
-  "id": "./",
+  "id": "/sihatberdua/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
