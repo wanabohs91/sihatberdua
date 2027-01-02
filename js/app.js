@@ -24,6 +24,7 @@ import { pasang as pasangSihat } from './sihatui.js';
 import { pasang as pasangKalis } from './kalisui.js';
 import { pasang as pasangLatih } from './latihui.js';
 import { pasang as pasangGim } from './gimui.js';
+import { pasang as pasangBelajar } from './belajarui.js';
 import { pasang as pasangLuar } from './luarui.js';
 import { pasang as pasangHarian } from './harianui.js';
 import { pasang as pasangBahasa } from './bahasaui.js';
@@ -911,7 +912,7 @@ const eks = pasangEkstra(alatPapar, mkn, { bina: x => bukaBina(x), semula: () =>
 const hrn = pasangHarian(alatPapar, mkn);
 pasangLuar(alatPapar);
 pasangIlmu(alatPapar);
-pasangBahasa(alatPapar);
+pasangBahasa(alatPapar, pasangBelajar(alatPapar));
 rmd.sambung({ ...ibd, qada: mkn.qada });
 const bdn = pasangBadan(alatPapar);
 const segarLuar = () => { rmd.segar(); ltn.segar(); mkn.rujukan().catch(() => {}); ktr.segar().catch(() => {}); };

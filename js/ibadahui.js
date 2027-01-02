@@ -11,6 +11,7 @@ import { jam, namaZon } from './ramadanui.js';
 import { bandar } from './muka.js';
 import { kump } from './susun.js';
 import { pasang as pasangAmal } from './amalui.js';
+import { pasang as pasangAgama } from './agamaui.js';
 import { bip, sebut, hidupkanBunyi, mainFail } from './pemasa.js';
 
 const { iso, no, tarikhPapar, tambahHari } = K;
@@ -21,7 +22,7 @@ export function pasang(alat, mkn) {
   const T = () => D.meta.tetapan, rm = x => `RM${(+x).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, kal = k => `<span class="kal">${no(k, 0)} kcal</span>`;
   const panjang = t => tarikhPapar(t, { weekday: 'long', day: 'numeric', month: 'long' });
 
-  const aml = pasangAmal(alat, () => lukisIbadah());
+  const aml = pasangAmal(alat, () => lukisIbadah()), agm = pasangAgama(alat);
   /* ---------- Halaman ibadah ---------- */
   let hariI = iso();
   function lukisIbadah() {
@@ -36,7 +37,7 @@ export function pasang(alat, mkn) {
         <p class="redup">Sekarang di muka surat ${q.muka}. Dengan sasaran ini, khatam sekitar ${tarikhPapar(I.khatamPada(s), { month: 'long', year: 'numeric' })}.${q.khatam ? ` Sudah khatam ${q.khatam} kali.` : ''}</p>
         <div class="baris" style="margin-top:8px">${[-1, 1, 5].map(v => `<button class="btn kecil" data-a="ibBaca" data-v="${v}" ${v < 0 && !d.quran ? 'disabled' : ''}>${v > 0 ? '+' : '−'}${Math.abs(v)}</button>`).join('')}<button class="teksbtn" data-a="ibQuran">Ubah sasaran</button></div></div>
       <div class="kad"><div class="baris jarak"><div class="isi"><h3>Sedekah${jumaat ? ' Jumaat' : ''}</h3><p class="redup">${d.sedekah ? `${rm(d.sedekah)} direkod. ` : jumaat ? 'Hari ini Jumaat. ' : ''}${sd ? `Bulan ini ${rm(sd)}.` : 'Belum ada rekod bulan ini.'}</p></div><button class="btn kecil" data-a="ibSedekah">Catat</button></div></div>
-      ${aml.menu({ tasbih: { a: 'ibTasbih', i: 'pinggan', t: 'Tasbih digital', n: d.zikir ? `${no(d.zikir, 0)} zikir hari ini` : '' }, doa: { a: 'ibDoa', i: 'rekod', t: 'Doa harian', n: `${I.DOA.length} doa pendek` }, kiblat: { a: 'ibKiblat', i: 'jam', t: 'Arah kiblat' }, azan: { a: 'ibAzan', i: 'suara', t: 'Azan dalam apps', n: T().azan?.on ? 'Hidup semasa apps terbuka' : 'Dimatikan' }, besar: { a: 'ibBesar', i: 'kalendar', t: 'Hari besar Islam' }, zakat: { a: 'ibZakat', i: 'kad', t: 'Kira zakat' } })}
+      ${aml.menu({ belajar: agm.belajar(), panduan: agm.panduan, faraid: agm.faraid, tasbih: { a: 'ibTasbih', i: 'pinggan', t: 'Tasbih digital', n: d.zikir ? `${no(d.zikir, 0)} zikir hari ini` : '' }, doa: { a: 'ibDoa', i: 'rekod', t: 'Doa harian', n: `${I.DOA.length} doa pendek` }, kiblat: { a: 'ibKiblat', i: 'jam', t: 'Arah kiblat' }, azan: { a: 'ibAzan', i: 'suara', t: 'Azan dalam apps', n: T().azan?.on ? 'Hidup semasa apps terbuka' : 'Dimatikan' }, besar: { a: 'ibBesar', i: 'kalendar', t: 'Hari besar Islam' }, zakat: { a: 'ibZakat', i: 'kad', t: 'Kira zakat' } })}
       <p class="redup">Solat, al-Quran, zikir, hafazan dan sedekah hanya untuk anda. Bahagian Berdua, korban dan akikah dikongsi.</p>`);
   }
   const selepas = p => p.then(() => { lukisIbadah(); lukis(); });

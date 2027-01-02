@@ -115,9 +115,10 @@ export function pasang(alat, segarInduk) {
       const s = saya(), ul = A.perluUlang(s).length, r = A.keRamadan(), w = A.waktuZikir(new Date().getHours()), z = A.siapZikir(s, w), jum = K.dariIso(iso()).getDay() === 5;
       return `${r ? `<div class="kad baris jarak"><div class="isi"><b>${r.hariKe ? `Ramadan hari ke-${r.hariKe}` : r.hari === 0 ? 'Ramadan bermula hari ini' : `${r.hari} hari lagi ke Ramadan`}</b><p class="redup">${penuh(r.mula)}${r.disahkan ? '' : ' (jangkaan)'}</p></div></div>` : ''}
         ${kump('Al-Quran dan zikir', [{ a: 'amHafaz', i: 'rekod', t: 'Hafazan surah pendek', n: ul ? `${ul} surah perlu diulang kaji` : `${A.bilHafal(s)} surah dihafal`, l: ul ? 'Ulang' : '' }, { a: 'amZikir', i: w === 'pagi' ? 'matahari' : 'bulan', t: 'Zikir pagi dan petang', n: z ? `${z} daripada ${A.zikirWaktu(w).length} selesai untuk ${w}` : '' }, lain.tasbih, { a: 'amAsma', i: 'bintang', t: 'Asmaul Husna', n: A.asmaHari().map(i => A.ASMA[i][1]).join(', ') }, lain.doa, { a: 'amJumaat', i: 'cek', t: 'Amalan hari Jumaat', l: jum ? 'Hari ini' : '' }])}
+        ${lain.belajar}
         ${kump('Berdua', [{ a: 'amJemaah', i: 'berdua', t: 'Berjemaah berdua', n: `${A.jumlahJemaah()} kali bulan ini` }, { a: 'amDoaOrang', i: 'hati', t: 'Doa untuk orang tersayang' }, { a: 'amMasjid', i: 'rumah', t: 'Masjid pernah dilawati' }, { a: 'amCeramah', i: 'senarai', t: 'Nota ceramah' }])}
-        ${kump('Panduan', [{ a: 'amJamak', i: 'keluar', t: 'Solat jamak dan qasar', n: 'Semasa musafir' }, { a: 'amJenazah', i: 'orang', t: 'Solat jenazah' }, lain.kiblat, lain.azan])}
-        ${kump('Rancang', [lain.besar, lain.zakat, { a: 'amKorban', i: 'kalendar', t: 'Ibadah korban', n: 'Tabung dan senarai semak' }, { a: 'amAkikah', i: 'berdua', t: 'Akikah', n: 'Tarikh, bilangan dan tabung' }])}`;
+        ${kump('Panduan', [...lain.panduan, { a: 'amJamak', i: 'keluar', t: 'Solat jamak dan qasar', n: 'Semasa musafir' }, { a: 'amJenazah', i: 'orang', t: 'Solat jenazah' }, lain.kiblat, lain.azan])}
+        ${kump('Rancang', [lain.besar, lain.zakat, lain.faraid, { a: 'amKorban', i: 'kalendar', t: 'Ibadah korban', n: 'Tabung dan senarai semak' }, { a: 'amAkikah', i: 'berdua', t: 'Akikah', n: 'Tarikh, bilangan dan tabung' }])}`;
     },
     /** Baris untuk tab Ganti di halaman Puasa. */
     nazar: () => { const b = A.nazar(saya()).reduce((a, x) => a + x.baki, 0); return kump('Puasa wajib lain', [{ a: 'amNazar', i: 'bulan', t: 'Nazar dan kafarah', n: b ? `Baki ${b} hari` : 'Tiada baki' }]); }
