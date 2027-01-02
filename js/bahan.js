@@ -275,6 +275,11 @@ ikan haruan|g|1|95|19|30|I|ikan
 ikan baung|g|1|110|17|35|I|ikan
 telur ikan|g|1|140|22|35|I|ikan Om
 bola ikan|g|1|100|11|18|I|ikan !
+kertas beras|keping|10|330|5|25|K|
+bulgur|g|1|342|12|14|K|gluten Sr
+susu pekat manis|sb|20|325|7.5|13|K|susu
+roselle kering|g|1|0|0|60|K|
+bunga telang|sk|1|0|0|150|K|
 ikan cencaru|g|1|110|20|14|I|ikan Om
 stik ketam|g|1|95|8|18|I|ikan telur gluten !
 telur itik|biji|70|185|13|12|T|telur

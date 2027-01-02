@@ -9,6 +9,7 @@ import { Sesi, binaLangkah, jumlahSaat, hidupkanBunyi, sebut, bip, suaraAda } fr
 import * as G from './graf.js';
 import { pasang as pasangRamadan } from './ramadanui.js';
 import { pasang as pasangMakan } from './makanui.js';
+import { pasang as pasangResepi } from './resepiui.js';
 import { pasang as pasangRancang } from './rancangui.js';
 import { pasang as pasangKitaran } from './kitaranui.js';
 import { ikon, kump, ubin } from './susun.js';
@@ -892,6 +893,7 @@ const alatPapar = { aksi, borang, helai, h, saya, dia, nama, simpanProfil, cip, 
   lukis: () => { if (!ui.terkunci && !sesi) kekalSkrol(papar); } };
 const rmd = pasangRamadan(alatPapar), mkn = pasangMakan(alatPapar);
 pasangRancang(alatPapar, mkn);
+pasangResepi(alatPapar, mkn);
 const ktr = pasangKitaran(alatPapar, mkn);
 const ltn = pasangLatihan(alatPapar, mkn, { bina: x => bukaBina(x), mula: p => mulaSesiSenaman(p) });
 const bds = pasangBerdua(alatPapar, mkn);
