@@ -1,6 +1,6 @@
 import * as D from './data.js';
 import * as K from './kira.js';
-import { SENAMAN, PETA, OTOT, ALAT, TAHAP, INTENSITI, CEDERA, KARDIO, CABARAN, perluElak } from './senaman.js';
+import { SENAMAN, PETA, OTOT, ALAT, TAHAP, INTENSITI, CEDERA, KARDIO, CABARAN, ADA_KG, perluElak } from './senaman.js';
 import { main as mainAnim, ANIM, setGaya } from './animasi.js';
 import { LAJU, TERANG } from './rentak.js';
 import { kad as kadMuka, bandar } from './muka.js';
@@ -23,6 +23,7 @@ import { pasang as pasangIbadah } from './ibadahui.js';
 import { pasang as pasangSihat } from './sihatui.js';
 import { pasang as pasangKalis } from './kalisui.js';
 import { pasang as pasangLatih } from './latihui.js';
+import { pasang as pasangGim } from './gimui.js';
 import { pasang as pasangLuar } from './luarui.js';
 import { pasang as pasangHarian } from './harianui.js';
 import { pasang as pasangBahasa } from './bahasaui.js';
@@ -212,7 +213,7 @@ const HAL = {
       ${fav.length ? `<h2>Kegemaran</h2><ul class="senarai kumptik">${fav.map(r => `<li><button class="isi" data-a="bukaFav" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${r.data.item.length} senaman</small></button><button class="ikonbtn" data-a="padam" data-v="${r.id}" aria-label="Padam ${h(r.data.nama)}">✕</button></li>`).join('')}</ul>` : ''}
       ${kump('Bersenam', [{ a: 'klBuka', i: 'trofi', t: 'Cabaran Kalistenik', n: kls.nota() }, { a: 'hiBuka', i: 'kilat', t: 'HIIT', n: 'Sesi siap 10, 15 dan 20 minit' }, b('pilih', 'senarai', 'Pilih senaman sendiri', `${SENAMAN.length} senaman, susun jadi satu cycle`), b('mod', 'jam', 'Mod senaman', 'Tabata, EMOM, AMRAP, dadu, kad terup'), b('kardio', 'lari', 'Kardio dan larian', 'Rekod jalan, joging, basikal, sukan'), b('program', 'trofi', 'Program dan cabaran', 'Kekuatan, 0 ke 5 km, cabaran 30 hari'), { a: 'regangBuka', i: 'regang', t: 'Regangan', n: 'Leher, belakang, kaki dan lain-lain' }, { a: 'ekBelakang', i: 'denyut', t: 'Sakit belakang', n: 'Regangan dan penguat pinggang' }, { a: 'ekHujan', i: 'cuaca', t: 'Senaman hari hujan', n: 'Di dalam rumah, ada pilihan senyap' }, { a: 'ekRumah', i: 'cek', t: 'Kerja rumah', n: 'Mop, berkebun dan lain-lain dikira juga' }])}
       ${lth.menu()}
-      ${kump('Semak', [b('rekod', 'rekod', 'Rekod senaman', bil ? `${bil} sesi disimpan` : 'Belum ada sesi'), { a: 'ujianBuka', i: 'ukur', t: 'Ujian bulanan', n: 'Banding dengan diri sendiri' }])}`;
+      ${kump('Semak', [b('rekod', 'rekod', 'Rekod senaman', bil ? `${bil} sesi disimpan` : 'Belum ada sesi'), { a: 'ujianBuka', i: 'ukur', t: 'Ujian bulanan', n: 'Banding dengan diri sendiri' }, { a: 'gmReaksi', i: 'kilat', t: 'Ujian tindak balas', n: gim.notaReaksi() }, { a: 'gmRm', i: 'graf', t: 'Kira berat maksimum', n: 'Anggaran sekali angkat' }])}`;
   },
 
   makan: () => mkn.halaman(),
@@ -225,7 +226,7 @@ const HAL = {
     const barisApp = r => `<li><button class="isi" data-a="appBorang" data-v="${r.id}"><b>${h(r.data.nama)}</b><small>${h(nama(r.pemilik))}, ${tarikhPapar(r.tarikh)} ${h(r.data.masa)}${r.data.hasil ? '. ' + h(r.data.hasil) : ''}</small></button></li>`;
     const cuti = K.dalamCuti(s, hari), supp = D.senarai('SUPPLEMENT', s), ambil = supplementHari(s);
     return `${kump('', [{ a: 'ktBuka', i: 'titis', t: 'Period', n: ktr.isteri() ? 'Kalendar, jangkaan, simptom dan mood' : p.jantina ? `Perkara yang ${h(nama(dia()))} kongsi` : 'Tekan untuk mula' }])}
-      ${kump('Rekod harian', [{ a: 'tbBuka', i: 'cawan', t: 'Tabiat', n: 'Air, tidur dan mood' }, { a: 'ilKaf', i: 'cawan', t: 'Kafein', n: notaKafein(s) }, { a: 'ksBuka', i: 'denyut', t: 'Tekanan darah dan gula' }, { a: 'sub', v: 'badan', i: 'ukur', t: 'Berat, BMI dan body fat', n: [b ? `BMI ${no(b)}, ${K.tahapBmi(b).toLowerCase()}` : 'Sasaran, ukuran dan saiz baju', lm && `Body fat ${no(lm)}%${K.tahapLemak(lm, p.jantina) ? `, ${K.tahapLemak(lm, p.jantina).toLowerCase()}` : ''}`, k && `Sasaran sekitar ${no(k.sasaran)} kcal sehari`].filter(Boolean).join('. ') }])}
+      ${kump('Rekod harian', [{ a: 'tbBuka', i: 'cawan', t: 'Tabiat', n: 'Air, tidur dan mood' }, { a: 'ilKaf', i: 'cawan', t: 'Kafein', n: notaKafein(s) }, { a: 'ksBuka', i: 'denyut', t: 'Tekanan darah, gula dan oksigen' }, { a: 'sub', v: 'badan', i: 'ukur', t: 'Berat, BMI dan body fat', n: [b ? `BMI ${no(b)}, ${K.tahapBmi(b).toLowerCase()}` : 'Sasaran, ukuran dan saiz baju', lm && `Body fat ${no(lm)}%${K.tahapLemak(lm, p.jantina) ? `, ${K.tahapLemak(lm, p.jantina).toLowerCase()}` : ''}`, k && `Sasaran sekitar ${no(k.sasaran)} kcal sehari`].filter(Boolean).join('. ') }])}
       ${k ? `<p class="redup" style="margin-bottom:14px">Kalori dan BMI ialah anggaran. Had minimum ${no(k.min)} kcal. Rujuk doktor jika hamil, menyusu atau ada penyakit.</p>` : ''}
       <div class="baris jarak tajuk"><h2>Supplement</h2><button class="teksbtn" data-a="suppBorang">Tambah</button></div>
       ${supp.length ? `<ul class="senarai kumptik">${ambil.map(x => `<li><button class="tik" role="checkbox" aria-checked="${!!x.sudah}" aria-label="${h(x.nama)} ${h(x.w)}" data-a="suppAmbil" data-v="${x.id}" data-w="${h(x.w)}"></button><button class="isi" data-a="suppBorang" data-v="${x.id}"><b>${h(x.nama)}</b><small>${h(x.w)}, ${h(x.dos)}${x.baki !== null ? `. Baki ${x.baki}` : ''}</small></button>${x.baki !== null && x.baki <= 7 ? '<span class="lencana">Hampir habis</span>' : ''}</li>`).join('')}</ul>` : '<p class="kosong">Belum ada supplement.</p>'}
@@ -250,7 +251,7 @@ function kemajuan() {
   }
   const s = pilih, sendiri = s === saya(), sorok = !sendiri && D.profil(s).sembunyiBerat;
   const otot = Object.entries(K.kiraanOtot(s)).filter(([o]) => o !== 'seluruh').sort((a, b) => a[1] - b[1]).slice(0, 3), beban = [0, 7].map(n => { const m = K.tambahHari(K.isnin(hari), -n); return K.bebanMinggu(s, m, K.tambahHari(m, 6)); });
-  x += `${kalendar(s)}<div class="kad"><h3>Otot jarang dilatih</h3><p>${otot.map(([o, n]) => `${besar(o)} (${n})`).join(', ')}</p><p class="redup">Bilangan senaman dalam 14 hari lepas.</p></div>${beban.some(Boolean) ? `<div class="kad"><h3>Beban kettlebell</h3><p>${no(beban[0], 0)} kg minggu ini, ${no(beban[1], 0)} kg minggu lepas</p><p class="redup">Set × ulangan × berat.</p></div>` : ''}<h2>Badan</h2>`;
+  x += `${kalendar(s)}<div class="kad"><h3>Otot jarang dilatih</h3><p>${otot.map(([o, n]) => `${besar(o)} (${n})`).join(', ')}</p><p class="redup">Bilangan senaman dalam 14 hari lepas.</p></div>${beban.some(Boolean) ? `<div class="kad"><h3>Beban diangkat</h3><p>${no(beban[0], 0)} kg minggu ini, ${no(beban[1], 0)} kg minggu lepas</p><p class="redup">Set × ulangan × berat.</p></div>` : ''}<h2>Badan</h2>`;
   if (sendiri) x += '<div class="baris" style="margin-bottom:12px"><button class="btn biru penuh" data-a="beratBorang">Catat berat, body fat atau pinggang</button></div>';
   if (sorok) x += `<div class="kad"><p class="redup">${h(nama(s))} memilih untuk menyembunyikan berat.</p></div>`;
   else for (const [k, tajuk, unit] of [['kg', 'Berat', 'kg'], ['bmi', 'BMI', ''], ['lemak', 'Body fat', '%'], ['pinggang', 'Ukuran pinggang', 'cm'], ['pinggul', 'Ukuran pinggul', 'cm'], ['lengan', 'Ukuran lengan', 'cm'], ['paha', 'Ukuran paha', 'cm']]) {
@@ -338,7 +339,7 @@ const MOD = {
   superset: ['Superset', 'Dua senaman terus, kemudian baru rehat'], dadu: ['Dadu senaman', 'Baling dadu, buat apa yang keluar'], terup: ['Senaman kad terup', 'Buka kad, simbol menentukan otot']
 };
 const tabMod = () => kump('', Object.entries(MOD).map(([k, [n, d]]) => ({ a: 'mod', v: k, i: { dadu: 'bintang', terup: 'kad', superset: 'kilat' }[k] || 'jam', t: n, n: d })));
-const tabCabaran = () => ltn.program() + '<h2>Cabaran 30 hari</h2>' + Object.entries(CABARAN).filter(([k]) => !['plank', 'squat'].includes(k)).map(([k, c]) => {
+const tabCabaran = () => ltn.program() + '<h2>Cabaran 30 hari</h2>' + Object.entries(CABARAN).filter(([k]) => !['plank', 'squat', 'burpee'].includes(k)).map(([k, c]) => {
   const r = D.rekod.get(`cabaran-${saya()}-${k}`), ada = r && !r.padam;
   return `<div class="kad"><div class="baris jarak"><h3>${c.nama}</h3>${ada ? `<span class="redup">${r.data.siap.length} / 30</span>` : `<button class="btn kecil" data-a="cabMula" data-v="${k}">Mula</button>`}</div>
     ${ada ? `<div class="hari30" style="margin-top:10px">${c.hari.map((n, i) => `<button data-a="cabTik" data-v="${k}" data-i="${i + 1}" aria-pressed="${r.data.siap.includes(i + 1)}">Hari ${i + 1}<b>${n || 'Rehat'}</b></button>`).join('')}</div><p class="redup" style="margin-top:8px">Nombor ialah ${c.unit}. Boleh dipecahkan kepada beberapa set.</p><button class="teksbtn bahaya" data-a="padam" data-v="${r.id}">Padam cabaran</button>` : ''}</div>`;
@@ -366,7 +367,7 @@ let bina = null; // { nama, mod, item, kerja, rehat, cycle, panas, regang, inten
 const nilaiIntensiti = k => ({ ...INTENSITI[k], ...(T().intensiti?.[k] || {}) });
 function kgCadang(id) {
   const s = PETA[id];
-  if (s.alat !== 'kettlebell') return {};
+  if (!ADA_KG(s)) return {};
   const x = K.beratAkhir(saya(), id);
   return { kg: x.kg || D.profil(saya()).kb || 6, naik: x.naik };
 }
@@ -385,14 +386,14 @@ function lukisBina() {
   const tetap = ['tabata', 'emom', 'amrap', 'lima'].includes(b.mod), t = K.tertumpu(b.item.map(i => i.id));
   const minit = b.item.length ? Math.round(jumlahSaat(binaLangkah(b)) / 60) : 0;
   el.innerHTML = `${b.auto ? `<p class="label">Berapa minit?</p>${cip('autoMinit', [5, 10, 20, 30, 45].map(m => [String(m), m + ' minit']), String(b.auto.minit))}
-      <p class="label">Alat yang ada</p>${cip('autoAlat', Object.entries(ALAT), alatPilih(), 'balut')}<p class="label">Tahap paling tinggi</p>${cip('autoTahap', [['1', 'Mudah'], ['2', 'Sederhana'], ['3', 'Mahir']], String(T().autoTahap || 2))}${eks.nota()}` : ''}
+      <p class="label">Alat yang ada</p>${cip('autoAlat', Object.entries(ALAT).filter(([k]) => !['gaya', 'roller'].includes(k)), alatPilih(), 'balut')}<p class="label">Tahap paling tinggi</p>${cip('autoTahap', [['1', 'Mudah'], ['2', 'Sederhana'], ['3', 'Mahir']], String(T().autoTahap || 2))}${eks.nota()}` : ''}
     ${['emom', 'amrap'].includes(b.mod) ? `<div class="dua" data-c="bina">${nombor('Minit', 'minit', b.minit, 'min="1" max="60"')}${nombor('Ulangan', 'ulang', b.ulang, 'min="1" max="100"')}</div>` : ''}
     ${tetap ? '' : `<p class="label">Intensiti</p>${cip('intensiti', Object.entries(INTENSITI).map(([k, v]) => [k, v.nama]), b.intensiti)}
       <div class="tiga">${nombor('Buat (saat)', 'kerja', b.kerja, 'min="5" max="600" data-c="bina"')}${nombor('Rehat (saat)', 'rehat', b.rehat, 'min="0" max="600" data-c="bina"')}${nombor('Cycle', 'cycle', b.cycle, 'min="1" max="20" data-c="bina"')}</div>`}
     <div class="baris jarak"><h2 style="margin:8px 0">Senaman</h2>${b.auto ? '<button class="btn kecil" data-a="kocok">Kocok semula</button>' : ''}</div>
     ${t ? `<div class="kad amaran">Lebih separuh senaman ini untuk ${t}. Cuba tambah otot lain.</div>` : ''}
     <ul class="senarai">${b.item.map((i, n) => { const s = PETA[i.id]; return `<li><button class="isi" data-a="butiran" data-v="${i.id}"><b>${h(s.nama)}</b><small>${s.otot}, ${TAHAP[s.tahap].toLowerCase()}${i.naik ? `. Sudah mudah, cuba ${i.naik} kg` : ''}</small></button>
-      ${s.alat === 'kettlebell' ? `<input style="width:78px;margin:0" type="number" inputmode="decimal" min="1" max="100" step="any" list="kgs" value="${i.kg}" data-c="kg" data-i="${n}" aria-label="Berat ${h(s.nama)} dalam kg">` : ''}
+      ${ADA_KG(s) ? `<input style="width:78px;margin:0" type="number" inputmode="decimal" min="1" max="100" step="any" list="kgs" value="${i.kg}" data-c="kg" data-i="${n}" aria-label="Berat ${h(s.nama)} dalam kg">` : ''}
       ${b.auto ? `<button class="ikonbtn" data-a="kunciItem" data-i="${n}" aria-pressed="${!!i.kunci}" aria-label="${i.kunci ? 'Buka kunci' : 'Kunci'} ${h(s.nama)}">${i.kunci ? '🔒' : '🔓'}</button><button class="ikonbtn" data-a="tukarItem" data-i="${n}" aria-label="Tukar ${h(s.nama)}">⟳</button>`
         : `<button class="ikonbtn" data-a="naikItem" data-i="${n}" aria-label="Naikkan ${h(s.nama)}" ${n ? '' : 'disabled'}>↑</button><button class="ikonbtn" data-a="buangItem" data-i="${n}" aria-label="Buang ${h(s.nama)}">✕</button>`}</li>`; }).join('') || '<li class="kosong">Tiada senaman sepadan. Tambah alat atau naikkan tahap.</li>'}</ul>
     <datalist id="kgs"><option value="6"><option value="12"></datalist>
@@ -479,7 +480,7 @@ function sesiBorang(r, baru) {
   helai(baru ? 'Syabas, senaman siap' : r.data.nama, `<div class="angka" style="grid-template-columns:repeat(3,1fr)"><div><b>${no(r.data.minit)}</b><span>minit</span></div><div><b>${kal ?? '–'}</b><span>kcal anggaran</span></div><div><b>${K.streak(saya())}</b><span>hari streak</span></div></div>
     <p class="redup" style="margin-bottom:14px">${baru ? 'Sudah direkod. Tambah butiran jika mahu.' : tarikhPapar(r.tarikh, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
     <form data-f="sesi" data-id="${r.id}">${untukSiapa(r.pemilik)}${pilihan('Bagaimana rasanya?', 'rasa', [['', 'Pilih'], ['ringan', 'Ringan'], ['sesuai', 'Sesuai'], ['berat', 'Berat']], r.data.rasa || '')}
-    ${(r.data.item || []).map((i, n) => `<fieldset><legend>${h(PETA[i.id]?.nama || i.id)}</legend><div class="tiga">${nombor('Set', `set${n}`, i.set)}${nombor(PETA[i.id]?.tahan ? 'Saat' : 'Ulangan', `ulang${n}`, i.ulang)}${PETA[i.id]?.alat === 'kettlebell' ? nombor('Kg', `kg${n}`, i.kg) : ''}</div></fieldset>`).join('')}
+    ${(r.data.item || []).map((i, n) => `<fieldset><legend>${h(PETA[i.id]?.nama || i.id)}</legend><div class="tiga">${nombor('Set', `set${n}`, i.set)}${nombor(PETA[i.id]?.tahan ? 'Saat' : 'Ulangan', `ulang${n}`, i.ulang)}${ADA_KG(PETA[i.id]) ? nombor('Kg', `kg${n}`, i.kg) : ''}</div></fieldset>`).join('')}
     ${baru ? '' : `<div class="dua">${medan('Tarikh', 'tarikh', r.tarikh, `type="date" max="${iso()}" required`)}${nombor('Minit', 'minit', r.data.minit, 'min="0.1" step="any" required')}</div>`}
     <button class="btn utama penuh">Simpan</button></form>${baru ? '' : `<button class="teksbtn bahaya" data-a="padam" data-v="${r.id}">Padam rekod</button>`}`);
 }
@@ -904,7 +905,7 @@ pasangFoto(alatPapar);
 const ibd = pasangIbadah(alatPapar, mkn);
 const sht = pasangSihat(alatPapar, mkn);
 const kls = pasangKalis(alatPapar, p => mulaSesiSenaman(p));
-const lth = pasangLatih(alatPapar, p => mulaSesiSenaman(p));
+const gim = pasangGim(alatPapar), lth = pasangLatih(alatPapar, p => mulaSesiSenaman(p), gim);
 pasangHiit(alatPapar, p => mulaSesiSenaman(p));
 const eks = pasangEkstra(alatPapar, mkn, { bina: x => bukaBina(x), semula: () => { if (bina?.auto) paparBina(); } });
 const hrn = pasangHarian(alatPapar, mkn);

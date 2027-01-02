@@ -3,6 +3,7 @@
 // Kanvas 240 x 190, lantai pada y = 174.
 
 import { GERAK } from './gerak.js';
+import { GERAK2 } from './gerak2.js';
 import { badan as badanLakar, BILIK } from './lakar.js';
 
 let gaya = 'lakar';
@@ -19,7 +20,7 @@ const depan = (tk, tn, fk, fn, y = 0) => P([120, 47 + y], [120, 66 + y], [120, 1
 const rangkak = (t, f, j) => P([155, 122], [138, 130], [96, 136], [[142, 168], t], [f, [66, 168]], [j || [-8, 3], [-8, 3]]);
 
 export const ANIM = {
-  ...GERAK,
+  ...GERAK, ...GERAK2,
   squat: { ms: 2600, pose: [berdiri, P([124, 82], [116, 99], [96, 137], [[158, 103], [156, 101]], [[122, 168], [118, 168]])] },
   lunge: { ms: 2800, pose: [P([116, 48], [114, 66], [114, 109], [[116, 108], [112, 108]], [[112, 168], [116, 168]]),
     P([137, 70], [135, 88], [135, 131], [[137, 130], [133, 130]], [[103, 164], [166, 168]], [[8, 7], [10, 3]])] },
@@ -115,10 +116,12 @@ export function lukis(id, masa, otot, polos) {
     const [x, y] = A.kb === 2 ? [(hujung.t[0][0] + q[0]) / 2, (hujung.t[0][1] + q[1]) / 2] : q, a = A.atas || y < s.k[1] ? -1 : 1;
     return `<g class="kb"><path d="M${n1(x - 5)} ${n1(y + 7 * a)}V${n1(y)}H${n1(x + 5)}V${n1(y + 7 * a)}"/><circle cx="${n1(x)}" cy="${n1(y + 13 * a)}" r="8.5"/></g>`;
   }).join('');
+  const db = !A.db ? '' : (A.db === 3 ? hujung.t : [hujung.t[1]]).map(q => { const [x, y] = A.db === 2 ? [(hujung.t[0][0] + q[0]) / 2, (hujung.t[0][1] + q[1]) / 2] : q; return `<g class="kb db"><path d="M${n1(x - 8)} ${n1(y)}H${n1(x + 8)}"/><path class="pl" d="M${n1(x - 8)} ${n1(y - 5)}V${n1(y + 5)}M${n1(x + 8)} ${n1(y - 5)}V${n1(y + 5)}"/></g>`; }).join('');
+  const golek = A.roller ? `<circle class="golek" cx="${A.roller}" cy="164" r="10"/><circle class="golek2" cx="${A.roller}" cy="164" r="4"/>` : '';
   const { t: tg, f: kk, l: lt } = hujung, tali = !A.tali ? '' : `<path class="tali" d="${A.tali === 'tangan' ? garis(tg[0], tg[1]) : A.tali === 'buku' ? garis(kk[0], kk[1]) : A.tali === 'lutut' ? garis(lt[0], lt[1]) : Array.isArray(A.tali) ? garis(tg[1], A.tali) : A.tali === 'badan' ? garis(tg[1], [s.n[0] - 9, s.n[1] + 14]) : garis(tg[1], kk[1])}"/>`;
   const tuala = A.tuala ? `<path class="tali" d="M${n1(Math.min(kk[0][0], kk[1][0]) - 8)} 175H${n1(Math.min(kk[0][0], kk[1][0]) + 14)}"/>` : '';
-  if (gaya === 'lakar') { const [bawah, blk, dpn] = badanLakar(s, sendiAda, A.depan, otot); return `${polos ? '' : BILIK}${bawah}<g class="lk">${dinding}${kotak}${kerusi}${tuala}${blk}${dpn}${tali}${berat}</g>`; }
-  return `<path class="lantai" d="M14 177H226"/>${dinding}${kotak}${kerusi}${tuala}${anggota[0]}${badan}${anggota[1]}${otot ? terang(otot, s, sendiAda, A.depan) : ''}${tali}${berat}`;
+  if (gaya === 'lakar') { const [bawah, blk, dpn] = badanLakar(s, sendiAda, A.depan, otot); return `${polos ? '' : BILIK}${bawah}<g class="lk">${dinding}${kotak}${kerusi}${tuala}${golek}${blk}${dpn}${tali}${berat}${db}</g>`; }
+  return `<path class="lantai" d="M14 177H226"/>${dinding}${kotak}${kerusi}${tuala}${golek}${anggota[0]}${badan}${anggota[1]}${otot ? terang(otot, s, sendiAda, A.depan) : ''}${tali}${berat}${db}`;
 }
 
 /** Bingkai yang dizum pada badan, supaya gerakan nampak besar. */

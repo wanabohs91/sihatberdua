@@ -418,3 +418,7 @@ a.btn:not(.utama) { color: inherit; }
 /* Elak zum tersalah cubit yang memotong skrin. Halaman bergambar masih boleh dibesarkan. */
 body > *:not(.helai), .helai:not(:has(.foto img)) { touch-action: pan-x pan-y; }
 .langkah { padding-left: 22px; display: grid; gap: 8px; margin: 10px 0 16px; }
+.bayang .kb .pl { stroke-width: 6; } .bayang .golek { fill: #3b5fc9; stroke: #15151a; stroke-width: 1.5; } .bayang .golek2 { fill: #fbf9f3; }
+.tangga { display: block; width: 100%; max-width: 420px; margin: 4px auto 12px; } .tangga path { stroke: var(--teks); stroke-width: 2; fill: none; } .tangga circle { fill: var(--biru); } .tangga .ka { fill: var(--merah); } .tangga text { fill: #fff; font-size: 9px; font-weight: 700; text-anchor: middle; }
+.reaksi { width: 100%; min-height: 46vh; border-radius: 20px; font-size: 1.3rem; font-weight: 700; color: #fff; background: #b91c1c; touch-action: none; user-select: none; } .reaksi.hijau { background: #15803d; } .reaksi.sedia { background: var(--biru); } .reaksi small { display: block; font-size: .95rem; font-weight: 500; margin-top: 6px; }
+.jadualgm { width: 100%; border-collapse: collapse; } .jadualgm td { padding: 10px 6px; border-bottom: 1px solid var(--garis); }

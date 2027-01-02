@@ -204,6 +204,74 @@ Band side leg raise|punggung|1|S|Band pada buku lali, berdiri tegak, buka satu k
 Band monster walk|punggung|2||Band di atas lutut, separuh squat, langkah ke depan dan belakang.|Kaki terlalu rapat.
 `;
 
+const DB = `
+Dumbbell goblet squat|kaki|1||Pegang satu dumbbell menegak di dada, squat.|Badan condong ke depan.
+Dumbbell squat|kaki|1||Satu dumbbell setiap tangan di sisi badan, squat.|Tumit terangkat.
+Dumbbell Romanian deadlift|punggung|1||Lutut bengkok sedikit, tolak pinggul ke belakang, dumbbell dekat dengan kaki.|Belakang membongkok.
+Dumbbell reverse lunge|kaki|2||Dumbbell di sisi, langkah ke belakang dan turunkan lutut.|Langkah terlalu pendek.
+Dumbbell split squat|kaki|2|S|Satu kaki depan, satu belakang, turun dan naik di tempat.|Berat terlalu ke depan.
+Dumbbell glute bridge|punggung|1||Baring, dumbbell di atas pinggul, angkat pinggul.|Menolak dengan pinggang.
+Dumbbell calf raise|kaki|1||Dumbbell di sisi, angkat tumit setinggi boleh.|Turun terlalu laju.
+Dumbbell floor press|dada|1||Baring di lantai, tolak dua dumbbell ke atas dada.|Siku terbuka terlalu luas.
+Dumbbell pullover|belakang|2||Baring, turunkan dumbbell ke belakang kepala dan tarik semula.|Pinggang melentik.
+Dumbbell row dua tangan|belakang|1||Tunduk dari pinggul, tarik dua dumbbell ke pinggang.|Belakang membongkok.
+Dumbbell row satu tangan|belakang|1|S|Tunduk, satu tangan pada peha, tarik dumbbell ke pinggul.|Bahu berpusing.
+Dumbbell renegade row|belakang|3|S|Plank di atas dumbbell, tarik satu dumbbell ke pinggang.|Pinggul berpusing.
+Dumbbell shoulder press|bahu|2||Tolak dua dumbbell dari bahu ke atas kepala.|Pinggang melentik.
+Dumbbell lateral raise|bahu|2||Angkat dumbbell ke sisi separas bahu.|Mengayun badan.
+Dumbbell front raise|bahu|1||Angkat dumbbell ke depan separas bahu.|Mengayun badan.
+Dumbbell bicep curl|lengan|1||Bengkok siku ke bahu, siku kekal di sisi.|Siku ke depan.
+Dumbbell hammer curl|lengan|1||Tapak tangan menghadap badan, bengkok siku.|Mengayun badan.
+Dumbbell tricep atas kepala|lengan|2||Satu dumbbell dua tangan, turun ke belakang kepala dan luruskan.|Siku terbuka.
+Dumbbell tricep kickback|lengan|1||Tunduk, siku rapat di sisi, luruskan tangan ke belakang.|Siku jatuh.
+Dumbbell thruster|seluruh|3||Squat, kemudian berdiri dan terus tolak ke atas kepala.|Berhenti lama di tengah.
+Dumbbell farmer's walk|core|1||Dumbbell di sisi, berjalan tegak.|Bahu senget.
+`;
+
+const FR = `
+Golek belakang atas|postur|1||Roller di belakang atas, punggung terangkat, golek dari tengah belakang ke bahu.|Menggolek pinggang atau leher.
+Golek punggung|punggung|1|S|Duduk atas roller, condong ke satu sisi dan golek perlahan.|Duduk tepat di atas tulang.
+Golek peha belakang|kaki|1||Roller di bawah peha, tangan di belakang, golek dari punggung ke atas lutut.|Menggolek belakang lutut.
+Golek betis|kaki|1||Roller di bawah betis, golek dari buku lali ke bawah lutut.|Terlalu laju.
+Golek peha depan|kaki|1||Meniarap atas siku, roller di bawah peha, golek dari pinggul ke atas lutut.|Pinggang melentik.
+Golek sisi peha|kaki|2|S|Mengiring, roller di sisi peha. Kaki atas di lantai untuk ringankan tekanan.|Menekan terlalu kuat pada tulang pinggul.
+Golek bawah ketiak|belakang|1|S|Mengiring, roller di bawah ketiak, golek pendek ke tengah belakang.|Menekan tulang rusuk bawah.
+`;
+
+const GY = `
+Jab|kardio|1|S|Kaki terbuka, tangan jaga muka. Tumbuk lurus dengan tangan depan dan tarik balik segera.|Tangan jatuh selepas menumbuk.
+Jab cross|kardio|1||Jab tangan depan, kemudian tumbuk lurus tangan belakang sambil pusing pinggul.|Menumbuk dengan tangan sahaja.
+Hook|kardio|2||Siku separas bahu, ayun pendek ke tengah sambil pusing tumit.|Ayunan terlalu luas.
+Uppercut|kardio|2||Bengkok lutut sedikit, tumbuk dari bawah ke atas.|Menurunkan tangan terlalu jauh.
+Slip|core|1||Elak tumbukan: condong sedikit ke kiri dan kanan, tangan kekal jaga muka.|Membongkok ke depan.
+Squat dan tumbuk|seluruh|1||Squat dengan tangan di muka, berdiri dan buat dua tumbukan.|Lutut jatuh ke dalam.
+Jab cross hook|kardio|2||Tiga tumbukan berturut, kemudian kembali jaga.|Lupa menghembus nafas.
+Front kick|kardio|2|S|Angkat lutut, tolak tapak kaki ke depan, tarik balik.|Menendang tanpa mengangkat lutut.|b-tendang-depan-silat
+Roundhouse kick|punggung|2|S|Pusing tumit kaki tapak, angkat lutut ke sisi dan tendang.|Kaki tapak tidak berpusing.|b-tendang-sisi-silat
+Back kick|punggung|2|S|Pandang ke belakang, tolak tumit lurus ke belakang.|Pinggang melentik.|g-tendang-belakang
+Jab cross front kick|kardio|2|S|Dua tumbukan, kemudian satu tendangan depan.|Tergesa-gesa sehingga hilang imbangan.|g-jab-cross-tendang
+Lutut dan tumbuk|kardio|2|S|Satu tumbukan lurus, kemudian tarik tangan ke bawah sambil angkat lutut.|Badan condong ke belakang.
+Tai chi pembukaan|postur|1||Angkat tangan perlahan separas bahu, turun sambil bengkok lutut.|Menahan nafas.
+Tai chi tolak tapak|postur|1|S|Pindah berat ke belakang, kemudian ke depan sambil tolak dua tapak tangan.|Lutut depan melepasi jari kaki.
+Tai chi tangan awan|postur|1||Tangan melintas di depan badan bergilir, mata ikut tangan atas.|Bahu naik.
+Tai chi belai kuda liar|postur|2|S|Langkah ke depan, satu tangan naik dan satu lagi turun ke pinggul.|Langkah terlalu besar.
+Tai chi ayam emas|postur|2|S|Angkat satu lutut dan tangan yang sama perlahan, imbang seketika.|Mengunci lutut kaki tapak.
+Tai chi peluk pokok|postur|1|T|Lutut bengkok sedikit, tangan seperti memeluk pokok. Nafas perlahan.|Bahu tegang.
+Barre plie|kaki|1||Tumit terbuka, jari kaki keluar, turun lurus dan naik.|Punggung tertolak ke belakang.
+Barre plie pulse|kaki|2||Kekal di bawah plie, naik turun sedikit.|Berdiri terlalu tinggi.
+Barre releve|kaki|1||Pegang dinding, naik ke hujung kaki dan turun perlahan.|Buku lali jatuh ke luar.
+Barre angkat belakang|punggung|1|S|Pegang dinding, angkat satu kaki lurus ke belakang sedikit demi sedikit.|Pinggang melentik.
+Barre angkat sisi|punggung|1|S|Berdiri tegak, angkat satu kaki lurus ke sisi.|Badan senget.
+Barre passe|core|2|S|Tarik jari kaki ke lutut sambil angkat tangan, turun terkawal.|Pinggul terangkat sebelah.
+Barre plie tahan tumit|kaki|2|T|Tahan plie dengan tumit terangkat.|Lutut jatuh ke dalam.
+Ladder satu kaki|kardio|1||Lari kecil, satu kaki setiap petak.|Melihat ke bawah sepanjang masa.
+Ladder dua kaki|kardio|1||Lari kecil, kedua-dua kaki masuk setiap petak.|Mendarat dengan tumit.
+Ladder masuk keluar|kardio|2||Dua kaki masuk petak, kemudian dua kaki keluar di sisi.|Lutut terlalu lurus.
+Ladder icky shuffle|kardio|2||Masuk, masuk, keluar sebelah. Ulang ke sisi lain.|Tergesa-gesa sebelum hafal langkah.
+Ladder lompat dua kaki|kaki|2|L|Lompat kecil dengan dua kaki rapat setiap petak.|Mendarat kuat.
+Ladder lompat sebelah kaki|kaki|3|SL|Lompat kecil sebelah kaki setiap petak.|Lutut jatuh ke dalam.
+`;
+
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function urai(teks, alat, awal) {
@@ -218,11 +286,14 @@ function urai(teks, alat, awal) {
 
 export const SENAMAN = [
   ...urai(BW, 'bodyweight', 'b-'), ...urai(KB, 'kettlebell', 'k-'),
-  ...urai(TW, 'tuala', 't-'), ...urai(RB, 'band', 'r-')
+  ...urai(TW, 'tuala', 't-'), ...urai(RB, 'band', 'r-'),
+  ...urai(DB, 'dumbbell', 'd-'), ...urai(FR, 'roller', 'f-'), ...urai(GY, 'gaya', 'g-')
 ];
 export const PETA = Object.fromEntries(SENAMAN.map(s => [s.id, s]));
 export const OTOT = ['kaki', 'punggung', 'dada', 'belakang', 'bahu', 'lengan', 'core', 'kardio', 'postur', 'seluruh'];
-export const ALAT = { bodyweight: 'Bodyweight', kettlebell: 'Kettlebell', tuala: 'Tuala', band: 'Resistance band' };
+export const ALAT = { bodyweight: 'Bodyweight', kettlebell: 'Kettlebell', tuala: 'Tuala', band: 'Resistance band', dumbbell: 'Dumbbell', roller: 'Foam roller', gaya: 'Tinju, tai chi dan barre' };
+/** Senaman yang direkod dengan berat kg. */
+export const ADA_KG = s => s?.alat === 'kettlebell' || s?.alat === 'dumbbell';
 export const TAHAP = ['', 'Mudah', 'Sederhana', 'Mahir'];
 
 const g = (nama, arahan) => ({ nama, arahan });

@@ -245,3 +245,5 @@ export const GERAK = {
   'r-band-chest-press': { ...S(2200, st([[134, 84], [131, 84]]), st([[163, 74], [161, 74]])), tali: 'badan' },
   'r-band-clamshell': { ...S(2600, P([48, 150], [66, 156], [109, 160], [[48, 168], [98, 166]], [[140, 168], [138, 168]]), P([48, 150], [66, 156], [109, 158], [[48, 168], [98, 164]], [[140, 168], [120, 146]])), tali: 'lutut' }
 };
+// Pembantu pose untuk fail gerak lain.
+export const POSE = { P, S, F, dua, geser, cermin, silang, st, sq, hg, lj, lompat, sb, naik, kd, fr, kembar, sisi, LEPAS, DADA, BAHU, ATAS, DEPAN, KK, JL, JD, UNDUR, TUMIT, LARI, ELAKKAN };
