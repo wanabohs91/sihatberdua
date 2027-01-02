@@ -275,6 +275,40 @@ ikan haruan|g|1|95|19|30|I|ikan
 ikan baung|g|1|110|17|35|I|ikan
 telur ikan|g|1|140|22|35|I|ikan Om
 bola ikan|g|1|100|11|18|I|ikan !
+ikan cencaru|g|1|110|20|14|I|ikan Om
+stik ketam|g|1|95|8|18|I|ikan telur gluten !
+telur itik|biji|70|185|13|12|T|telur
+sosej ayam|g|1|220|13|20|A|!
+susu soya|ml|1|40|3|6|T|soya
+keju krim rendah lemak|g|1|200|8|45|T|susu !
+aiskrim vanila|g|1|200|3.5|20|T|susu telur !
+kimchi|g|1|20|1|25|S|udang ikan !
+keladi|g|1|110|1.5|8|S|Sr
+laici tin|g|1|70|0.5|15|B|
+pic tin|g|1|55|0.5|15|B|
+koktel buah tin|g|1|60|0.4|12|B|
+longan kering|g|1|280|5|60|B|
+durian|g|1|147|1.5|30|B|
+tembikai susu|g|1|34|0.8|7|B|
+beri campur|g|1|50|1|35|B|Sr
+serbuk kayu manis|sk|2.5|250|4|50|R|
+teh bunga kekwa|sk|1|0|0|120|K|
+matcha|sk|2|300|25|300|K|
+sagu|g|1|350|0|7|K|
+cincau|g|1|20|0|5|K|
+bijirin Nestum|g|1|380|9|22|K|gluten Sr
+emping jagung|g|1|370|7|25|K|gluten
+mi segera|g|1|450|10|20|K|gluten !
+serbuk Milo|sb|10|390|11|32|K|susu gluten
+coklat masakan|g|1|530|6|40|K|susu soya !
+sapuan hazelnut|sb|18|540|6|38|K|susu soya kacang !
+marshmallow|g|1|320|2|50|K|!
+biskut marie|g|1|430|7|12|K|susu gluten
+kulit wantan|keping|8|290|9|15|K|gluten
+roti paratha|keping|80|300|6|14|K|gluten
+kaya|sb|18|280|3|18|O|telur
+sirap ros|sb|20|270|0|8|O|
+sos plum|sb|18|180|0|25|O|
 `;
 export const KUMPULAN = { A: 'Ayam dan daging', I: 'Ikan dan seafood', T: 'Telur, tauhu dan tenusu', S: 'Sayur', B: 'Buah', R: 'Rempah dan herba', K: 'Barang kering', O: 'Sos dan minyak', L: 'Lain-lain' };
 export const UNIT = { sb: 'sudu besar', sk: 'sudu kecil' };

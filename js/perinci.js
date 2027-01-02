@@ -24,10 +24,12 @@ const SAYUR = [
   [/^cendawan/, 'Lap atau bilas sekejap, buang hujung yang keras dan hiris'], [/^(labu|petola)/, 'Kupas kulit, buang biji dan potong 3 cm'], [/^(terung|zukini)/, 'Basuh, buang tangkai dan potong 2 cm sejurus sebelum masak'],
   [/^peria/, 'Belah dua, korek biji dan hiris nipis. Ramas dengan secubit garam dan bilas supaya kurang pahit'], [/^lada benggala/, 'Basuh, buang biji dan urat putih, kemudian hiris 1 cm'],
   [/^tomato ceri/, 'Basuh dan belah dua'], [/^tomato$/, 'Basuh dan potong baji'], [/^timun/, 'Basuh, buang hujung dan hiris nipis'], [/^(jagung|kacang pis|edamame)/, 'Nyahbeku jika beku, bilas dan toskan'],
-  [/^(nangka muda|rebung)/, 'Bilas, toskan dan potong sebesar sekali suap'], [/^petai/, 'Belah dua dan semak ulat'], [/^belimbing/, 'Basuh dan belah dua'], [/^rumpai laut/, 'Gunting kecil dengan gunting bersih']
+  [/^(nangka muda|rebung)/, 'Bilas, toskan dan potong sebesar sekali suap'], [/^petai/, 'Belah dua dan semak ulat'], [/^belimbing/, 'Basuh dan belah dua'], [/^rumpai laut/, 'Gunting kecil dengan gunting bersih'],
+  [/^kimchi/, 'Jangan dibasuh. Gunting kecil dan simpan airnya untuk perasa'], [/^keladi/, 'Pakai sarung tangan supaya tidak gatal, kemudian kupas kulit dan basuh']
 ];
 const BUAH = [[/^pisang/, 'Kupas kulit'], [/^(alpukat)/, 'Belah dua, buang biji dan sudu isinya'], [/^(mangga|betik|buah naga|tembikai|nanas)/, 'Basuh kulit, kupas, buang biji atau empulur dan ambil isinya'], [/^(epal|jambu)/, 'Basuh, buang empulur dan biji'],
-  [/^strawberi/, 'Bilas, buang tangkai dan lap kering'], [/^(lemon|limau|oren)/, 'Basuh kulit dan golek sambil ditekan supaya senang keluar jus'], [/^kurma/, 'Belah dan buang biji'], [/^kismis/, 'Bilas dan toskan']];
+  [/^strawberi/, 'Bilas, buang tangkai dan lap kering'], [/^(lemon|limau|oren)/, 'Basuh kulit dan golek sambil ditekan supaya senang keluar jus'], [/^kurma/, 'Belah dan buang biji'], [/^kismis/, 'Bilas dan toskan'],
+  [/^(laici|pic|koktel)/, 'Buka tin dan toskan sirapnya supaya kurang gula'], [/^longan kering/, 'Bilas sekejap dan toskan'], [/^durian/, 'Buang biji dan ambil isinya'], [/^tembikai susu/, 'Basuh kulitnya'], [/^beri/, 'Bilas dan lap kering']];
 const KERING = [
   [/^beras pulut/, 'Basuh hingga air jernih', 1], [/^(beras|quinoa)/, 'Basuh 2 hingga 3 kali hingga air jernih, kemudian toskan', 1], [/^(dal|barli|kacang hijau)/, 'Buang yang rosak, basuh hingga air jernih dan toskan', 1],
   [/^(bihun|suun|fucuk)/, 'Rendam dalam air biasa 10 hingga 15 minit hingga lembut, kemudian toskan', 0, /rendam|rebus suun|celur/i], [/^(mi kuning|kuetiau|mi shirataki|udon)/, 'Bilas dengan air panas untuk buang lebihan minyak atau bau, kemudian toskan dan leraikan', 0, /celur (mi|kuetiau|udon)|bilas/i],
@@ -36,7 +38,7 @@ const KERING = [
 ];
 const cari = (jadual, n) => jadual.find(([x]) => x.test(n));
 
-const KUNCI = [[/ayam/, 'ayam'], [/itik/, 'itik'], [/kambing/, 'kambing'], [/hati/, 'hati'], [/paru/, 'paru'], [/perut/, 'perut'], [/tulang/, 'tulang'], [/steak/, 'steak'], [/daging/, 'daging'], [/udang/, 'udang'], [/sotong/, 'sotong'], [/kerang/, 'kerang'], [/lala/, 'lala'], [/kupang/, 'kupang'], [/ketam/, 'ketam'], [/salmon/, 'salmon'], [/tuna/, 'tuna'], [/sardin/, 'sardin'], [/siakap|ikan/, 'ikan']];
+const KUNCI = [[/^stik ketam/, 'stik'], [/^sosej/, 'sosej'], [/ayam/, 'ayam'], [/itik/, 'itik'], [/kambing/, 'kambing'], [/hati/, 'hati'], [/paru/, 'paru'], [/perut/, 'perut'], [/tulang/, 'tulang'], [/steak/, 'steak'], [/daging/, 'daging'], [/udang/, 'udang'], [/sotong/, 'sotong'], [/kerang/, 'kerang'], [/lala/, 'lala'], [/kupang/, 'kupang'], [/ketam/, 'ketam'], [/salmon/, 'salmon'], [/tuna/, 'tuna'], [/sardin/, 'sardin'], [/siakap|ikan/, 'ikan']];
 export const kunciProtein = n => (KUNCI.find(([x]) => x.test(n)) || [, n])[1];
 const CARA_POTONG = { 'potong kecil': 'Potong kecil lebih kurang 2 cm', dadu: 'Potong dadu lebih kurang 2 cm', 'hiris nipis': 'Hiris nipis melawan urat supaya lembut', hiris: 'Hiris nipis melawan urat supaya lembut', cincang: 'Cincang halus' };
 
@@ -47,6 +49,7 @@ function sediaProtein(n, jml, teks, cara, r) {
   if (n === 'ikan bilis') return `${q}: buang kepala dan perut jika besar. Bilas sekejap, toskan dan lap kering.`;
   if (n === 'ikan masin') return `${q}: rendam dalam air 10 minit supaya kurang masin, kemudian lap kering.`;
   if (n === 'udang kering') return `${q}: bilas dan rendam dalam air suam 10 minit hingga lembut, kemudian toskan.`;
+  if (n === 'stik ketam' || n === 'sosej ayam') return `${q}: buka plastiknya dan nyahbeku dalam peti sejuk jika masih beku.`;
   if (n === 'bola ikan') return `${q}: bilas dan toskan.`;
   if (n === 'telur ikan') return `${q}: bilas perlahan supaya tidak pecah dan toskan.`;
   if (n === 'daging salai') return `${q}: bilas dengan air suam dan hiris nipis melawan urat.`;
@@ -133,13 +136,13 @@ function petua(s, r) {
 /* ---------- Tanda masak ---------- */
 const TANDA = [
   [/cincang$|^hati/, 'cincang', 'Semak bahagian tengah: mesti masak penuh dan tiada warna merah jambu. Jika belum, masak 3 hingga 5 minit lagi.'],
-  [/^(dada |paha |kepak |hati )?ayam|itik/, 'ayam', 'Semak ayam: potong bahagian paling tebal. Isinya mesti putih penuh dan jusnya jernih. Jika masih merah jambu, masak 3 hingga 5 minit lagi.'],
+  [/^(dada |paha |kepak |hati )?ayam|^itik/, 'ayam', 'Semak ayam: potong bahagian paling tebal. Isinya mesti putih penuh dan jusnya jernih. Jika masih merah jambu, masak 3 hingga 5 minit lagi.'],
   [/^steak/, 'steak', 'Semak tahap masak: tekan bahagian tengah. Lembik bermaksud masih merah, pejal bermaksud masak penuh. Masak hingga pejal jika mahu lebih selamat.'],
   [/daging lembu|daging kambing|^paru|^perut/, 'daging', 'Semak daging: cucuk dengan garpu. Jika masih liat atau merah, tambah sedikit air panas dan masak 5 hingga 10 minit lagi.'],
   [/kerang|lala|kupang/, 'kerang', 'Semak cangkerang: semuanya mesti terbuka dan isinya pejal. Buang yang masih tertutup.'],
-  [/udang(?! kering)|ketam/, 'udang', 'Semak warna: kulit atau isinya mesti merah jambu penuh dan tidak lagi lut sinar.'], [/sotong/, 'sotong', 'Semak sotong: isinya mesti putih pekat dan pejal, tidak lagi lut sinar.'],
+  [/udang(?! kering)|^ketam/, 'udang', 'Semak warna: kulit atau isinya mesti merah jambu penuh dan tidak lagi lut sinar.'], [/sotong/, 'sotong', 'Semak sotong: isinya mesti putih pekat dan pejal, tidak lagi lut sinar.'],
   [/^(ikan (?!bilis|masin)|isi ikan|siakap|salmon|tuna segar|telur ikan)/, 'ikan', 'Semak ikan: cucuk bahagian tebal dengan garpu. Isinya mesti putih atau pudar dan senang diserpih.'],
-  [/^telur$/, 'telur', 'Semak telur: mesti pejal dan tidak lagi cair.']
+  [/^telur( itik)?$/, 'telur', 'Semak telur: mesti pejal dan tidak lagi cair.']
 ];
 const PANAS = /tumis|goreng|perang|rebus|didih|reneh|bakar|air fryer|grill|kukus|masak|\d+ minit|setiap (sebelah|belah)|hancurkan telur|microwave|celur|kuali/i;
 const AKHIR = /^(tabur|perah|hidang|renjis|sejukkan|simpan|habiskan|hias|siram|tutup api|minum|makan|rehatkan|cicah|ubi kayu|hadkan|potong|hiris|sapu sos|tuang sos|tuang (sedikit )?(kuah|atas)|perasakan)/i;
@@ -167,23 +170,24 @@ export function perinci(r, g = 1) {
     const q = besar(J[n]);
     if (/^tauhu/.test(n)) sedia.push(n === 'tauhu pok' ? `${q}: tuang air panas untuk buang lebihan minyak, kemudian perah perlahan.` : n === 'tauhu lembut' ? `${q}: buka perlahan dan toskan airnya.` : `${q}: toskan dan tekan dengan tisu dapur 5 minit supaya kering.${sebutPotong('tauhu') ? '' : ' Potong dadu 2 cm.'}`);
     else if (n === 'tempe') sedia.push(`${q}: buka bungkusan${sebutPotong('tempe') ? ' dan lap kering.' : ' dan potong 1 cm.'}`);
-    else if (n === 'telur' && !rebusTelur) sedia.push(`${q}: ${ada(/lubang|pecahkan|mata/) ? 'basuh kulitnya sebelum digunakan dan pecahkan satu-satu dalam mangkuk kecil.' : 'basuh kulitnya, pecahkan dalam mangkuk dan buang serpihan kulit.'}${Number.isInteger(r.bahan.find(b => b[0] === n)[1] * g) ? '' : ' Pukul rata dan guna setakat yang disukat sahaja.'}`);
+    else if (/^telur( itik)?$/.test(n) && !rebusTelur) sedia.push(`${q}: ${ada(/lubang|pecahkan|mata/) ? 'basuh kulitnya sebelum digunakan dan pecahkan satu-satu dalam mangkuk kecil.' : 'basuh kulitnya, pecahkan dalam mangkuk dan buang serpihan kulit.'}${Number.isInteger(r.bahan.find(b => b[0] === n)[1] * g) ? '' : ' Pukul rata dan guna setakat yang disukat sahaja.'}`);
     else if (n === 'telur puyuh' || n === 'telur' && rebusTelur) sedia.push(`${q}: basuh kulitnya dan biar sebentar pada suhu bilik supaya tidak retak bila direbus.`);
     else if (/telur masin/.test(n)) sedia.push(`${q}: ${ada(/rebus telur/) ? 'basuh kulitnya' : 'rebus 10 minit, sejukkan, kupas dan asingkan kuningnya jika perlu'}.`);
+    else if (/^aiskrim/.test(n)) keutamaan.push(`${q}: biarkan dalam bahagian sejuk beku sehingga hampir digunakan.`);
     else if (/^keju/.test(n)) keutamaan.push(`${q}: ${/mozzarella|cheddar|parmesan/.test(n) ? 'parut jika masih berbentuk blok' : 'sukat'} dan simpan dalam peti sejuk sehingga digunakan.`);
   });
 
   /* 3. Sayur, buah, bahan kering */
   const sayur = N.filter(n => K(n) === 'S' || K(n) === 'B').map(n => {
     const c = cari(SAYUR, n) || cari(BUAH, n), w = n.split(' ').filter(x => !/^(ubi|merah|putih|kacang|daun|buah)$/.test(x)).join('|') || n, b = s.match(new RegExp(`\\b(?:${w}) (dadu kecil|dadu|hiris nipis|hiris halus|hiris|cincang|parut|potong kecil|potong|batang)\\b`)), bersih = /^(pisang|oren)/.test(n) ? 'kupas kulit' : /^(lobak|ubi|sengkuang|labu|mangga|betik|buah naga|nanas)/.test(n) ? 'basuh dan kupas kulit' : 'basuh bersih dan toskan';
-    return `${besar(J[n])}: ${/^(lemon|limau)/.test(n) && !new RegExp(`(hiris|potong)[^.]*${n.split(' ')[0]}`).test(s) ? 'basuh kulit dan golek sambil ditekan supaya senang keluar jus' : b ? `${bersih}, kemudian ${BENTUK[b[1]]}` : (sebutPotong(n) && n !== 'ubi kayu') || !c ? bersih : c[1][0].toLowerCase() + c[1].slice(1)}.`;
+    return `${besar(J[n])}: ${/^(lemon|limau)/.test(n) && !new RegExp(`(hiris|potong)[^.]*${n.split(' ')[0]}`).test(s) ? 'basuh kulit dan golek sambil ditekan supaya senang keluar jus' : b ? `${bersih}, kemudian ${BENTUK[b[1]]}` : (sebutPotong(n) && !/^(ubi kayu|kimchi|keladi|laici|pic|koktel|durian|tembikai susu)/.test(n)) || !c ? bersih : c[1][0].toLowerCase() + c[1].slice(1)}.`;
   });
   const arom = N.filter(n => K(n) === 'R').map(n => [n, sediaAromatik(n, J[n], s, kisar && asal.some(x => /kisar|tumbuk/i.test(x) && new RegExp(`\\b(${n.split(' ')[0]}|bahan|rempah)\\b`, 'i').test(x)), { ...r, cili: /^cili/.test(n) && N.find(x => /^cili (padi|merah|hijau)/.test(x)) !== n })]).filter(a => a[1]).map(a => a[1][0]);
   const langkau = ([, c]) => c && (c[3] && c[3].test(s) || c[2] && ada(/(basuh|bilas|rendam) (beras|pulut|dal|quinoa|barli|kacang)/)), semuaKering = N.filter(n => K(n) === 'K').map(n => [n, cari(KERING, n)]), kering = semuaKering.filter(a => a[1] && !langkau(a)).map(([n, c]) => `${besar(J[n])}: ${c[1][0].toLowerCase() + c[1].slice(1)}.`);
 
   /* 4. Perasa dan cecair */
   const perasa = N.filter(n => (K(n) === 'O' || K(n) === 'R' && !sediaAromatik(n, 'x', s, false, r) || K(n) === 'K' && !cari(KERING, n) && !/spageti|fettuccine|makaroni|penne|fusilli|lasagna|roti|tortilla|capati|soba|nasi impit|adunan|kulit popia/.test(n)) && n !== 'asam jawa');
-  const lain = N.filter(n => /susu|yogurt|krim|buttermilk|mentega$/.test(n) && K(n) === 'T'), doh = [...N.filter(n => K(n) === 'K' && !cari(KERING, n) && !perasa.includes(n)), ...semuaKering.filter(langkau).map(a => a[0])];
+  const lain = N.filter(n => /susu|yogurt|krim|buttermilk|mentega$/.test(n) && !/^(keju|aiskrim)/.test(n) && K(n) === 'T'), doh = [...N.filter(n => K(n) === 'K' && !cari(KERING, n) && !perasa.includes(n)), ...semuaKering.filter(langkau).map(a => a[0])];
   const penutup = [];
   if (doh.length) penutup.push(`Sukat ${senarai(doh.map(n => J[n]))}.${doh.some(n => /^(roti|tortilla|capati|kulit popia)/.test(n)) ? ' Biar bertutup supaya tidak kering.' : ''}`);
   if (J['asam jawa']) penutup.push(`${besar(J['asam jawa'])}: ramas dengan 3 sudu besar air suam dan tapis. Buang biji dan hampas.`);
@@ -208,7 +212,7 @@ export function perinci(r, g = 1) {
   asal.forEach((x, i) => {
     const l = x.toLowerCase();
     if (iOven >= 0 && !oven && i >= iOven - 1) { oven = true; const t = asal[iOven].match(/(\d+)°C/); masak.push(`Panaskan oven pada ${t[1]}°C selama 10 hingga 15 minit. Alas loyang dengan kertas pembakar atau sapu nipis minyak.`); }
-    if (!kuali && KUALI.test(x) && !/^(naikkan api)/i.test(x)) { kuali = true; masak.push(minyak && !/tanpa minyak|santan/.test(l) ? kongsi ? 'Panaskan kuali atas api sederhana 1 minit. Masukkan sebahagian minyak yang disukat dan ratakan.' : `Panaskan kuali atas api sederhana 1 minit. Masukkan ${J[minyak]} dan ratakan.` : 'Panaskan kuali tidak melekat atas api sederhana 1 minit. Minyak tidak perlu ditambah.'); }
+    if (!kuali && KUALI.test(x) && !/^(naikkan api)/i.test(x)) { kuali = true; masak.push(minyak && !/tanpa minyak|santan/.test(l) ? kongsi ? 'Panaskan kuali atas api sederhana 1 minit. Masukkan sebahagian ' + (minyak === 'mentega' ? 'mentega' : 'minyak') + ' yang disukat dan ratakan.' : `Panaskan kuali atas api sederhana 1 minit. Masukkan ${J[minyak]} dan ratakan.` : 'Panaskan kuali tidak melekat atas api sederhana 1 minit. Minyak tidak perlu ditambah.'); }
     if (!af && /air fryer/.test(l) && /°c/.test(l)) { af = true; masak.push(`Panaskan air fryer pada ${x.match(/(\d+)°C/)?.[1] || 180}°C selama 3 minit. Lap bakulnya supaya bersih dan kering.`); }
     if (!kukus && /kukus/.test(l) && MINIT.test(l)) { kukus = true; masak.push('Isi pengukus dengan air suku penuh dan didihkan. Balut penutup dengan kain bersih supaya air tidak menitis.'); }
     if (!grill && /^grill|panggang \d|setiap (sebelah|belah)/.test(l) && !kuali) { grill = true; masak.push('Panaskan pemanggang atau kuali leper atas api sederhana 3 minit. Sapu nipis minyak jika perlu.'); }
@@ -220,11 +224,12 @@ export function perinci(r, g = 1) {
   });
 
   /* 6. Hidang dan simpan */
-  const orang = Math.max(1, Math.round(r.orang * g)), sejuk = !panas || cara === 'mentah' || r.kat === 'salad' || ada(/sejukkan|bilas sejuk|hidang sejuk|air sejuk/) || /kerabu|acar|jelatah|salad/i.test(r.nama), akhir = asal.at(-1).toLowerCase(), berkuah = !J.beras && ada(/liter air|[2-9]\d\d ml air|santan/), kanji = N.some(n => /^(nasi|beras|bihun|mi |suun|kuetiau|spageti|makaroni|udon|soba|oat|roti|tortilla|lasagna|penne|fusilli)/.test(n)), masin = !['minuman', 'snek'].includes(r.kat) && !ada(/(^|\. )uli /) && N.includes('garam');
+  const rangup = /^(biskut (cornflakes|roti|kismis)|choc chip mini|butter cookies|cornflakes|salted (egg|caramel) corn|rempeyek|kerepek popia|popia simpul)/i.test(r.nama);
+  const orang = Math.max(1, Math.round(r.orang * g)), sejuk = !panas || cara === 'mentah' || r.kat === 'salad' || (['airfryer', 'grill'].includes(cara) && ['snek', 'sarapan'].includes(r.kat) ? /sejuk/i.test(asal.slice(akhirPanas).join(' ')) : ada(/sejukkan|bekukan|bilas sejuk|hidang sejuk|air sejuk/)) || (r.kat !== 'nasi' && /kerabu|acar|jelatah|salad/i.test(r.nama)) || (r.kat === 'nasi' && /kerabu/i.test(r.nama)), akhir = asal.at(-1).toLowerCase(), berkuah = !J.beras && ada(/liter air|[2-9]\d\d ml air|santan/), kanji = N.some(n => /^(nasi|beras|bihun|mi |suun|kuetiau|spageti|makaroni|udon|soba|oat|roti|tortilla|lasagna|penne|fusilli)/.test(n)), masin = !['minuman', 'snek'].includes(r.kat) && !ada(/(^|\. )uli /) && N.includes('garam');
   if (masin && ['kuah', 'rebus', 'tumis'].includes(cara) && panas) tamat.push(`Rasa sebelum dihidang. ${berkuah ? 'Jika kuah terlalu pekat, tambah sedikit air panas. ' : cara === 'tumis' && !sejuk ? 'Jika terlalu kering, renjis sedikit air panas. ' : ''}Tambah garam secubit demi secubit sahaja jika perlu.`);
   if (r.kat !== 'sos') tamat.push(`Bahagikan kepada ${orang} hidangan sama banyak${r.kal ? `, lebih kurang ${r.kal} kcal setiap satu` : ''}.`);
-  if (!/hidang|minum|makan/.test(akhir) && r.kat !== 'sos') tamat.push(r.kat === 'lauk' && !sejuk ? kanji ? 'Hidang semasa masih panas.' : 'Hidang semasa panas dengan nasi sukuan dan sayur separuh pinggan.' : r.kat === 'minuman' ? (ada(/sejukkan|ais/) ? 'Hidang sejuk tanpa gula tambahan.' : ada(/panas|rebus|didih|suam/) ? 'Hidang semasa suam.' : 'Minum segera semasa masih segar.') : sejuk ? 'Hidang segera, atau sejukkan dalam peti sejuk dahulu jika suka.' : r.kat === 'snek' && ['oven', 'steam'].includes(cara) ? 'Biar suam 10 minit supaya lebih pejal, kemudian hidang.' : 'Hidang semasa masih panas.');
-  if (!ada(/simpan \d+ (hari|bulan|minggu|jam)|habiskan|segera/)) tamat.push(r.kat === 'minuman' ? 'Simpan baki dalam botol tertutup di peti sejuk dan habiskan dalam 1 hari.' : N.some(n => /^(nasi|beras)/.test(n)) ? 'Simpan baki dalam peti sejuk dalam masa 1 jam. Makan dalam 1 hari dan panaskan hingga berasap.' : sejuk ? 'Simpan baki dalam bekas tertutup di peti sejuk dan habiskan dalam 1 hari.' : r.kat === 'snek' ? 'Simpan baki dalam bekas tertutup di peti sejuk. Habiskan dalam 2 hari dan panaskan sebelum makan.' : 'Simpan baki dalam bekas tertutup di peti sejuk dalam masa 2 jam. Habiskan dalam 2 hari dan panaskan hingga berasap.');
+  if (!/hidang|minum|makan/.test(akhir) && r.kat !== 'sos') tamat.push(rangup ? 'Biar sejuk sepenuhnya supaya rangup, kemudian hidang.' : r.kat === 'lauk' && !sejuk ? kanji ? 'Hidang semasa masih panas.' : 'Hidang semasa panas dengan nasi sukuan dan sayur separuh pinggan.' : r.kat === 'minuman' ? (ada(/sejukkan|ais/) ? 'Hidang sejuk tanpa gula tambahan.' : ada(/panas|rebus|didih|suam/) ? 'Hidang semasa suam.' : 'Minum segera semasa masih segar.') : sejuk ? 'Hidang segera, atau sejukkan dalam peti sejuk dahulu jika suka.' : r.kat === 'snek' && ['oven', 'steam'].includes(cara) ? 'Biar suam 10 minit supaya lebih pejal, kemudian hidang.' : 'Hidang semasa masih panas.');
+  if (!ada(/simpan \d+ (hari|bulan|minggu|jam)|habiskan|segera/)) tamat.push(rangup ? 'Simpan dalam bekas kedap udara pada suhu bilik dan habiskan dalam 1 minggu.' : ada(/bekukan (\d|hingga|semalaman)/) && r.kat === 'snek' ? 'Simpan baki dalam bahagian sejuk beku dan habiskan dalam 1 minggu.' : r.kat === 'snek' && sejuk && r.orang >= 8 && !J.santan ? 'Simpan baki dalam bekas tertutup di peti sejuk dan habiskan dalam 3 hari.' : r.kat === 'minuman' ? 'Simpan baki dalam botol tertutup di peti sejuk dan habiskan dalam 1 hari.' : N.some(n => /^(nasi|beras)/.test(n)) ? 'Simpan baki dalam peti sejuk dalam masa 1 jam. Makan dalam 1 hari dan panaskan hingga berasap.' : sejuk ? 'Simpan baki dalam bekas tertutup di peti sejuk dan habiskan dalam 1 hari.' : r.kat === 'snek' ? 'Simpan baki dalam bekas tertutup di peti sejuk. Habiskan dalam 2 hari dan panaskan sebelum makan.' : 'Simpan baki dalam bekas tertutup di peti sejuk dalam masa 2 jam. Habiskan dalam 2 hari dan panaskan hingga berasap.');
 
   // Ayat hidang dan simpan yang asal kekal paling akhir, selepas rasa dan bahagi.
   let ekor = masak.length; while (ekor && /^(hidang|simpan|habiskan|minum|makan|hadkan)\b/i.test(masak[ekor - 1])) ekor--;

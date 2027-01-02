@@ -14,6 +14,8 @@ import m10 from './menu10.js';
 import m11 from './menu11.js';
 import m12 from './menu12.js';
 import m13 from './menu13.js';
+import m14 from './menu14.js';
+import m15 from './menu15.js';
 
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 export const WAKTU = { S: 'Sarapan', T: 'Tengah hari', P: 'Petang', M: 'Malam', W: 'Weekend' };
@@ -26,7 +28,7 @@ export const TAMBAHAN = { tk: 'Tanpa karbo', k400: 'Bawah 400 kcal', rm10: 'Bawa
 /** Hidangan utama tengah hari dan malam. Nasi dan pasta sudah lengkap, jadi nasi tidak ditambah lagi. */
 export const UTAMA = ['lauk', 'nasi', 'pasta'];
 // Sumber karbo utama. Tanpa karbo bermaksud tiada satu pun daripada ini.
-const KARBO = /^(beras|nasi|bihun|mi kuning|soba|udon|kuetiau|suun|spageti|fettuccine|makaroni|penne|fusilli|lasagna|kulit popia|quinoa|barli|oat|tepung|serbuk roti|roti|tortilla|capati|adunan|ubi|jagung|dal|kacang (kuda|merah|hijau|pis)|edamame|gula|madu|kicap manis|sos (tomato|cili|BBQ)|gochujang|kismis|air kelapa|agar-agar|serbuk koko|biji selasih)/i;
+const KARBO = /^(beras|nasi|bihun|mi kuning|soba|udon|kuetiau|suun|spageti|fettuccine|makaroni|penne|fusilli|lasagna|kulit popia|quinoa|barli|oat|tepung|serbuk roti|roti|tortilla|capati|adunan|ubi|jagung|dal|kacang (kuda|merah|hijau|pis)|edamame|gula|madu|kicap manis|sos (tomato|cili|BBQ|plum)|gochujang|kismis|air kelapa|agar-agar|serbuk (koko|Milo)|biji selasih|keladi|sagu|cincau|bijirin|emping|mi segera|coklat|sapuan hazelnut|marshmallow|biskut|kulit wantan|kaya$|sirap ros|aiskrim|koktel|laici|longan)/i;
 export const tanpaKarbo = r => r.kat !== 'minuman' && r.bahan.every(([b]) => BAHAN[b] && !KARBO.test(b) && (BAHAN[b].kump !== 'B' || /^(limau|lemon|alpukat|asam boi)/.test(b)));
 const LAUK = ['ayam', 'kambing', 'daging', 'ikan', 'seafood', 'telur'];
 
@@ -62,6 +64,7 @@ export function lengkap(r) {
 export const pecahBahan = x => { const i = x.lastIndexOf(' '); return [x.slice(0, i), +x.slice(i + 1)]; };
 /** Koleksi: [nama, nota, ikon, resepi lama yang sepadan]. Resepi baharu ditanda @kunci dalam fail menu. */
 export const KOLEKSI = {
+  ka: ['Resepi KA', 'Ilham menu Khairul Aming, versi lebih ringan', 'pinggan', () => false],
   telur: ['Telur lebih 100 cara', 'Rebus, kukus, dadar dan lain-lain', 'pinggan', r => (r.protein === 'telur' || /\btelur|omelet|frittata|shakshuka|gyeran|menemen/i.test(r.nama)) && r.bahan.some(([b]) => /^telur(?! ikan)|^kuning telur/.test(b))],
   kuih: ['Kuih tradisional', 'Kurang gula', 'epal', r => /^(kuih|onde|lepat|cucur|pulut kukus)/i.test(r.nama)], roti: ['Roti buatan sendiri', 'Oven dan kuali', 'simpan', r => /^(roti (canai|jala)|capati)/i.test(r.nama)], kek: ['Kek kukus', 'Tanpa oven', 'bintang', () => false], bakiroti: ['Guna baki roti', 'Jangan buang roti semalam', 'troli', r => /^(french toast|bruschetta|roti bakar bawang)/i.test(r.nama)],
   tawar: ['Ikan air tawar', 'Patin, keli, tilapia, haruan, baung', 'titis', r => r.bahan.some(([b]) => /ikan (patin|keli|tilapia)/.test(b))], sup: ['Sup', 'Lihat juga Sup seminggu', 'mangkuk', r => r.tag.includes('sup')], ulam: ['Ulam dan pencicah', 'Kerabu, air asam dan sambal', 'daun', r => /ulam|^kerabu|cicah/i.test(r.nama)], acar: ['Acar dan jeruk', 'Kurang gula', 'botol', r => /^(acar|jeruk|ikan acar)/i.test(r.nama)],
@@ -70,7 +73,8 @@ export const KOLEKSI = {
 /** Sup seminggu: tujuh sup berlainan protein. mula menggilir pilihan. */
 export function supSeminggu(mula = 0) { const s = semua().filter(r => r.kat === 'lauk' && r.tag.includes('sup') && !r.kol?.includes('steamboat')), k = ['ayam', 'ikan', 'tauhu', 'daging', 'seafood', 'ayam', 'ikan'], guna = new Set(); return k.map((p, i) => { const a = s.filter(r => r.protein === p && !guna.has(r.id)), r = a[(mula * 2 + i) % a.length]; guna.add(r.id); return r; }); }
 let kat = '';
-export const ASAS = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13].flatMap(t => t.trim().split('\n')).flatMap(b => {
+const KA = new Set([m14, m15].flatMap(t => t.trim().split('\n')));
+export const ASAS = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15].flatMap(t => t.trim().split('\n')).flatMap(b => {
   if (b[0] === '#') { kat = b.slice(1); return []; }
   const [nama, p, n, w, cara, minit, sukar, tag, bahan, langkah] = b.split(';'), [negara, negeri = ''] = n.split('/');
   const tanda = tag ? tag.trim().split(' ') : [], ramai = tanda.find(t => /^o\d+$/.test(t)), kol = tanda.filter(t => t[0] === '@').map(t => t.slice(1));
@@ -78,7 +82,7 @@ export const ASAS = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13].fla
   const r = lengkap({ id: slug(nama), nama, kat: LAUK.includes(kat) ? 'lauk' : kat, protein: prot === 'udang' ? 'seafood' : prot, negara, negeri, waktu: w, cara: [...cara.split('+'), ...(/goreng|tempura/i.test(nama) && cara === 'tumis' ? ['goreng'] : [])], minit: +minit, sukar: +sukar,
     tag: tanda.filter(t => t[0] !== '@' && t !== ramai), orang: ramai ? +ramai.slice(1) : kat === 'sos' ? 8 : 2, bahan: bahan.split(',').map(pecahBahan), langkah: langkah.split(/(?<=\.) (?=[A-Z])/) });
   if (r.orang !== 2) r.ramai = true;
-  r.kol = Object.keys(KOLEKSI).filter(k => kol.includes(k) || KOLEKSI[k][3](r));
+  r.kol = Object.keys(KOLEKSI).filter(k => kol.includes(k) || (k === 'ka' && KA.has(b)) || KOLEKSI[k][3](r));
   return [r];
 });
 
